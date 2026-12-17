@@ -1,4 +1,4 @@
-# Exodus-like RPG (prototype)
+# Vorzhaal (working title; an Ultima III-style RPG prototype)
 
 Plain JS, ES modules, no dependencies. Design docs live in `docs/`.
 
