@@ -1,0 +1,97 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Father Aldric: \"The Barrow's dead lie quiet at last. I buried too many once. I would help the living, if you would have an old priest.\"",
+   "choices": [
+    {
+     "label": "Not yet. (Clear the Hollow Barrow first.)",
+     "if": {
+      "not": "barrow.cleared"
+     },
+     "end": true
+    },
+    {
+     "label": "Join us.",
+     "if": {
+      "flag": "barrow.cleared"
+     },
+     "goto": "join"
+    },
+    {
+     "label": "Leave.",
+     "end": true
+    }
+   ]
+  },
+  "join": {
+   "text": "Aldric: \"What would you offer?\"",
+   "choices": [
+    {
+     "label": "Persuade (a clear head helps).",
+     "check": {
+      "stat": "wis",
+      "base": 35,
+      "per": 3,
+      "success": "yes",
+      "fail": "pay"
+     }
+    },
+    {
+     "label": "Offer 40 gold.",
+     "if": {
+      "gold": 40
+     },
+     "effect": [
+      {
+       "gold": -40
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "pay": {
+   "text": "Father Aldric: \"Forgive me. The temple lost its tithes. Forty gold for candles, and I am yours.\"",
+   "choices": [
+    {
+     "label": "Pay 40 gold.",
+     "if": {
+      "gold": 40
+     },
+     "effect": [
+      {
+       "gold": -40
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Father Aldric: \"Then let me walk with you. May I be of use.\"",
+   "effect": [
+    {
+     "recruit": "aldric"
+    },
+    {
+     "flag": "aldric.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

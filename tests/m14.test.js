@@ -41,14 +41,14 @@ test('swap and dismiss: the Leader stays; reserve members swap in; roster caps a
 test('Brannoch conversation: not yet, then persuade or pay; failing persuasion never dead-ends (pay path)', () => {
   const g = four();
   let v = D.view(g, 'brannoch'); assert.ok(v.choices.every((c) => !/Join us/.test(c.label)));
-  assert.equal(D.talkTargets(g, 'oakenford')[0], 'brannoch'); assert.deepEqual(D.talkTargets(g, 'hearthmoor'), []);
+  assert.equal(D.talkTargets(g, 'oakenford')[0], 'brannoch'); assert.deepEqual(D.talkTargets(g, 'hearthmoor'), ['aldric']);
   g.world.flags['mossgrave.cleared'] = true; g.world.gold = 60;
   v = D.view(g, 'brannoch'); const join = v.choices.find((c) => /Join us/.test(c.label)); assert.ok(join);
   let r = D.choose(g, 'brannoch', 'intro', v.choices.indexOf(join)); assert.equal(r.node, 'join');
   const jv = D.view(g, 'brannoch', 'join'); const gold = jv.choices.findIndex((c) => /50 gold/.test(c.label));
   r = D.choose(g, 'brannoch', 'join', gold);
   assert.ok(r.events.some((e) => e.type === 'recruit' && e.ok)); assert.equal(g.world.gold, 10); assert.ok(g.world.flags['brannoch.joined']);
-  assert.deepEqual(D.talkTargets(g, 'oakenford'), []);
+  assert.deepEqual(D.talkTargets(g, 'oakenford'), ['isolde']);
 });
 
 test('persuasion check uses the best party stat and either succeeds or leads to the pay node', () => {

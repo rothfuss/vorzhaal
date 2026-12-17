@@ -1,0 +1,97 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Elowen: \"The old wood stirs, and you walked out of it. Curious. I lost a spellbook to a tower of roots and goblins. Help me, and I will lend you my hands.\"",
+   "choices": [
+    {
+     "label": "Not yet. (Clear Whisperwood first.)",
+     "if": {
+      "not": "whisperwood.cleared"
+     },
+     "end": true
+    },
+    {
+     "label": "Join us.",
+     "if": {
+      "flag": "whisperwood.cleared"
+     },
+     "goto": "join"
+    },
+    {
+     "label": "Leave.",
+     "end": true
+    }
+   ]
+  },
+  "join": {
+   "text": "Elowen: \"What would you offer?\"",
+   "choices": [
+    {
+     "label": "Persuade (a clear head helps).",
+     "check": {
+      "stat": "int",
+      "base": 35,
+      "per": 3,
+      "success": "yes",
+      "fail": "pay"
+     }
+    },
+    {
+     "label": "Offer 60 gold.",
+     "if": {
+      "gold": 60
+     },
+     "effect": [
+      {
+       "gold": -60
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "pay": {
+   "text": "Elowen: \"Words are cheap, as they are for every young race. Sixty gold for the road, and I will come.\"",
+   "choices": [
+    {
+     "label": "Pay 60 gold.",
+     "if": {
+      "gold": 60
+     },
+     "effect": [
+      {
+       "gold": -60
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Elowen: \"Very well. Mortals are brief, but often interesting. I am Elowen.\"",
+   "effect": [
+    {
+     "recruit": "elowen"
+    },
+    {
+     "flag": "elowen.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

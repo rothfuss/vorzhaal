@@ -1,0 +1,97 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Isolde: \"Darling, the whole tavern is singing about the mines. I need a new audience and a new quarrel. Take me along?\"",
+   "choices": [
+    {
+     "label": "Not yet. (Clear the Mossgrave Mines first.)",
+     "if": {
+      "not": "mossgrave.cleared"
+     },
+     "end": true
+    },
+    {
+     "label": "Join us.",
+     "if": {
+      "flag": "mossgrave.cleared"
+     },
+     "goto": "join"
+    },
+    {
+     "label": "Leave.",
+     "end": true
+    }
+   ]
+  },
+  "join": {
+   "text": "Isolde: \"What would you offer?\"",
+   "choices": [
+    {
+     "label": "Persuade (a clear head helps).",
+     "check": {
+      "stat": "int",
+      "base": 35,
+      "per": 3,
+      "success": "yes",
+      "fail": "pay"
+     }
+    },
+    {
+     "label": "Offer 70 gold.",
+     "if": {
+      "gold": 70
+     },
+     "effect": [
+      {
+       "gold": -70
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "pay": {
+   "text": "Isolde: \"A girl must eat, and my lute needs strings. Seventy gold.\"",
+   "choices": [
+    {
+     "label": "Pay 70 gold.",
+     "if": {
+      "gold": 70
+     },
+     "effect": [
+      {
+       "gold": -70
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Isolde: \"Splendid! I shall write you a verse. A flattering one.\"",
+   "effect": [
+    {
+     "recruit": "isolde"
+    },
+    {
+     "flag": "isolde.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

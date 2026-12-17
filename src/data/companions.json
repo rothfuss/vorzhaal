@@ -55,7 +55,7 @@
   "name": "Elowen",
   "race": "elf",
   "cls": "mage",
-  "where": null,
+  "where": "dawnwatch",
   "personality": "Aloof, curious, ancient",
   "passive": "Old Magic",
   "text": "Once per battle a spell costs 0 MP.",
@@ -64,13 +64,29 @@
    "free": {
     "spell": true
    }
-  }
+  },
+  "dialogue": "elowen",
+  "personal": {
+   "id": "spellbook",
+   "needs": "chest.c2",
+   "text": "Elowen finds her spellbook in a hidden chest near Mossgrave. Old Magic now works twice per battle."
+  },
+  "upgradeUnit": {
+   "free": {
+    "spell": 2
+   }
+  },
+  "banter": [
+   "Elowen: \"This forest was young when I last walked it.\"",
+   "Elowen: \"Do not cast near the roots. They remember.\"",
+   "Elowen: \"Fascinating. You hurry everywhere.\""
+  ]
  },
  "aldric": {
   "name": "Father Aldric",
   "race": "human",
   "cls": "cleric",
-  "where": null,
+  "where": "hearthmoor",
   "personality": "Weary, kind, haunted by a failure",
   "passive": "Last Rites",
   "text": "Raise costs no MP once per battle.",
@@ -79,32 +95,77 @@
    "free": {
     "raise": true
    }
-  }
+  },
+  "dialogue": "aldric",
+  "personal": {
+   "id": "temple",
+   "needs": "mossgrave.cleared",
+   "text": "Aldric prays at the ruined temple by the Mossgrave road and finds peace. Last Rites now works twice per battle."
+  },
+  "upgradeUnit": {
+   "free": {
+    "raise": 2
+   }
+  },
+  "banter": [
+   "Aldric: \"No one dies alone while I stand.\"",
+   "Aldric: \"Mind the wounded. They are bravest when quiet.\"",
+   "Aldric: \"I count my failures. It keeps me kind.\""
+  ]
  },
  "kesh": {
   "name": "Kesh",
   "race": "wildkin",
   "cls": "ranger",
-  "where": null,
+  "where": "briarwick",
   "personality": "Quiet, watchful, protective of nature",
   "passive": "Wild Ally",
   "text": "Starts each battle with a wolf at their side.",
   "quest": "Track a poacher destroying a sacred grove.",
   "unit": {
    "startSummon": "wolf"
-  }
+  },
+  "dialogue": "kesh",
+  "personal": {
+   "id": "poacher",
+   "needs": "chest.c1",
+   "text": "Kesh finds the poacher's cache in the Whisperwood. A bear now starts beside Kesh instead of a wolf."
+  },
+  "upgradeUnit": {
+   "startSummon": "bear"
+  },
+  "banter": [
+   "Kesh: \"Hush. The grass is wrong here.\"",
+   "Kesh: \"A wolf eats what it must. People eat more.\"",
+   "Kesh: \"Trees keep the best records.\""
+  ]
  },
  "isolde": {
   "name": "Isolde",
   "race": "human",
   "cls": "bard",
-  "where": null,
+  "where": "oakenford",
   "personality": "Charming, vain, secretly noble",
   "passive": "Muse",
   "text": "Each round adjacent allies regain 2% MP.",
   "quest": "Reconcile with a rival from the court.",
   "unit": {
    "muse": true
-  }
+  },
+  "dialogue": "isolde",
+  "personal": {
+   "id": "court",
+   "gold": 200,
+   "town": true,
+   "text": "Isolde settles an old court debt with 200 of your gold and sings the better for it. Muse now restores 4% MP."
+  },
+  "upgradeUnit": {
+   "muse": 0.04
+  },
+  "banter": [
+   "Isolde: \"Does this road have a name? Everything good does.\"",
+   "Isolde: \"Tell me again how brave I am.\"",
+   "Isolde: \"My rival would hate this view.\""
+  ]
  }
 }

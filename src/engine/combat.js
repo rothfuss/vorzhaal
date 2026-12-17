@@ -669,7 +669,7 @@ function roundStartHeals(s, events) {
       const low = Object.values(s.units).filter((a) => !a.down && a.side === u.side && a.hp < a.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
       if (low) applyHeal(s, u, low, Math.round(low.maxHp * grace / 100), 'heavens_grace', events);
     }
-    if (u.muse) for (const a of unitsNear(s, u.x, u.y, 1, (x) => x.side === u.side && x.id !== u.id && x.maxMp)) a.mp = Math.min(a.maxMp, a.mp + Math.max(1, Math.round(a.maxMp * 0.02))); // Isolde's Muse
+    if (u.muse) for (const a of unitsNear(s, u.x, u.y, 1, (x) => x.side === u.side && x.id !== u.id && x.maxMp)) a.mp = Math.min(a.maxMp, a.mp + Math.max(1, Math.round(a.maxMp * (typeof u.muse === 'number' ? u.muse : 0.02)))); // Isolde's Muse
     const dev = pSum(u, 'auraHeal');
     if (dev) for (const a of unitsNear(s, u.x, u.y, 2, (x) => x.side === u.side)) applyHeal(s, u, a, Math.max(1, Math.round(a.maxHp * dev / 100)), 'aura_of_devotion', events);
   }

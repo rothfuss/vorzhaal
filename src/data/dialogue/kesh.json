@@ -1,0 +1,97 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Kesh: \"Someone has been cutting my grove. Goblins in the north, a poacher's camp near. You drove the goblins off. I will track with you.\"",
+   "choices": [
+    {
+     "label": "Not yet. (Clear Whisperwood first.)",
+     "if": {
+      "not": "whisperwood.cleared"
+     },
+     "end": true
+    },
+    {
+     "label": "Join us.",
+     "if": {
+      "flag": "whisperwood.cleared"
+     },
+     "goto": "join"
+    },
+    {
+     "label": "Leave.",
+     "end": true
+    }
+   ]
+  },
+  "join": {
+   "text": "Kesh: \"What would you offer?\"",
+   "choices": [
+    {
+     "label": "Persuade (a clear head helps).",
+     "check": {
+      "stat": "wis",
+      "base": 35,
+      "per": 3,
+      "success": "yes",
+      "fail": "pay"
+     }
+    },
+    {
+     "label": "Offer 40 gold.",
+     "if": {
+      "gold": 40
+     },
+     "effect": [
+      {
+       "gold": -40
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "pay": {
+   "text": "Kesh: \"I owe my snares to a trader. Forty gold, and I will stand with you.\"",
+   "choices": [
+    {
+     "label": "Pay 40 gold.",
+     "if": {
+      "gold": 40
+     },
+     "effect": [
+      {
+       "gold": -40
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Kesh: \"The wolf will follow me. It will follow you if you do not give it reason not to.\"",
+   "effect": [
+    {
+     "recruit": "kesh"
+    },
+    {
+     "flag": "kesh.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

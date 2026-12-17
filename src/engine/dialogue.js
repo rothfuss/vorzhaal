@@ -5,8 +5,12 @@ import { attributesAt } from './characters.js';
 import { recruit, COMPANIONS, isRecruited } from './roster.js';
 import BRANNOCH from '../data/dialogue/brannoch.json' with { type: 'json' };
 import SERA from '../data/dialogue/sera.json' with { type: 'json' };
+import ELOWEN from '../data/dialogue/elowen.json' with { type: 'json' };
+import ALDRIC from '../data/dialogue/aldric.json' with { type: 'json' };
+import KESH from '../data/dialogue/kesh.json' with { type: 'json' };
+import ISOLDE from '../data/dialogue/isolde.json' with { type: 'json' };
 
-export const DIALOGUES = { brannoch: BRANNOCH, sera: SERA };
+export const DIALOGUES = { brannoch: BRANNOCH, sera: SERA, elowen: ELOWEN, aldric: ALDRIC, kesh: KESH, isolde: ISOLDE };
 
 const holds = (game, c) => {
   const w = game.world, f = (k) => !!w.flags[k];

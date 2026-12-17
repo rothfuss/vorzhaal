@@ -97,8 +97,9 @@ const isHeal = (k) => k.effects?.some((e) => e.op === 'heal' || e.op === 'hot');
 export function freeKey(u, k) {
   if (!u.free) return null;
   const used = u.freeUsed ?? [];
-  if (u.free.raise && !used.includes('raise') && k.effects?.some((e) => e.op === 'revive')) return 'raise';
-  if (u.free.spell && !used.includes('spell') && k.mp > 0) return 'spell';
+  const n = (key) => (u.free[key] === true ? 1 : Number(u.free[key]) || 0), count = (key) => used.filter((x) => x === key).length;
+  if (u.free.raise && count('raise') < n('raise') && k.effects?.some((e) => e.op === 'revive')) return 'raise';
+  if (u.free.spell && count('spell') < n('spell') && k.mp > 0) return 'spell';
   return null;
 }
 export function mpCost(s, u, k) {
