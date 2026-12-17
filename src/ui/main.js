@@ -301,7 +301,7 @@ function battleOver() {
 function campUi() {
   if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
   const st = Object.fromEntries(W.status(game).map((x) => [x.id, x]));
-  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0}` : '');
+  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0} · Candles ${game.world.relics?.candle ?? 0} · Feathers ${game.world.relics?.feather ?? 0} · Tears ${game.world.relics?.tear ?? 0}` : '');
   $('shop').innerHTML = '';
   game.party.forEach((m) => {
     for (const p of pendingEvolutions(m)) for (const o of p.options) {
@@ -412,6 +412,10 @@ function townMenu(id) {
   for (const cid of D.talkTargets(game, id)) items.push([`Talk to ${R.COMPANIONS[cid].name}`, () => talk(cid)]);
   if (s.shopLevel) items.push(['Browse the gear shop', () => shopMenu(id)]);
   if (s.shop) items.push([`Buy herb (${W.HERB_PRICE}g)`, () => { const r = W.buyHerb(game); log(r.ok ? 'Bought a herb.' : r.reason); campUi(); worldDraw(); }]);
+  if (s.shop) for (const [k, n] of [['candle', 'Soul Candle'], ['tear', "Angel's Tear"]]) items.push([`Buy ${n} (${W.RELIC_PRICE[k]}g)`, () => { const r = W.buyRelic(game, k); log(r.ok ? `Bought ${n}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
+  for (const m of game.party) for (const [k, n] of [['feather', 'Phoenix Feather'], ['candle', 'Soul Candle'], ['tear', "Angel's Tear"]]) {
+    if ((game.world.relics?.[k] ?? 0) > 0 && (k === 'tear' ? !m.fallen && (m.wounds ?? []).length : m.fallen)) items.push([`Use ${n} on ${m.name}`, () => { const r = W.useRelic(game, k, m.id); log(r.ok ? `${n} used on ${m.name}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
+  }
   if (s.temple) for (const m of game.party) {
     if (m.fallen) items.push([`Temple: raise ${m.name} (${W.templeCost(m)}g)`, () => { const r = W.templeRevive(game, id, m.id); log(r.ok ? `${m.name} returns, wounded.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
     else if ((m.wounds ?? []).length) items.push([`Temple: restore ${m.name} (${50 * m.level}g)`, () => { const r = W.templeRestore(game, id, m.id); log(r.ok ? `${m.name} is restored.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);

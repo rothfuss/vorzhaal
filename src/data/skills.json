@@ -1411,8 +1411,14 @@
   "tier": 1,
   "type": "active",
   "class": "cleric",
-  "stub": "Needs the Fallen timer (D28)",
-  "_gen": true
+  "targeting": "downed",
+  "range": 3,
+  "cd": 2,
+  "effects": [
+   {
+    "op": "stabilize"
+   }
+  ]
  },
  "mace_training": {
   "name": "Mace Training",

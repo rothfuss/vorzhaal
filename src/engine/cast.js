@@ -135,13 +135,15 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
       case 'revive': {
         const t = s.units[cmd.target];
         if (e.costHpPct) u.hp = Math.max(1, u.hp - Math.round(u.maxHp * e.costHpPct / 100));
-        t.down = false; t.hp = Math.max(1, Math.round(t.maxHp * (e.pct + pSum(u, 'raiseHpBonus')) / 100)); t.statuses = [];
-        events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.spell ?? cmd.skill });
+        if (t.fallen) { t.fallen = false; t.woundNew = true; }
+        t.down = false; t.downRounds = 0; t.hp = Math.max(1, Math.round(t.maxHp * (e.pct + pSum(u, 'raiseHpBonus')) / 100)); t.statuses = [];
+        events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.spell ?? cmd.skill, wound: !!t.woundNew });
         break;
       }
       case 'reviveAll': {
-        for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down && !x.fallen && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99))) {
-          t.down = false; t.hp = Math.max(1, Math.round(t.maxHp * e.pct / 100)); t.statuses = [];
+        for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down && (!x.fallen || e.fallen) && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99))) {
+          if (t.fallen) { t.fallen = false; t.woundNew = true; }
+          t.down = false; t.downRounds = 0; t.hp = Math.max(1, Math.round(t.maxHp * e.pct / 100)); t.statuses = [];
           events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.skill ?? cmd.spell });
         }
         break;

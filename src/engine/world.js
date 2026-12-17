@@ -118,6 +118,7 @@ export function afterBattle(game, enc, state) {
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
   }
+  if (enc.kind === 'boss') { w.relics = { ...(w.relics ?? {}), feather: (w.relics?.feather ?? 0) + 1 }; events.push({ type: 'relic', kind: 'feather' }); }
   const lootRng = R(w);
   const cleared = events.some((e) => e.type === 'siteCleared');
   const drops = rollDrops(game, enc, lootRng.r, { cleared }); lootRng.save();
@@ -179,6 +180,31 @@ export function useHerb(game, memberId) {
   if (!(w.herbs > 0)) return { ok: false, reason: 'no herbs' };
   if (!m || m.fallen) return { ok: false, reason: 'cannot heal' };
   w.herbs--; game.party = game.party.map((q) => q.id === memberId ? healRec(q, HERB_HEAL) : q);
+  return { ok: true };
+}
+// Revive items (D71): Soul Candle raises a Fallen member at 50% HP with a Wound; Phoenix Feather does the same
+// with no Wound (boss reward only); Angel's Tear cures every Wound on one member. Candle and Tear are sold in shops.
+export const RELIC_PRICE = { candle: 250, tear: 150 };
+export function buyRelic(game, kind) {
+  const w = ensureWorld(game), c = RELIC_PRICE[kind];
+  if (!c) return { ok: false, reason: 'not for sale' };
+  if (w.gold < c) return { ok: false, reason: 'not enough gold' };
+  w.gold -= c; w.relics = { ...(w.relics ?? {}), [kind]: (w.relics?.[kind] ?? 0) + 1 }; return { ok: true };
+}
+export function useRelic(game, kind, memberId) {
+  const w = ensureWorld(game), m = game.party.find((q) => q.id === memberId);
+  if (!m || !(w.relics?.[kind] > 0)) return { ok: false, reason: 'cannot use' };
+  let up;
+  if (kind === 'tear') { if (m.fallen || !(m.wounds ?? []).length) return { ok: false, reason: 'no wounds to cure' }; up = { ...m, wounds: [] }; }
+  else if (kind === 'candle' || kind === 'feather') {
+    if (!m.fallen) return { ok: false, reason: 'not Fallen' };
+    const wounds = [...(m.wounds ?? [])];
+    if (kind === 'candle' && wounds.length < 3) { const { r, save } = R(w); wounds.push(r.pick(ATTRS)); save(); }
+    up = { ...m, fallen: false, wounds, hp: null, mp: null };
+    up.hp = Math.max(1, Math.round(maxHpOf(up) * 0.5));
+  } else return { ok: false, reason: 'unknown item' };
+  w.relics = { ...w.relics, [kind]: w.relics[kind] - 1 };
+  game.party = game.party.map((q) => q.id === memberId ? up : q);
   return { ok: true };
 }
 // Slow walking recovery: 1% of max HP every second step for each member who is standing (no fatigue system, D-rule).

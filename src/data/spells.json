@@ -1148,7 +1148,7 @@
   "targeting": "downed",
   "effects": [
    {
-    "op": "revive",
+    "fallen": true, "op": "revive",
     "pct": 50
    }
   ],
@@ -1203,7 +1203,7 @@
   "targeting": "self",
   "effects": [
    {
-    "op": "reviveAll",
+    "fallen": true, "op": "reviveAll",
     "pct": 25,
     "radius": 4
    }

@@ -17,7 +17,7 @@ for (const cls of ['mage', 'cleric', 'paladin']) {
     const all = ids(cls);
     assert.equal(all.length, 28);
     assert.deepEqual([1, 2, 3, 4].map((t) => all.filter((i) => SKILLS[i].tier === t).length), [8, 8, 7, 5]);
-    const OPS = new Set(['hit', 'hitAll', 'status', 'statusArea', 'heal', 'push', 'moveFar', 'charge', 'teleport', 'bladeDance', 'coup', 'concentrate', 'imbue', 'song', 'sing', 'zone',
+    const OPS = new Set(['hit', 'hitAll', 'status', 'statusArea', 'heal', 'push', 'moveFar', 'charge', 'teleport', 'bladeDance', 'coup', 'concentrate', 'stabilize', 'imbue', 'song', 'sing', 'zone',
       'shield', 'restoreMp', 'stopMove', 'grantSteps', 'bonusAction', 'cureSelf', 'strip', 'magic', 'teleportBehind', 'teleportAdj', 'hitArea', 'hitLine', 'transferHeal', 'summon', 'patch', 'terrain', 'pull', 'groundFx', 'imbueBurst', 'hitAndCast', 'dualCast', 'slay', 'reviveAll', 'interrupt']);
     for (const i of all) for (const e of SKILLS[i].effects ?? []) assert.ok(OPS.has(e.op), `${i}: ${e.op}`);
   });
@@ -277,8 +277,8 @@ test("Heaven's Grace heals the lowest-HP ally each round; Avatar of Light double
   assert.deepEqual(SKILLS.calm_mind.passive.immune, ['fear', 'silence']);
 });
 
-test('Cleric stubs: Stabilize and Martyr refuse; Rite of Return and Soul Anchor are inert passives', () => {
-  for (const id of ['stabilize', 'martyr']) assert.ok(SKILLS[id].stub);
+test('Cleric stubs: Martyr refuses; Rite of Return and Soul Anchor are inert passives', () => {
+  assert.ok(SKILLS.martyr.stub);
   for (const id of ['rite_of_return', 'soul_anchor', 'mace_training']) assert.ok(SKILLS[id].inert);
 });
 

@@ -642,6 +642,7 @@ function runEffects(s, rng, u, k, cmd, events) {
         onDowned(s, u, tgt, events);
         break;
       }
+      case 'stabilize': addStatus(tgt, { id: 'stabilized', rounds: 99, buff: true, src: u.id }); tgt.downRounds = 0; events.push({ type: 'statusApplied', unit: tgt.id, status: 'stabilized', rounds: 99 }); break;
       case 'concentrate': s.stepsLeft = 0; addStatus(u, { id: 'power', mult: 1.25, rounds: 2, src: u.id }); break;
       case 'imbue': applyStatus(s, rng, u, u, { id: 'imbue', element: e.element ?? cmd.element, ...(cmd.element2 && e.twin ? { element2: cmd.element2 } : {}), bonusPct: e.bonusPct, rounds: e.rounds }, events); break;
       case 'sing': { const cap = pAny(u, 'twoSongs') ? 2 : 1; if (u.songs?.length) u.prevSong = u.songs[u.songs.length - 1]; u.lastSong = cmd.skill; u.songs = [...(u.songs ?? []).filter((x) => x !== cmd.skill), cmd.skill].slice(-cap); events.push({ type: 'songStarted', unit: u.id, skill: cmd.skill }); break; }

@@ -136,7 +136,7 @@ export function canCast(s, u, id, cmd) {
       break;
     case 'downed':
       if (!tgt || !tgt.down || tgt.side !== u.side) return 'invalid target';
-      if (tgt.fallen) return 'Fallen: needs a temple or Resurrection';
+      if (tgt.fallen && !k.effects?.some((e) => e.fallen)) return 'Fallen: needs a temple or Resurrection';
       if (dist(u, tgt) > spellRange(u, k)) return 'out of range';
       break;
     case 'tile':

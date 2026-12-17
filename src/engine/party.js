@@ -158,6 +158,7 @@ export const useSkillPotion = (rec, id, size) => addSkillXp(rec, id, SKILL_POTIO
 // for each owned passive (autonomous default D60: passives level slowly just by taking part).
 // Copy HP/MP/Fallen back from a finished (or abandoned) battle. On victory Downed members stand at 1 HP; if the party fled
 // (or the caller says so) Downed members become Fallen (D28).
+const WOUND_ATTRS = ['str', 'dex', 'int', 'wis', 'vit'];
 export function syncFromBattle(party, state, { fled = false } = {}) {
   return party.map((m) => {
     const u = state.units[m.id]; if (!u) return m;
@@ -165,6 +166,11 @@ export function syncFromBattle(party, state, { fled = false } = {}) {
     r.mp = u.mp;
     if (u.fallen || m.fallen || (u.down && fled)) { r.fallen = true; r.hp = 0; }
     else { r.hp = u.down ? 1 : u.hp; r.fallen = false; }
+    if (u.woundNew && !r.fallen) {
+      const w = [...(m.wounds ?? [])];
+      if (w.length < 3) w.push(WOUND_ATTRS[(m.level + w.length + (u.hp | 0)) % WOUND_ATTRS.length]);
+      r.wounds = w;
+    }
     return r;
   });
 }

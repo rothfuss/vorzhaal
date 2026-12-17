@@ -36,3 +36,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M13: equipment, loot and shops (doc 61).
 - M14: companions, roster and dialogue (doc 62).
 - M14b: boss fixes, enrage at round 30 (docs/63).
+- M14c: Stabilize, Resurrect on the Fallen, revive items (docs/64).
