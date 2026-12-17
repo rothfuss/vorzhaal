@@ -3,6 +3,7 @@
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
+import { rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
@@ -103,7 +104,7 @@ export function afterBattle(game, enc, state) {
   const r = finishBattle(game.party, state);
   game.party = r.party;
   events.push({ type: 'xp', share: r.share, events: r.events });
-  const gold = encounterGold(enc); w.gold += gold; events.push({ type: 'gold', amount: gold });
+  const gold = Math.round(encounterGold(enc) * (1 + luckPct(game) / 100)); w.gold += gold; events.push({ type: 'gold', amount: gold });
   if (enc.roamer) { const m = w.roamers.find((q) => q.id === enc.roamer); if (m) m.alive = false; }
   if (enc.site) {
     const s = SITES[enc.site];
@@ -115,8 +116,13 @@ export function afterBattle(game, enc, state) {
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
   }
+  const lootRng = R(w);
+  const cleared = events.some((e) => e.type === 'siteCleared');
+  const drops = rollDrops(game, enc, lootRng.r, { cleared }); lootRng.save();
+  if (drops.length) events.push({ type: 'loot', items: drops });
   return { game, events };
 }
+export { townStock, equipItem, unequip, sellItem, buyItem };
 
 // Fleeing: 70% (not from bosses). Failure just means the fight goes on.
 // `state` is the live battle: on a successful escape HP/MP are kept and Downed members become Fallen (D28).

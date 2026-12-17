@@ -19,7 +19,7 @@ export function attributesAt(cls, level) {
   return out;
 }
 
-const tierOf = (level) => Math.min(5, Math.floor((level - 1) / 5));
+export const tierOf = (level) => Math.min(5, Math.floor((level - 1) / 5));
 
 export const SIGNATURE = { warrior: 'guard', rogue: 'backstab', mage: 'concentrate', cleric: 'ward', paladin: 'smite', ranger: 'longshot', bard: 'song_of_rest', monk: 'flurry', druid: 'entangle', spellblade: 'imbue' };
 const SHIELD_CLASSES = new Set(['warrior', 'paladin', 'cleric']);

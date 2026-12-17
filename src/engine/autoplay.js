@@ -2,9 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { createCombat, applyCommand } from './combat.js';
 import { planTurn } from './ai.js';
-import { newCharacter, newGame } from './party.js';
+import { newCharacter, newGame, toUnit } from './party.js';
 import { shopList, buySkill } from './party.js';
 import * as W from './world.js';
+import { slotOf, equipCheck } from './items.js';
+import { inv, equipItem } from './inventory.js';
 
 const mapTiles = (name) => JSON.parse(readFileSync(new URL('../data/maps/' + name, import.meta.url))).tiles;
 
@@ -28,13 +30,24 @@ export function autoShop(game) {
 // Stand-in for walking home: when the party is hurt, rest at the free Hearthmoor inn and pay the temple for the Fallen.
 // (Teleporting is a simplification; `trips` counts how often a real player would have had to walk back.)
 export const stats = { trips: 0 };
-export function recover(game, threshold = 0.8) {
+export function recover(game, threshold = 0.85) {
   const st = W.status(game);
   const avg = st.reduce((a, m) => a + (m.fallen ? 0 : m.hp / m.maxHp), 0) / st.length;
-  if (avg >= threshold && !st.some((m) => m.fallen)) return;
+  if (avg >= threshold && !st.some((m) => m.fallen || m.hp / m.maxHp < 0.5)) return;
   stats.trips++;
   for (const m of game.party.filter((q) => q.fallen)) W.templeRevive(game, 'oakenford', m.id);
   W.rest(game, 'hearthmoor');
+}
+// Equip any item that makes the member's battle unit stronger (damage, armor, shield, properties), as a careful player would.
+const power = (rec) => { const u = toUnit(rec); return u.weaponBase * 2 + u.armorReduction * 3 + u.shield * 2 + (u.steps * 4) + (u.critBonus ?? 0) + (u.leechPct ?? 0) * 40 + (u.poisonChance ?? 0) / 4 + (u.weaponElem ? 4 : 0) + (u.statusResistBonus ?? 0) / 5 + (u.range > 1 ? u.range : 0) * 3; };
+export function autoGear(game) {
+  if (process.env.NOGEAR) return;
+  for (const m of game.party) for (const it of [...inv(game)]) {
+    const cur = game.party.find((q) => q.id === m.id);
+    if (equipCheck(cur.equip, it, cur.cls)) continue;
+    const trial = { ...cur, equip: { ...(cur.equip ?? {}), [slotOf(it)]: it } };
+    if (power(trial) > power(cur) + 0.5) equipItem(game, m.id, it.id);
+  }
 }
 export function fight(game, enc, seed = 1) {
   recover(game);
@@ -71,7 +84,7 @@ export function walkTo(game, id, log = []) {
       if (enc) {
         const s = fight(game, enc, w.steps + 1);
         if (s.over !== 'victory') return { arrived: false, wins, lost: true };
-        W.afterBattle(game, enc, s); wins++; autoShop(game);
+        W.afterBattle(game, enc, s); wins++; autoShop(game); autoGear(game);
         break; // re-plan: roamers may have moved
       }
     }
@@ -100,7 +113,7 @@ export function walkToTile(game, x, y) {
       if (enc) {
         const s = fight(game, enc, w.steps + 1);
         if (s.over !== 'victory') return { wins, lost: true };
-        W.afterBattle(game, enc, s); wins++; autoShop(game); break;
+        W.afterBattle(game, enc, s); wins++; autoShop(game); autoGear(game); break;
       }
     }
   }
@@ -114,7 +127,7 @@ export function clearSite(game, id) {
     if (!e.ok) return { ok: false, reason: e.reason, wins };
     const s = fight(game, e.encounter, guard + 7);
     if (s.over !== 'victory') return { ok: false, reason: 'lost', wins, lost: true };
-    const r = W.afterBattle(game, e.encounter, s); wins++; autoShop(game);
+    const r = W.afterBattle(game, e.encounter, s); wins++; autoShop(game); autoGear(game);
     if (r.events.some((x) => x.type === 'siteCleared')) return { ok: true, wins };
   }
   return { ok: false, reason: 'too many fights', wins };

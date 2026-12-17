@@ -25,9 +25,9 @@ export function createCombat({ tiles, units, seed = 1 }) {
     const spot = sides[u.side].shift();
     if (!spot) throw new Error(`no start tile for ${u.id}`);
     const c = { ...structuredClone(u), x: spot.x, y: spot.y };
-    const hp = pSum(c, 'hpPct');
+    const hp = c.bonusApplied ? 0 : pSum(c, 'hpPct');
     if (hp) { c.maxHp = Math.round(c.maxHp * (1 + hp / 100)); c.hp = c.maxHp; }
-    const mpp = pSum(c, 'mpPct');
+    const mpp = c.bonusApplied ? 0 : pSum(c, 'mpPct');
     if (mpp && c.maxMp) { c.maxMp = Math.round(c.maxMp * (1 + mpp / 100)); c.mp = c.maxMp; }
     placed[u.id] = c;
   }
@@ -121,7 +121,7 @@ export function applyStatus(s, rng, src, tgt, spec, events) {
   const imm = [...pList(tgt, 'immune'), ...tgt.statuses.flatMap((x) => x.immune ?? [])];
   if (imm.includes(spec.id) || (src.id !== tgt.id && auraImmune(tgt, spec.id))) { events.push({ type: 'statusResisted', unit: tgt.id, status: spec.id, why: 'immune' }); return false; }
   if (src.id !== tgt.id && HARMFUL.includes(spec.id)) {
-    const sr = pSum(tgt, 'statusResist') + (spec.id === 'slow' ? pSum(tgt, 'pushSlowResist') : 0);
+    const sr = pSum(tgt, 'statusResist') + (tgt.statusResistBonus ?? 0) + (spec.id === 'slow' ? pSum(tgt, 'pushSlowResist') : 0);
     if (sr && rng.chance(sr)) { events.push({ type: 'statusResisted', unit: tgt.id, status: spec.id, why: 'resist' }); return false; }
   }
   if (tgt.casting && ['stun', 'sleep', 'silence'].includes(spec.id)) interruptCast(tgt, events, spec.id);
@@ -380,7 +380,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   // Decoy absorbs the hit entirely.
   if (hasStatus(tgt, 'decoy')) { removeStatus(tgt, 'decoy'); events.push({ type: 'decoyPopped', unit: tgt.id, attacker: atk.id }); return { hit: true, victim: tgt, total: 0 }; }
 
-  const critChance = critPct({ bonus: pSum(atk, 'crit') + (weakened ? pSum(atk, 'oppCrit') : 0) + (dd >= 4 ? pSum(atk, 'farCrit') : 0), flank });
+  const critChance = critPct({ bonus: pSum(atk, 'crit') + (atk.critBonus ?? 0) + (weakened ? pSum(atk, 'oppCrit') : 0) + (dd >= 4 ? pSum(atk, 'farCrit') : 0), flank });
   let crit = rng.chance(critChance);
   if (pAny(atk, 'firstCrit') && !atk.ghostUsed && !o.noReact) { crit = true; atk.ghostUsed = true; }
   if (o.autoCrit) crit = true;
@@ -434,6 +434,8 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
     if (imb.element2) extra += Math.round(dmg * imb.bonusPct * elemMult(victim, imb.element2) * m);
     extra += pSum(atk, 'imbueFlat');
   }
+  if (atk.weaponElem) extra += Math.round(dmg * atk.weaponElem.pct * elemMult(victim, atk.weaponElem.element));
+  if (atk.undeadBonus && victim.tags.includes('undead')) extra += Math.round(dmg * atk.undeadBonus);
   if (o.bonus) {
     const b = o.bonus;
     extra += Math.round((b.flat + b.perLevel * atk.level) * (victim.tags.includes('undead') ? b.undeadMult : 1) * elemMult(victim, b.element));
@@ -448,6 +450,8 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (guarded) events.push({ type: 'guarded', unit: guarded.id, target: tgt.id, blocked: block });
   events.push({ type: 'attackHit', unit: atk.id, target: victim.id, damage: total, crit, flank, hit, roll, extra, skill: o.skill });
   if (o.leech && total > 0) applyHeal(s, atk, atk, Math.round(total * o.leech), o.skill, events);
+  if (atk.leechPct && total > 0 && !o.noReact) applyHeal(s, atk, atk, Math.max(1, Math.round(total * atk.leechPct)), 'vampiric', events);
+  if (atk.poisonChance && victim.hp > 0 && !o.noReact && rng.chance(atk.poisonChance)) applyStatus(s, rng, atk, victim, { id: 'poison', rounds: 3 }, events);
   // Reflection and thorns (melee only).
   if (melee && !o.noReact && total > 0) {
     if (pAny(victim, 'thorns')) hurt(s, atk, Math.max(1, Math.round(3 + victim.level / 2)), 'thorns', events);

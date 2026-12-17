@@ -5,14 +5,18 @@
   "inn": 0,
   "shop": true,
   "text": "Tobin Reed: \"Rest is free for heroes. Rats have taken over the old Barrow under Dawnwatch.\"",
-  "temple": true
+  "temple": true,
+  "shopLevel": 1,
+  "fine": 0
  },
  "briarwick": {
   "type": "town",
   "name": "Briarwick",
   "inn": 10,
   "shop": true,
-  "text": "A quiet hamlet. A hunter mutters about wolves on the Oakenford road."
+  "text": "A quiet hamlet. A hunter mutters about wolves on the Oakenford road.",
+  "shopLevel": 1,
+  "fine": 0
  },
  "oakenford": {
   "type": "town",
@@ -29,7 +33,9 @@
     "flag": "M01.done"
    }
   ],
-  "temple": true
+  "temple": true,
+  "shopLevel": 3,
+  "fine": 2
  },
  "dawnwatch": {
   "type": "town",

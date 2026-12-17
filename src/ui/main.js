@@ -8,6 +8,8 @@ import { SPELLS, canCast, affected, areaTiles, getSpell } from '../engine/spells
 import { spawnEnemy, BOSSES } from '../engine/bestiary.js';
 import { ABILITIES } from '../engine/spells.js';
 import * as W from '../engine/world.js';
+import * as V from '../engine/inventory.js';
+import * as I from '../engine/items.js';
 import { drawWorld } from './worldview.js';
 import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseForm, shopList, buySkill, saveToStorage, loadFromStorage, serialize, deserialize, exportFileName, xpToNext } from '../engine/party.js';
 
@@ -280,6 +282,7 @@ function battleOver() {
     r = { share: x.share, events: x.events };
     a.events.forEach((e) => {
       if (e.type === 'gold') log(`Found ${e.amount} gold.`);
+      if (e.type === 'loot') e.items.forEach((it) => log(`Loot: ${it.name} [${it.rarity}]`));
       if (e.type === 'siteProgress') log(`${W.siteInfo(e.site).name}: room ${e.step} of ${e.of} cleared.`);
       if (e.type === 'siteCleared') log(`${W.siteInfo(e.site).name} cleared! +${e.gold} gold${e.grant ? ' and ' + e.grant : ''}.`);
     });
@@ -329,7 +332,25 @@ $('cimp').onclick = () => $('cfile').click();
 $('cfile').onchange = async () => { const r = deserialize(await $('cfile').files[0].text()); if (r.ok) { game = r.game; campUi(); load(); } else log('Import failed: ' + r.reason); };
 
 // ---- Overworld (M11) ---------------------------------------------------------------------------------
-function worldDraw() { if (game?.world) { campUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
+let shopTown = null; // set while standing in a town with a shop
+function gearUi() {
+  const g = $('gear'); g.innerHTML = '';
+  if (!game) return;
+  const line = (txt, btns = []) => { const d = document.createElement('div'); d.textContent = txt + ' '; for (const [l, fn, dis] of btns) { const b = document.createElement('button'); b.textContent = l; b.disabled = !!dis; b.onclick = fn; d.append(b); } g.append(d); };
+  const refresh2 = () => { campUi(); gearUi(); };
+  for (const m of game.party) {
+    line(`${m.name}: ` + ['weapon', 'body', 'offhand', 'trinket'].map((s) => `${s} ${m.equip?.[s]?.name ?? '-'}`).join(' | '),
+      ['weapon', 'body', 'offhand', 'trinket'].filter((s) => m.equip?.[s]).map((s) => [`x ${s}`, () => { V.unequip(game, m.id, s); refresh2(); }]));
+  }
+  line(`Stash (${(game.inventory ?? []).length}/${V.INV_CAP}):`);
+  for (const it of game.inventory ?? []) {
+    line(`  ${it.name} [${it.rarity}] ${it.value}g`, [
+      ...game.party.map((m) => { const bad = I.equipCheck(m.equip, it, m.cls); return [m.name.slice(0, 3), () => { const r = V.equipItem(game, m.id, it.id); if (!r.ok) log(r.reason); refresh2(); }, bad]; }),
+      ...(shopTown ? [[`sell ${I.sellPrice(it)}g`, () => { V.sellItem(game, it.id); refresh2(); worldDraw(); }]] : []),
+    ]);
+  }
+}
+function worldDraw() { if (game?.world) { campUi(); gearUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
 function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
   if (!game) campStart();
@@ -357,6 +378,8 @@ function townMenu(id) {
   const done = W.turnInQuests(game, id); done.forEach((q) => log(`Quest ${q.id} complete! +${q.gold} gold.`));
   items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
   if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
+  shopTown = s.shopLevel ? id : null; gearUi();
+  if (s.shopLevel) items.push(['Browse the gear shop', () => shopMenu(id)]);
   if (s.shop) items.push([`Buy herb (${W.HERB_PRICE}g)`, () => { const r = W.buyHerb(game); log(r.ok ? 'Bought a herb.' : r.reason); campUi(); worldDraw(); }]);
   if (s.temple) for (const m of game.party) {
     if (m.fallen) items.push([`Temple: raise ${m.name} (${W.templeCost(m)}g)`, () => { const r = W.templeRevive(game, id, m.id); log(r.ok ? `${m.name} returns, wounded.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
@@ -365,11 +388,15 @@ function townMenu(id) {
   items.push(['Leave', () => { $('wmenu').innerHTML = ''; }]);
   menu(items);
 }
+function shopMenu(id) {
+  const stock = V.townStock(W.siteInfo(id), id);
+  menu([...stock.map((it, i) => [`${it.name} ${it.value}g`, () => { const r = V.buyItem(game, stock, i); log(r.ok ? `Bought ${it.name}.` : r.reason); worldDraw(); }]), ['Back', () => townMenu(id)]]);
+}
 function worldKey(e) {
   if (mode !== 'world' || !game?.world) return;
   const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
   if (!d) return;
-  e.preventDefault(); $('wmenu').innerHTML = '';
+  e.preventDefault(); $('wmenu').innerHTML = ''; shopTown = null;
   for (const ev of W.step(game, d)) {
     if (ev.type === 'gate') log(ev.text);
     if (ev.type === 'enter') {

@@ -1,8 +1,9 @@
 // M7: persistent characters, XP and level-up, the skill shop (SP + random reveals) and save/load (doc 01 sec 2.5, doc 14 sec 1).
 // Pure functions over plain JSON records, so a save is just JSON (localStorage or an export file).
-import { SKILLS, formOptions, SKILL_MAX, EVOLVE_AT } from './skills.js';
+import { SKILLS, formOptions, SKILL_MAX, EVOLVE_AT, pSum } from './skills.js';
 import { SPELLS } from './spells.js';
-import { SIGNATURE, buildCharacter } from './characters.js';
+import { SIGNATURE, buildCharacter, tierOf } from './characters.js';
+import { applyEquip } from './items.js';
 import { createRng } from './rng.js';
 import { tierCost, tierOpensAt, incomeAt } from './progression.js';
 
@@ -87,6 +88,12 @@ export function buySkill(rec, id) {
 // Persistent condition (M12, doc 60): rec.hp / rec.mp (null = full), rec.fallen, rec.wounds (list of attribute keys).
 export const toUnit = (rec, opts = {}) => {
   const u = buildCharacter({ id: rec.id, name: rec.name, cls: rec.cls, level: rec.level, skills: rec.skills, weapon: rec.weapon, armor: rec.armor, wounds: rec.wounds, ...opts });
+  if (rec.equip) Object.assign(u, applyEquip(u, rec.equip, rec.level, tierOf));
+  // Passive HP/MP bonuses are applied here (not in createCombat) so saved HP/MP stay meaningful.
+  const hpB = pSum(u, 'hpPct'), mpB = pSum(u, 'mpPct');
+  if (hpB) { u.maxHp = Math.round(u.maxHp * (1 + hpB / 100)); u.hp = u.maxHp; }
+  if (mpB && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + mpB / 100)); u.mp = u.maxMp; }
+  u.bonusApplied = true;
   if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
   if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
   if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }
