@@ -101,7 +101,7 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
         const base = Math.round(healAmount(u, k, e.power ?? 1) * (fx.healMult ?? 1));
         const src = cmd.spell ?? cmd.skill;
         const main = s.units[cmd.target];
-        if (fx.raise && main?.down && main.side === u.side) {
+        if (fx.raise && main?.down && !main.fallen && main.side === u.side) {
           main.down = false; main.hp = Math.max(1, Math.round(main.maxHp * fx.raise / 100)); main.statuses = [];
           events.push({ type: 'revived', unit: u.id, target: main.id, hp: main.hp, source: src });
           break;
@@ -139,14 +139,14 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
         break;
       }
       case 'reviveAll': {
-        for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99))) {
+        for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down && !x.fallen && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99))) {
           t.down = false; t.hp = Math.max(1, Math.round(t.maxHp * e.pct / 100)); t.statuses = [];
           events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.skill ?? cmd.spell });
         }
         break;
       }
       case 'reviveOne': {
-        const t = Object.values(s.units).filter((x) => x.side === u.side && x.down && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99)).sort((a, b) => a.id.localeCompare(b.id))[0];
+        const t = Object.values(s.units).filter((x) => x.side === u.side && x.down && !x.fallen && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= (e.radius ?? 99)).sort((a, b) => a.id.localeCompare(b.id))[0];
         if (t) { t.down = false; t.hp = Math.max(1, Math.round(t.maxHp * e.pct / 100)); t.statuses = []; events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.spell }); }
         break;
       }

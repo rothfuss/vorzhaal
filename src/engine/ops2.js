@@ -110,7 +110,7 @@ export function runExtraOp(ctx, s, rng, u, k, e, cmd, events, st = {}) {
       return true;
     }
     case 'reviveAll': {
-      for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down)) {
+      for (const t of Object.values(s.units).filter((x) => x.side === u.side && x.down && !x.fallen)) {
         t.down = false; t.hp = Math.max(1, Math.round(t.maxHp * e.pct / 100)); t.statuses = [];
         events.push({ type: 'revived', unit: u.id, target: t.id, hp: t.hp, source: cmd.skill });
       }

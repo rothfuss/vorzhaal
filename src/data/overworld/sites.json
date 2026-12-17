@@ -4,7 +4,8 @@
   "name": "Hearthmoor",
   "inn": 0,
   "shop": true,
-  "text": "Tobin Reed: \"Rest is free for heroes. Rats have taken over the old Barrow under Dawnwatch.\""
+  "text": "Tobin Reed: \"Rest is free for heroes. Rats have taken over the old Barrow under Dawnwatch.\"",
+  "temple": true
  },
  "briarwick": {
   "type": "town",
@@ -27,7 +28,8 @@
     "gold": 120,
     "flag": "M01.done"
    }
-  ]
+  ],
+  "temple": true
  },
  "dawnwatch": {
   "type": "town",

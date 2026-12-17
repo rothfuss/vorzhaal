@@ -193,7 +193,7 @@ export function canUse(s, u, id, cmd) {
     const t = s.units[cmd.target], e = k.effects.find((x) => x.op === 'slay');
     if (!t || t.boss || !t.tags.includes(e.tag) || t.hp / t.maxHp >= e.hpBelow) return 'target not slayable';
   }
-  if (k.effects?.some((e) => e.op === 'reviveAll') && !Object.values(s.units).some((x) => x.side === u.side && x.down)) return 'no one to revive';
+  if (k.effects?.some((e) => e.op === 'reviveAll') && !Object.values(s.units).some((x) => x.side === u.side && x.down && !x.fallen)) return 'no one to revive';
   if (k.needsImbueOrSpell && !u.spells?.length) return 'no spells';
   if (k.effects?.some((e) => e.op === 'bladeDance') && !Object.values(s.units).some((x) => x.side !== u.side && !x.down && dist(u, x) <= 6)) return 'no targets';
   return null;

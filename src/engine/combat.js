@@ -851,6 +851,11 @@ export function applyCommand(prev, cmd) {
           for (const z of s.zones) z.rounds -= 1;
           s.zones = s.zones.filter((z) => z.rounds > 0);
           expireSummons(s, events);
+          // D28: a Downed party member who is not revived within 3 rounds becomes Fallen.
+          for (const x of Object.values(s.units)) if (x.side === 'party' && x.down && !x.fallen && !hasStatus(x, 'stabilized')) {
+            x.downRounds = (x.downRounds ?? 0) + 1;
+            if (x.downRounds >= 3) { x.fallen = true; events.push({ type: 'unitFallen', unit: x.id }); }
+          }
           roundStartHeals(s, events);
           events.push({ type: 'roundStart', round: s.round });
         }

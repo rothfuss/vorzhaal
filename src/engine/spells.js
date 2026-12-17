@@ -122,11 +122,12 @@ export function canCast(s, u, id, cmd) {
       if (dist(u, tgt) > spellRange(u, k)) return 'out of range';
       break;
     case 'ally':
-      if (!tgt || tgt.side !== u.side || (tgt.down && !(u.forms?.[k.id]?.length && spellFx(u, k.id).raise))) return 'invalid target';
+      if (!tgt || tgt.side !== u.side || (tgt.down && (tgt.fallen || !(u.forms?.[k.id]?.length && spellFx(u, k.id).raise)))) return 'invalid target';
       if (dist(u, tgt) > spellRange(u, k)) return 'out of range';
       break;
     case 'downed':
       if (!tgt || !tgt.down || tgt.side !== u.side) return 'invalid target';
+      if (tgt.fallen) return 'Fallen: needs a temple or Resurrection';
       if (dist(u, tgt) > spellRange(u, k)) return 'out of range';
       break;
     case 'tile':

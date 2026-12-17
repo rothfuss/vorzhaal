@@ -26,7 +26,8 @@ const SHIELD_CLASSES = new Set(['warrior', 'paladin', 'cleric']);
 
 export function buildCharacter({ id, name, cls, level = 1, weapon, armor, glyph, ...opts }) {
   const c = CLASSES[cls];
-  const a = attributesAt(cls, level);
+  const a = { ...attributesAt(cls, level) };
+  for (const k of opts.wounds ?? []) if (a[k] !== undefined) a[k] = Math.max(1, a[k] - 1); // D29: each Wound is -1 to one attribute
   const wName = weapon ?? c.weapon, aName = armor ?? c.armor;
   const w = GEAR.weapons[wName], ar = GEAR.armor[aName];
   const tier = tierOf(level);

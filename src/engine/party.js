@@ -84,8 +84,12 @@ export function buySkill(rec, id) {
 // No respec (doc 01): there is deliberately no refund function.
 
 // ---- Records to battle units ----------------------------------------------------------------------------
+// Persistent condition (M12, doc 60): rec.hp / rec.mp (null = full), rec.fallen, rec.wounds (list of attribute keys).
 export const toUnit = (rec, opts = {}) => {
-  const u = buildCharacter({ id: rec.id, name: rec.name, cls: rec.cls, level: rec.level, skills: rec.skills, weapon: rec.weapon, armor: rec.armor, ...opts });
+  const u = buildCharacter({ id: rec.id, name: rec.name, cls: rec.cls, level: rec.level, skills: rec.skills, weapon: rec.weapon, armor: rec.armor, wounds: rec.wounds, ...opts });
+  if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
+  if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
+  if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }
   if (Object.keys(rec.skillLv ?? {}).length) u.skillLv = { ...rec.skillLv };
   if (Object.keys(rec.forms ?? {}).length) u.forms = structuredClone(rec.forms);
   return u;
@@ -143,6 +147,29 @@ export const useSkillPotion = (rec, id, size) => addSkillXp(rec, id, SKILL_POTIO
 
 // After a battle: character XP (see awardBattleXp) plus the use XP the combat state collected, plus 3 participation XP
 // for each owned passive (autonomous default D60: passives level slowly just by taking part).
+// Copy HP/MP/Fallen back from a finished (or abandoned) battle. On victory Downed members stand at 1 HP; if the party fled
+// (or the caller says so) Downed members become Fallen (D28).
+export function syncFromBattle(party, state, { fled = false } = {}) {
+  return party.map((m) => {
+    const u = state.units[m.id]; if (!u) return m;
+    const r = { ...m };
+    r.mp = u.mp;
+    if (u.fallen || m.fallen || (u.down && fled)) { r.fallen = true; r.hp = 0; }
+    else { r.hp = u.down ? 1 : u.hp; r.fallen = false; }
+    return r;
+  });
+}
+export const maxHpOf = (rec) => toUnit({ ...rec, hp: null, mp: null, fallen: false }).maxHp;
+export const maxMpOf = (rec) => toUnit({ ...rec, hp: null, mp: null, fallen: false }).maxMp;
+export const partyStatus = (party) => party.map((m) => ({ id: m.id, name: m.name, hp: m.fallen ? 0 : (m.hp ?? maxHpOf(m)), maxHp: maxHpOf(m), mp: m.mp ?? maxMpOf(m), maxMp: maxMpOf(m), fallen: !!m.fallen, wounds: (m.wounds ?? []).length }));
+// Heal one record: fraction of max HP, or everything ('full') which also restores MP. Fallen members are not touched.
+export function healRec(rec, amount) {
+  if (rec.fallen) return rec;
+  const mx = maxHpOf(rec), r = { ...rec };
+  if (amount === 'full') { r.hp = null; r.mp = null; } else r.hp = Math.min(mx, (rec.hp ?? mx) + Math.max(1, Math.round(mx * amount)));
+  return r;
+}
+
 export function finishBattle(party, state) {
   const foes = Object.values(state.units).filter((u) => u.side === 'enemy');
   const fallen = Object.values(state.units).filter((u) => u.side === 'party' && u.down).map((u) => u.id);
@@ -154,7 +181,7 @@ export function finishBattle(party, state) {
     if (!fallen.includes(m.id)) for (const id of m.skills) if (SKILLS[id]?.type === 'passive') { const g = addSkillXp(r, id, 3); r = g.rec; events.push(...g.events); }
     return r;
   });
-  return { party: out, share: base.share, events };
+  return { party: syncFromBattle(out, state), share: base.share, events };
 }
 
 // ---- Save / load ----------------------------------------------------------------------------------------

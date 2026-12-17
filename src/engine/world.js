@@ -2,7 +2,7 @@
 // Everything is pure data in -> events out, so the loop is testable headless. The UI turns an `encounter` event into a combat.
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
-import { toUnit, finishBattle, useSkillPotion, SKILL_POTION } from './party.js';
+import { toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
@@ -12,6 +12,7 @@ const BLOCK = new Set(['m', 'w']);
 export const tileAt = (x, y) => MAP.rows[y]?.[x];
 export const placeAt = (x, y) => MAP.places.find((p) => p.at[0] === x && p.at[1] === y);
 export const POTION_PRICE = { minor: 40, greater: 160 };
+export const HERB_PRICE = 15, HERB_HEAL = 0.4, ATTRS = ['str', 'dex', 'int', 'wis', 'vit'];
 
 export function newWorld(seed = 1) {
   return { x: MAP.start[0], y: MAP.start[1], gold: 50, steps: 0, sinceFight: 0, seed, rng: seed >>> 0, flags: {}, site: null, siteStep: 0, roamers: MAP.roamers.map((r) => ({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true })) };
@@ -45,6 +46,7 @@ export function step(game, dir) {
     if (g && !w.flags[g.needs]) return [{ type: 'gate', text: g.text }];
   }
   w.x = nx; w.y = ny; w.steps++; w.sinceFight++;
+  if (w.steps % 2 === 0) regen(game);
   ev.push({ type: 'moved', x: nx, y: ny });
   const place = placeAt(nx, ny);
   if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
@@ -117,22 +119,63 @@ export function afterBattle(game, enc, state) {
 }
 
 // Fleeing: 70% (not from bosses). Failure just means the fight goes on.
-export function flee(game, enc) {
+// `state` is the live battle: on a successful escape HP/MP are kept and Downed members become Fallen (D28).
+export function flee(game, enc, state = null) {
   const w = ensureWorld(game);
   if (!enc.canFlee) return { ok: false, reason: 'No retreat!' };
   const { r, save } = R(w), ok = r.chance(70); save();
+  if (ok && state) game.party = syncFromBattle(game.party, state, { fled: true });
   if (ok && enc.site) leaveSite(game);
   return { ok, reason: ok ? null : 'Could not get away!' };
 }
 
 // Town services.
+// Inn: full HP and MP, cures every Wound, costs inn x average level. Fallen members stay Fallen (temple only).
+export const innCost = (game, id) => (SITES[id]?.inn ?? 0) * (SITES[id]?.inn ? avgLevel(game) : 0);
 export function rest(game, id) {
   const w = ensureWorld(game), s = SITES[id];
   if (s?.type !== 'town') return { ok: false, reason: 'no inn here' };
-  if (w.gold < s.inn) return { ok: false, reason: 'not enough gold' };
-  w.gold -= s.inn; w.lastInn = id;
-  return { ok: true, cost: s.inn };
+  const cost = innCost(game, id);
+  if (w.gold < cost) return { ok: false, reason: 'not enough gold' };
+  w.gold -= cost; w.lastInn = id;
+  game.party = game.party.map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
+  return { ok: true, cost };
 }
+// Temple (doc 01 3.9, doc 16): raises a Fallen member at half HP with one Wound (max 3), 100 gold x level.
+export const templeCost = (rec) => 100 * rec.level;
+export function templeRevive(game, id, memberId) {
+  const w = ensureWorld(game), s = SITES[id], m = game.party.find((q) => q.id === memberId);
+  if (!s?.temple) return { ok: false, reason: 'no temple here' };
+  if (!m?.fallen) return { ok: false, reason: 'not Fallen' };
+  if (w.gold < templeCost(m)) return { ok: false, reason: 'not enough gold' };
+  const { r, save } = R(w); w.gold -= templeCost(m);
+  const wounds = [...(m.wounds ?? [])]; if (wounds.length < 3) wounds.push(r.pick(ATTRS)); save();
+  const up = { ...m, fallen: false, wounds, hp: null, mp: null };
+  up.hp = Math.max(1, Math.round(maxHpOf(up) * 0.5));
+  game.party = game.party.map((q) => q.id === memberId ? up : q);
+  return { ok: true, cost: templeCost(m) };
+}
+// Restore: temple cures all Wounds on one member for 50 gold x level.
+export function templeRestore(game, id, memberId) {
+  const w = ensureWorld(game), s = SITES[id], m = game.party.find((q) => q.id === memberId);
+  if (!s?.temple || !m || m.fallen || !(m.wounds ?? []).length) return { ok: false, reason: 'nothing to restore' };
+  const c = 50 * m.level; if (w.gold < c) return { ok: false, reason: 'not enough gold' };
+  w.gold -= c; game.party = game.party.map((q) => q.id === memberId ? { ...q, wounds: [] } : q);
+  return { ok: true, cost: c };
+}
+// Herbs: cheap field healing (the safety net, doc 16). 40% of max HP, not for the Fallen.
+export function buyHerb(game, n = 1) { const w = ensureWorld(game); if (w.gold < HERB_PRICE * n) return { ok: false, reason: 'not enough gold' }; w.gold -= HERB_PRICE * n; w.herbs = (w.herbs ?? 0) + n; return { ok: true }; }
+export function useHerb(game, memberId) {
+  const w = ensureWorld(game), m = game.party.find((q) => q.id === memberId);
+  if (!(w.herbs > 0)) return { ok: false, reason: 'no herbs' };
+  if (!m || m.fallen) return { ok: false, reason: 'cannot heal' };
+  w.herbs--; game.party = game.party.map((q) => q.id === memberId ? healRec(q, HERB_HEAL) : q);
+  return { ok: true };
+}
+// Slow walking recovery: 1% of max HP every second step for each member who is standing (no fatigue system, D-rule).
+function regen(game) { game.party = game.party.map((m) => (m.fallen || m.hp == null) ? m : healRec(m, 0.01)); }
+export const status = (game) => partyStatus(game.party);
+export const partyLost = (game) => game.party.every((m) => m.fallen || (m.hp ?? 1) <= 0);
 export function buyPotion(game, memberId, skill, size) {
   const w = ensureWorld(game), price = POTION_PRICE[size];
   if (!price || !SKILL_POTION[size]) return { ok: false, reason: 'unknown potion' };

@@ -32,3 +32,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 
 ## M10-M11 status
 - M9b: all 56 enemies and 13 bosses (doc 57). M10: behavioral evolutions for the five flagship spells (doc 58). M11: Greenmarch overworld and game loop (doc 59). Run `node tools/world-sim.js` to auto-play the slice; open `index.html` (served by `node tools/serve.js 8080`), press New, then Explore.
+- M12: persistent HP, Wounds, Fallen, inn, temple, herbs (doc 60).

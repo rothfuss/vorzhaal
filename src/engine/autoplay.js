@@ -25,7 +25,19 @@ export function autoShop(game) {
   });
 }
 
+// Stand-in for walking home: when the party is hurt, rest at the free Hearthmoor inn and pay the temple for the Fallen.
+// (Teleporting is a simplification; `trips` counts how often a real player would have had to walk back.)
+export const stats = { trips: 0 };
+export function recover(game, threshold = 0.8) {
+  const st = W.status(game);
+  const avg = st.reduce((a, m) => a + (m.fallen ? 0 : m.hp / m.maxHp), 0) / st.length;
+  if (avg >= threshold && !st.some((m) => m.fallen)) return;
+  stats.trips++;
+  for (const m of game.party.filter((q) => q.fallen)) W.templeRevive(game, 'oakenford', m.id);
+  W.rest(game, 'hearthmoor');
+}
 export function fight(game, enc, seed = 1) {
+  recover(game);
   const units = W.battleUnits(game, enc);
   let { state: s } = createCombat({ tiles: mapTiles(enc.map), units, seed });
   for (let g = 0; g < 6000 && !s.over && s.round < 120; g++) for (const c of planTurn(s)) { if (s.over) break; s = applyCommand(s, c).state; }

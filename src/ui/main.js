@@ -273,7 +273,7 @@ function draw() {
 // ---- Campaign: XP, skill shop, save/load/export (M7) -----------------------------------------------------
 const store = () => { try { return window.localStorage; } catch { return null; } };
 function battleOver() {
-  if (state.over !== 'victory') { log('The party was lost. Load a save to go back.'); return; }
+  if (state.over !== 'victory') { log('Your party has been lost.'); enc = null; menu([['Return to last save', () => { const r = store() ? loadFromStorage(store(), 1) : { ok: false, reason: 'no storage' }; if (r.ok) { game = r.game; campUi(); enterWorld(); } else log('No save to load: ' + r.reason); }]]); return; }
   let r;
   if (enc) {
     const a = W.afterBattle(game, enc, state), x = a.events.find((e) => e.type === 'xp');
@@ -295,7 +295,8 @@ function battleOver() {
 }
 function campUi() {
   if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
-  $('cinfo').innerHTML = game.party.map((m) => `${m.name} L${m.level} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`).join('<br>');
+  const st = Object.fromEntries(W.status(game).map((x) => [x.id, x]));
+  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0}` : '');
   $('shop').innerHTML = '';
   game.party.forEach((m) => {
     for (const p of pendingEvolutions(m)) for (const o of p.options) {
@@ -328,7 +329,7 @@ $('cimp').onclick = () => $('cfile').click();
 $('cfile').onchange = async () => { const r = deserialize(await $('cfile').files[0].text()); if (r.ok) { game = r.game; campUi(); load(); } else log('Import failed: ' + r.reason); };
 
 // ---- Overworld (M11) ---------------------------------------------------------------------------------
-function worldDraw() { if (game?.world) { drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
+function worldDraw() { if (game?.world) { campUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
 function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
   if (!game) campStart();
@@ -340,7 +341,7 @@ async function startEncounter(e) {
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
   pending = null; $('log').textContent = '';
   log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`);
-  menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc); log(r.ok ? 'You slip away.' : r.reason); if (r.ok) { clearTimeout(timer); enc = null; enterWorld(); } }]] : []);
+  menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc, state); log(r.ok ? 'You slip away.' + (Object.values(state.units).some((u) => u.side === 'party' && u.down) ? ' Downed allies are left behind and become Fallen.' : '') : r.reason); if (r.ok) { clearTimeout(timer); enc = null; campUi(); enterWorld(); } }]] : []);
   refresh(); scheduleEnemy();
 }
 function afterFight() {
@@ -354,8 +355,13 @@ function townMenu(id) {
   const s = W.siteInfo(id); log(s.text);
   const items = [];
   const done = W.turnInQuests(game, id); done.forEach((q) => log(`Quest ${q.id} complete! +${q.gold} gold.`));
-  items.push([s.inn ? `Rest at the inn (${s.inn}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest. Game saved to slot 1.'); worldDraw(); }]);
+  items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
   if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
+  if (s.shop) items.push([`Buy herb (${W.HERB_PRICE}g)`, () => { const r = W.buyHerb(game); log(r.ok ? 'Bought a herb.' : r.reason); campUi(); worldDraw(); }]);
+  if (s.temple) for (const m of game.party) {
+    if (m.fallen) items.push([`Temple: raise ${m.name} (${W.templeCost(m)}g)`, () => { const r = W.templeRevive(game, id, m.id); log(r.ok ? `${m.name} returns, wounded.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
+    else if ((m.wounds ?? []).length) items.push([`Temple: restore ${m.name} (${50 * m.level}g)`, () => { const r = W.templeRestore(game, id, m.id); log(r.ok ? `${m.name} is restored.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
+  }
   items.push(['Leave', () => { $('wmenu').innerHTML = ''; }]);
   menu(items);
 }
