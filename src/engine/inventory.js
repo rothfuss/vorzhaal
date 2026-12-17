@@ -50,7 +50,7 @@ export function buyItem(game, townStock, index) {
 export const townStock = (site, id) => (site?.shopLevel ? stock(id, site.shopLevel, site.fine ?? 0) : []);
 
 // Luck from equipped Lucky items: +10% gold each.
-export const luckPct = (game) => game.party.reduce((a, m) => a + SLOTS.reduce((b, s) => b + ((m.equip?.[s]?.props ?? []).includes('lucky') ? 10 : 0), 0), 0);
+export const luckPct = (game) => game.party.reduce((a, m) => a + (m.companion === 'sera' && !m.fallen ? 15 : 0) + SLOTS.reduce((b, s) => b + ((m.equip?.[s]?.props ?? []).includes('lucky') ? 10 : 0), 0), 0);
 
 // Loot after a won fight: each enemy has a 12% chance to drop an item at its level; bosses always drop a Fine-or-better pair; clearing a site drops one Fine+.
 export function rollDrops(game, enc, rng, { cleared = false } = {}) {

@@ -1,0 +1,85 @@
+{
+ "brannoch": {
+  "name": "Brannoch",
+  "race": "dwarf",
+  "cls": "warrior",
+  "where": "oakenford",
+  "personality": "Gruff, dry humor, hates magic",
+  "passive": "Stonewall",
+  "text": "When no ally is within 1 tile, takes 20% less damage.",
+  "quest": "Retrieve the family hammer in Hammerfall (not in this slice).",
+  "unit": {
+   "stonewall": true
+  },
+  "dialogue": "brannoch"
+ },
+ "sera": {
+  "name": "Sera Lightfoot",
+  "race": "halfling",
+  "cls": "rogue",
+  "where": "briarwick",
+  "personality": "Cheerful, greedy, quick",
+  "passive": "Lucky Find",
+  "text": "+15% gold from fights.",
+  "quest": "Clear a debt owed to a thieves guild (not in this slice).",
+  "unit": {},
+  "luck": 15,
+  "dialogue": "sera"
+ },
+ "elowen": {
+  "name": "Elowen",
+  "race": "elf",
+  "cls": "mage",
+  "where": null,
+  "personality": "Aloof, curious, ancient",
+  "passive": "Old Magic",
+  "text": "Once per battle a spell costs 0 MP.",
+  "quest": "Recover a lost spellbook from an enchanted tower.",
+  "unit": {
+   "free": {
+    "spell": true
+   }
+  }
+ },
+ "aldric": {
+  "name": "Father Aldric",
+  "race": "human",
+  "cls": "cleric",
+  "where": null,
+  "personality": "Weary, kind, haunted by a failure",
+  "passive": "Last Rites",
+  "text": "Raise costs no MP once per battle.",
+  "quest": "Return to the temple where his congregation fell.",
+  "unit": {
+   "free": {
+    "raise": true
+   }
+  }
+ },
+ "kesh": {
+  "name": "Kesh",
+  "race": "wildkin",
+  "cls": "ranger",
+  "where": null,
+  "personality": "Quiet, watchful, protective of nature",
+  "passive": "Wild Ally",
+  "text": "Starts each battle with a wolf at their side.",
+  "quest": "Track a poacher destroying a sacred grove.",
+  "unit": {
+   "startSummon": "wolf"
+  }
+ },
+ "isolde": {
+  "name": "Isolde",
+  "race": "human",
+  "cls": "bard",
+  "where": null,
+  "personality": "Charming, vain, secretly noble",
+  "passive": "Muse",
+  "text": "Each round adjacent allies regain 2% MP.",
+  "quest": "Reconcile with a rival from the court.",
+  "unit": {
+   "muse": true
+  }
+ }
+}

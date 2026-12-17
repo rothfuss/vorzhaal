@@ -2,7 +2,7 @@
 // Everything is pure data in -> events out, so the loop is testable headless. The UI turns an `encounter` event into a combat.
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
-import { toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
+import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import { rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
@@ -103,6 +103,8 @@ export function afterBattle(game, enc, state) {
   const w = ensureWorld(game), events = [];
   const r = finishBattle(game.party, state);
   game.party = r.party;
+  // Reserve members earn half the share (W37) so recruits do not fall behind.
+  game.reserve = (game.reserve ?? []).map((m) => (m.fallen ? m : gainXp(m, Math.round(r.share / 2)).rec));
   events.push({ type: 'xp', share: r.share, events: r.events });
   const gold = Math.round(encounterGold(enc) * (1 + luckPct(game) / 100)); w.gold += gold; events.push({ type: 'gold', amount: gold });
   if (enc.roamer) { const m = w.roamers.find((q) => q.id === enc.roamer); if (m) m.alive = false; }
@@ -145,6 +147,7 @@ export function rest(game, id) {
   if (w.gold < cost) return { ok: false, reason: 'not enough gold' };
   w.gold -= cost; w.lastInn = id;
   game.party = game.party.map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
+  game.reserve = (game.reserve ?? []).map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
   return { ok: true, cost };
 }
 // Temple (doc 01 3.9, doc 16): raises a Fallen member at half HP with one Wound (max 3), 100 gold x level.

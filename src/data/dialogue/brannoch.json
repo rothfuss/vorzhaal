@@ -1,0 +1,106 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Brannoch: \"Mossgrave took my whole crew. Cave-in, they said. Goblins, I say. Nobody is going down there, and I will not leave my mates.\"",
+   "choices": [
+    {
+     "label": "We will clear the mines.",
+     "if": {
+      "not": "mossgrave.cleared"
+     },
+     "end": true
+    },
+    {
+     "label": "The mines are clear. Join us.",
+     "if": {
+      "flag": "mossgrave.cleared"
+     },
+     "goto": "join"
+    },
+    {
+     "label": "Leave him be.",
+     "end": true
+    }
+   ]
+  },
+  "join": {
+   "text": "Brannoch: \"Cleared? Hah. Then somebody owes me an ale and an apology. Why should I follow you?\"",
+   "choices": [
+    {
+     "label": "Persuade him (a clear head helps).",
+     "check": {
+      "stat": "wis",
+      "base": 35,
+      "per": 3,
+      "success": "yes",
+      "fail": "pay"
+     }
+    },
+    {
+     "label": "Offer 50 gold for his time.",
+     "if": {
+      "gold": 50
+     },
+     "effect": [
+      {
+       "gold": -50
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "pay": {
+   "text": "Brannoch: \"Pretty words. Pretty words do not buy a hammer. Fifty gold and we have a deal.\"",
+   "choices": [
+    {
+     "label": "Pay 50 gold.",
+     "if": {
+      "gold": 50
+     },
+     "effect": [
+      {
+       "gold": -50
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Brannoch: \"Fine. Brannoch of the Deepholds, at your service. Try not to cast anything near me.\"",
+   "effect": [
+    {
+     "recruit": "brannoch"
+    },
+    {
+     "flag": "brannoch.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  },
+  "done": {
+   "text": "Brannoch is with you.",
+   "choices": [
+    {
+     "label": "Good.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

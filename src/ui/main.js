@@ -10,6 +10,8 @@ import { ABILITIES } from '../engine/spells.js';
 import * as W from '../engine/world.js';
 import * as V from '../engine/inventory.js';
 import * as I from '../engine/items.js';
+import * as R from '../engine/roster.js';
+import * as D from '../engine/dialogue.js';
 import { drawWorld } from './worldview.js';
 import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseForm, shopList, buySkill, saveToStorage, loadFromStorage, serialize, deserialize, exportFileName, xpToNext } from '../engine/party.js';
 
@@ -350,7 +352,35 @@ function gearUi() {
     ]);
   }
 }
-function worldDraw() { if (game?.world) { campUi(); gearUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
+function rosterUi() {
+  const el = $('roster'); el.innerHTML = '';
+  if (!game) return;
+  const row = (txt, btns = []) => { const d = document.createElement('div'); d.textContent = txt + ' '; for (const [l, fn, dis] of btns) { const b = document.createElement('button'); b.textContent = l; b.disabled = !!dis; b.onclick = fn; d.append(b); } el.append(d); };
+  const again = () => { campUi(); rosterUi(); gearUi(); };
+  const inTown = !!shopTown || !!game.world?.atTown;
+  row(`Active (${game.party.length}/${R.ACTIVE_MAX}):`);
+  for (const m of game.party) row(`  ${m.name} ${m.cls} L${m.level}${m.companion ? ' [' + R.COMPANIONS[m.companion].passive + ']' : ''}`, [['to reserve', () => { const r = R.toReserve(game, m.id); if (!r.ok) log(r.reason); again(); }, !inTown || m.id === game.party[0].id]]);
+  row(`Reserve (${R.reserve(game).length}):`);
+  for (const m of R.reserve(game)) row(`  ${m.name} ${m.cls} L${m.level}${m.companion ? ' [' + R.COMPANIONS[m.companion].passive + ': ' + R.COMPANIONS[m.companion].text + ']' : ''}`, [
+    ...(game.party.length < R.ACTIVE_MAX ? [['add to party', () => { game.reserve = R.reserve(game).filter((x) => x.id !== m.id); game.party = [...game.party, m]; again(); }, !inTown]] : []),
+    ...game.party.slice(1).map((a) => [`swap ${a.name.slice(0, 4)}`, () => { R.swap(game, a.id, m.id); again(); }, !inTown]),
+  ]);
+}
+function talk(cid, node) {
+  const v = D.view(game, cid, node);
+  log(v.text);
+  menu(v.choices.map((c) => [c.label, () => {
+    const r = D.choose(game, cid, v.node, c.index);
+    for (const e of r.events) {
+      if (e.type === 'check') log(`(Persuasion ${e.success ? 'succeeds' : 'fails'}: ${e.roll} vs ${e.chance})`);
+      if (e.type === 'recruit') log(e.ok ? `${R.COMPANIONS[e.id].name} joins your ${e.where === 'party' ? 'party' : 'reserve (swap them in at a town)'}.` : e.reason);
+    }
+    campUi(); rosterUi(); worldDraw();
+    if (r.end) { $('wmenu').innerHTML = ''; return; }
+    talk(cid, r.node);
+  }]));
+}
+function worldDraw() { if (game?.world) { campUi(); gearUi(); rosterUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
 function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
   if (!game) campStart();
@@ -378,7 +408,8 @@ function townMenu(id) {
   const done = W.turnInQuests(game, id); done.forEach((q) => log(`Quest ${q.id} complete! +${q.gold} gold.`));
   items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
   if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
-  shopTown = s.shopLevel ? id : null; gearUi();
+  shopTown = s.shopLevel ? id : (s.type === 'town' ? id : null); gearUi(); rosterUi();
+  for (const cid of D.talkTargets(game, id)) items.push([`Talk to ${R.COMPANIONS[cid].name}`, () => talk(cid)]);
   if (s.shopLevel) items.push(['Browse the gear shop', () => shopMenu(id)]);
   if (s.shop) items.push([`Buy herb (${W.HERB_PRICE}g)`, () => { const r = W.buyHerb(game); log(r.ok ? 'Bought a herb.' : r.reason); campUi(); worldDraw(); }]);
   if (s.temple) for (const m of game.party) {

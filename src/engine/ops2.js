@@ -84,6 +84,14 @@ export function spawnAdds(s, owner, enemyId, count, events) {
   }
 }
 
+// A companion's opening ally (Kesh's Wild Ally): placed on a free tile next to its owner when the battle starts.
+export function startingSummon(s, owner, key) {
+  const g = parseGrid(s.rows), spot = nearestFree(s, g, owner, owner);
+  if (!spot) return;
+  const id = `sm_${owner.id}`, m = makeSummon(s, owner, key, id);
+  m.x = spot.x; m.y = spot.y; m.summon = true;
+  s.units[id] = m; s.order.splice(s.order.indexOf(owner.id) + 1, 0, id);
+}
 export function makeSummon(s, owner, key, id, expires) {
   const T = SUMMONS[key], L = owner.level;
   const hp = T.fixedHp ?? Math.round((12 + 9 * L) * T.hp);

@@ -93,8 +93,17 @@ export function affected(s, u, k, cmd) {
 
 const isHeal = (k) => k.effects?.some((e) => e.op === 'heal' || e.op === 'hot');
 // MP cost after skills and statuses (Archmage's Focus, Ascension, Triage, Field Medicine).
+// Companion passives (Old Magic, Last Rites): the first eligible cast of a battle is free.
+export function freeKey(u, k) {
+  if (!u.free) return null;
+  const used = u.freeUsed ?? [];
+  if (u.free.raise && !used.includes('raise') && k.effects?.some((e) => e.op === 'revive')) return 'raise';
+  if (u.free.spell && !used.includes('spell') && k.mp > 0) return 'spell';
+  return null;
+}
 export function mpCost(s, u, k) {
   if (hasStatus(u, 'ascension')) return 0;
+  if (freeKey(u, k)) return 0;
   let c = k.mp;
   if (hasStatus(u, 'halfmp')) c = Math.ceil(c / 2);
   if (k.effects?.some((e) => e.op === 'revive')) c = Math.round(c * (1 + pSum(u, 'raiseMpPct') / 100));

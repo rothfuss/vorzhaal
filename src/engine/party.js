@@ -4,6 +4,7 @@ import { SKILLS, formOptions, SKILL_MAX, EVOLVE_AT, pSum } from './skills.js';
 import { SPELLS } from './spells.js';
 import { SIGNATURE, buildCharacter, tierOf } from './characters.js';
 import { applyEquip } from './items.js';
+import COMP from '../data/companions.json' with { type: 'json' };
 import { createRng } from './rng.js';
 import { tierCost, tierOpensAt, incomeAt } from './progression.js';
 
@@ -94,6 +95,7 @@ export const toUnit = (rec, opts = {}) => {
   if (hpB) { u.maxHp = Math.round(u.maxHp * (1 + hpB / 100)); u.hp = u.maxHp; }
   if (mpB && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + mpB / 100)); u.mp = u.maxMp; }
   u.bonusApplied = true;
+  if (rec.companion && COMP[rec.companion]) { Object.assign(u, structuredClone(COMP[rec.companion].unit ?? {})); u.companion = rec.companion; }
   if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
   if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
   if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }

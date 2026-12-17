@@ -1,0 +1,95 @@
+{
+ "start": "intro",
+ "nodes": {
+  "intro": {
+   "text": "Sera Lightfoot: \"A party with coin and a Whisperwood-sized hole in its plans? I owe the Guild eighty gold. Settle it and I am yours. Quick hands, light feet.\"",
+   "choices": [
+    {
+     "label": "Pay her debt (80 gold).",
+     "if": {
+      "gold": 80
+     },
+     "effect": [
+      {
+       "gold": -80
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Haggle (a quick tongue helps).",
+     "check": {
+      "stat": "int",
+      "base": 30,
+      "per": 3,
+      "success": "half",
+      "fail": "intro2"
+     }
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "intro2": {
+   "text": "Sera: \"Nice try. Eighty, or I keep my day job.\"",
+   "choices": [
+    {
+     "label": "Pay 80 gold.",
+     "if": {
+      "gold": 80
+     },
+     "effect": [
+      {
+       "gold": -80
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "half": {
+   "text": "Sera: \"Ha! Forty, and you buy the first round.\"",
+   "choices": [
+    {
+     "label": "Pay 40 gold.",
+     "if": {
+      "gold": 40
+     },
+     "effect": [
+      {
+       "gold": -40
+      }
+     ],
+     "goto": "yes"
+    },
+    {
+     "label": "Not now.",
+     "end": true
+    }
+   ]
+  },
+  "yes": {
+   "text": "Sera: \"Deal! Do not worry, I will only steal from the enemy. Mostly.\"",
+   "effect": [
+    {
+     "recruit": "sera"
+    },
+    {
+     "flag": "sera.joined"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Welcome aboard.",
+     "end": true
+    }
+   ]
+  }
+ }
+}

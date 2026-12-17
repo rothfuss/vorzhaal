@@ -2,7 +2,7 @@
 import { createRng } from './rng.js';
 import { parseGrid, moveCost, hasLineOfSight, TILES } from './grid.js';
 import { initiativeScore } from './units.js';
-import { SPELLS, ABILITIES, getSpell, canCast, mpCost } from './spells.js';
+import { SPELLS, ABILITIES, getSpell, canCast, mpCost, freeKey } from './spells.js';
 import { runSpell, zoneTick, enemyBehind } from './cast.js';
 import { toHitPct, critPct, damage, evasion, flanked } from './formulas.js';
 import {
@@ -10,7 +10,7 @@ import {
   canUse, unitsNear, zoneReduction, pSum, pAny, pList, needsOk, soak, dmgTakenOf, evilOf, powerCtx, skillMods, cdFor,
 } from './skills.js';
 import { HARMFUL } from './spells.js';
-import { runExtraOp, expireSummons, triggerPatches, spawnAdds } from './ops2.js';
+import { runExtraOp, expireSummons, triggerPatches, spawnAdds, startingSummon } from './ops2.js';
 import { grant } from './bestiary.js';
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -44,6 +44,7 @@ export function createCombat({ tiles, units, seed = 1 }) {
   };
   const events = [{ type: 'roundStart', round: 1 }];
   CUR = state;
+  for (const u of Object.values(placed)) if (u.startSummon) startingSummon(state, u, u.startSummon);
   beginTurn(state, events, rng);
   state.rng = rng.getState();
   return { state, events };
@@ -421,6 +422,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (duelOnAtk && duelOnAtk.src === victim.id) dr += 0.3;
   if (victim.hp / victim.maxHp < 0.25) dr += pSum(victim, 'lowHpDr');
   if (!melee && !o.noReact && hasSkill(victim, 'deflect') && !s.reactUsed.includes(victim.id + ':deflect')) { s.reactUsed.push(victim.id + ':deflect'); dr += 0.5; }
+  if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += 0.2; // Brannoch's Stonewall
   dr = Math.min(dr, 0.6); // D23 cap
 
   let dmg = damage({ base: atk.weaponBase * (o.scale ?? 1), stat: atk.str, mastery: atk.mastery, flank,
@@ -662,6 +664,7 @@ function roundStartHeals(s, events) {
       const low = Object.values(s.units).filter((a) => !a.down && a.side === u.side && a.hp < a.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
       if (low) applyHeal(s, u, low, Math.round(low.maxHp * grace / 100), 'heavens_grace', events);
     }
+    if (u.muse) for (const a of unitsNear(s, u.x, u.y, 1, (x) => x.side === u.side && x.id !== u.id && x.maxMp)) a.mp = Math.min(a.maxMp, a.mp + Math.max(1, Math.round(a.maxMp * 0.02))); // Isolde's Muse
     const dev = pSum(u, 'auraHeal');
     if (dev) for (const a of unitsNear(s, u.x, u.y, 2, (x) => x.side === u.side)) applyHeal(s, u, a, Math.max(1, Math.round(a.maxHp * dev / 100)), 'aura_of_devotion', events);
   }
@@ -821,6 +824,7 @@ export function applyCommand(prev, cmd) {
     const why = canCast(s, u, cmd.spell, cmd);
     if (why) return fail(why);
     const cost = mpCost(s, u, k);
+    const fk = freeKey(u, k); if (fk) (u.freeUsed ??= []).push(fk);
     spend(s);
     if (u.mp >= cost) u.mp -= cost;
     else { const short = cost - u.mp; u.mp = 0; hurt(s, u, short * 2, 'overflow', events); }
