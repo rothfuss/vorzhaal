@@ -450,6 +450,7 @@ function worldKey(e) {
   for (const ev of W.step(game, d)) {
     if (ev.type === 'gate') log(ev.text);
     if (ev.type === 'banter') log(ev.text);
+    if (ev.type === 'region') log(`You cross into ${ev.name}.`);
     if (ev.type === 'chest') log(`A hidden chest! +${ev.gold} gold${ev.item ? ', ' + ev.item.name : ' (stash full)'}.`);
     if (ev.type === 'enter') {
       if (ev.kind === 'town') townMenu(ev.place);

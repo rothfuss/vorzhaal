@@ -33,7 +33,8 @@ test('walking: water and mountains block, towns and sites announce themselves, g
   w.x = 23; w.y = 13;
   assert.equal(W.step(g, 'right')[0].type, 'gate');
   w.flags['bridge.open'] = true;
-  assert.equal(W.step(g, 'right')[0].type, 'moved');
+  const crossed = W.step(g, 'right');
+  assert.equal(crossed[0].type, 'region'); assert.equal(w.region, 'veyrun');
 });
 
 test('encounters are deterministic per world seed and respect the zone tables', () => {

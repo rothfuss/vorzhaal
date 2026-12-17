@@ -57,13 +57,13 @@ export function fight(game, enc, seed = 1) {
   return s;
 }
 
-export function path(from, to, blockedGate = true) {
+export function path(from, to, blockedGate = true, map = W.OVERWORLD) {
   const key = (x, y) => x + ',' + y, seen = new Map([[key(from.x, from.y), null]]), q = [[from.x, from.y]];
   while (q.length) {
     const [x, y] = q.shift();
     if (x === to.x && y === to.y) { const out = []; let k = key(x, y); while (seen.get(k)) { out.unshift(seen.get(k).d); k = seen.get(k).from; } return out; }
     for (const [d, [dx, dy]] of Object.entries({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] })) {
-      const nx = x + dx, ny = y + dy, t = W.tileAt(nx, ny);
+      const nx = x + dx, ny = y + dy, t = W.tileAt(nx, ny, map);
       if (!t || 'mw'.includes(t) || (t === 'G' && blockedGate) || seen.has(key(nx, ny))) continue;
       seen.set(key(nx, ny), { from: key(x, y), d }); q.push([nx, ny]);
     }
@@ -73,10 +73,11 @@ export function path(from, to, blockedGate = true) {
 
 // Walk to a place; fights random encounters; returns {arrived, wins, lost}.
 export function walkTo(game, id, log = []) {
-  const place = W.OVERWORLD.places.find((p) => p.id === id), w = W.ensureWorld(game);
+  const w = W.ensureWorld(game), map = Object.values(W.REGIONS).find((m) => m.places.some((p) => p.id === id)), place = map.places.find((p) => p.id === id);
   let wins = 0, guard = 0;
   while ((w.x !== place.at[0] || w.y !== place.at[1]) && guard++ < 400) {
-    const p = path(w, { x: place.at[0], y: place.at[1] });
+    if (W.regionOf(w) !== map) { const toRegion = A_cross(game, map); if (!toRegion) return { arrived: false, wins, lost: false }; continue; }
+    const p = path(w, { x: place.at[0], y: place.at[1] }, true, map);
     if (!p) return { arrived: false, wins, lost: false };
     for (const d of p) {
       const evs = W.step(game, d);
@@ -107,7 +108,7 @@ export function grind(game, a, b, level, maxWins = 200) {
 export function walkToTile(game, x, y) {
   const w = W.ensureWorld(game); let wins = 0, guard = 0;
   while ((w.x !== x || w.y !== y) && guard++ < 400) {
-    const p = path(w, { x, y }); if (!p) break;
+    const p = path(w, { x, y }, true, W.regionOf(w)); if (!p) break;
     for (const d of p) {
       const evs = W.step(game, d), enc = evs.find((e) => e.type === 'encounter')?.encounter;
       if (enc) {
@@ -131,4 +132,13 @@ export function clearSite(game, id) {
     if (r.events.some((x) => x.type === 'siteCleared')) return { ok: true, wins };
   }
   return { ok: false, reason: 'too many fights', wins };
+}
+
+// Cross the gate that leads into `map` from the current region (walks there, then steps through). Only the Greenmarch-to-Veyrun bridge is needed so far.
+function A_cross(game, map) {
+  const w = W.ensureWorld(game), here = W.regionOf(w), gate = here.gates.find((g) => g.to && W.REGIONS[g.to.region] === map);
+  if (!gate) return false;
+  const p = path(w, { x: gate.at[0], y: gate.at[1] }, false, here); if (!p) return false;
+  for (const d of p) { if (W.step(game, d).some((e) => e.type === 'region')) return true; }
+  return W.regionOf(w) === map;
 }

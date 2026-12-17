@@ -7,13 +7,16 @@ import { personalQuests, banterLine } from './roster.js';
 import { generate } from './items.js';
 import { addItem, rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
+import VEYRUN from '../data/overworld/veyrun.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
+export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN };
 export const OVERWORLD = MAP, SITE_DATA = SITES;
+export const regionOf = (w) => REGIONS[w?.region ?? 'greenmarch'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const BLOCK = new Set(['m', 'w']);
-export const tileAt = (x, y) => MAP.rows[y]?.[x];
-export const placeAt = (x, y) => MAP.places.find((p) => p.at[0] === x && p.at[1] === y);
+export const tileAt = (x, y, m = MAP) => m.rows[y]?.[x];
+export const placeAt = (x, y, m = MAP) => m.places.find((p) => p.at[0] === x && p.at[1] === y);
 export const POTION_PRICE = { minor: 40, greater: 160 };
 export const HERB_PRICE = 15, HERB_HEAL = 0.4, ATTRS = ['str', 'dex', 'int', 'wis', 'vit'];
 
@@ -23,7 +26,7 @@ export function newWorld(seed = 1) {
 export function ensureWorld(game) { game.world ??= newWorld(); return game.world; }
 const R = (w) => { const r = createRng(w.rng); return { r, save: () => { w.rng = r.getState(); } }; };
 
-export const zoneAt = (x, y) => MAP.zones.find((z) => x >= z.rect[0] && y >= z.rect[1] && x <= z.rect[2] && y <= z.rect[3]) ?? null;
+export const zoneAt = (x, y, m = MAP) => m.zones.find((z) => x >= z.rect[0] && y >= z.rect[1] && x <= z.rect[2] && y <= z.rect[3]) ?? null;
 const avgLevel = (game) => Math.max(1, Math.round(game.party.reduce((a, m) => a + m.level, 0) / game.party.length));
 
 // Pick a weighted entry from a zone table.
@@ -32,55 +35,63 @@ function pickRow(r, table) {
   for (const t of table) { n -= t.w; if (n <= 0) return t; }
   return table[0];
 }
-const mapFor = (x, y) => MAP.maps[tileAt(x, y)] ?? MAP.maps['.'];
+const mapFor = (x, y, m = MAP) => m.maps[tileAt(x, y, m)] ?? m.maps['.'];
 
 export function makeEncounter(kind, foes, map, extra = {}) {
   return { kind, foes: foes.map(([id, level]) => ({ id, level })), map, canFlee: kind !== 'boss', ...extra };
 }
 
 // Move one tile. Returns events: moved, blocked, gate, encounter, enter (town or site), roamerMoved.
+// Crossing a region gate: switch maps, stand on the target tile, and bring that region's roamers to life the first time.
+function travel(game, to) {
+  const w = ensureWorld(game);
+  w.region = to.region; w.x = to.at[0]; w.y = to.at[1]; w.sinceFight = 0;
+  for (const r of REGIONS[to.region].roamers ?? []) if (!w.roamers.some((q) => q.id === r.id)) w.roamers.push({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true, region: to.region });
+  return [{ type: 'region', region: to.region, name: REGIONS[to.region].name, x: w.x, y: w.y }];
+}
 export function step(game, dir) {
-  const w = ensureWorld(game), d = DIRS[dir], ev = [];
+  const w = ensureWorld(game), d = DIRS[dir], ev = [], MP = regionOf(w);
   if (!d || w.site) return [{ type: 'blocked', why: 'busy' }];
-  const nx = w.x + d[0], ny = w.y + d[1], t = tileAt(nx, ny);
+  const nx = w.x + d[0], ny = w.y + d[1], t = tileAt(nx, ny, MP);
   if (t === undefined || BLOCK.has(t)) return [{ type: 'blocked', why: t === 'w' ? 'water' : 'mountain' }];
   if (t === 'G') {
-    const g = MAP.gates.find((q) => q.at[0] === nx && q.at[1] === ny);
-    if (g && !w.flags[g.needs]) return [{ type: 'gate', text: g.text }];
+    const g = MP.gates.find((q) => q.at[0] === nx && q.at[1] === ny);
+    if (g && g.needs && !w.flags[g.needs]) return [{ type: 'gate', text: g.text }];
+    if (g?.to) return travel(game, g.to);
   }
   w.x = nx; w.y = ny; w.steps++; w.sinceFight++;
   if (w.steps % 2 === 0) regen(game);
   ev.push({ type: 'moved', x: nx, y: ny });
-  const chest = (MAP.chests ?? []).find((c) => c.at[0] === nx && c.at[1] === ny && !w.flags['chest.' + c.id]);
+  const chest = (MP.chests ?? []).find((c) => c.at[0] === nx && c.at[1] === ny && !w.flags['chest.' + c.id]);
   if (chest) {
     const { r: cr, save: cs } = R(w); w.flags['chest.' + chest.id] = true;
     const it = generate(cr, { level: Math.max(1, avgLevel(game)), rarity: chest.rarity }); cs();
     const kept = addItem(game, it); w.gold += chest.gold;
     ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null });
   }
-  const place = placeAt(nx, ny);
+  const place = placeAt(nx, ny, MP);
   if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
   const { r, save } = R(w);
   // Roamers: chase within 3 tiles, otherwise wander near home.
-  for (const m of w.roamers.filter((q) => q.alive)) {
+  for (const m of w.roamers.filter((q) => q.alive && (q.region ?? 'greenmarch') === (w.region ?? 'greenmarch'))) {
     const dx = w.x - m.x, dy = w.y - m.y, near = Math.abs(dx) + Math.abs(dy) <= 3;
     let mx = 0, my = 0;
     if (near) { if (Math.abs(dx) >= Math.abs(dy)) mx = Math.sign(dx); else my = Math.sign(dy); }
     else if (r.chance(40)) { const o = r.pick(Object.values(DIRS)); mx = o[0]; my = o[1]; }
-    const px = m.x + mx, py = m.y + my, pt = tileAt(px, py);
+    const px = m.x + mx, py = m.y + my, pt = tileAt(px, py, MP);
     if (pt && !BLOCK.has(pt) && pt !== 'T' && pt !== 'D' && pt !== 'G' && Math.abs(px - m.home[0]) + Math.abs(py - m.home[1]) <= (near ? 8 : 4)) { m.x = px; m.y = py; }
     if (m.x === w.x && m.y === w.y) {
-      const def = MAP.roamers.find((q) => q.id === m.id), L = r.int(def.level[0], def.level[1]);
+      const def = MP.roamers.find((q) => q.id === m.id), L = r.int(def.level[0], def.level[1]);
       save();
-      return [...ev, { type: 'encounter', encounter: makeEncounter('roamer', def.enemies.map((id) => [id, L]), mapFor(w.x, w.y), { roamer: m.id }) }];
+      return [...ev, { type: 'encounter', encounter: makeEncounter('roamer', def.enemies.map((id) => [id, L]), mapFor(w.x, w.y, MP), { roamer: m.id }) }];
     }
   }
   // Random encounters (not on the first steps after a fight, not on towns).
-  const zone = zoneAt(nx, ny), rate = MAP.rates[t] ?? 5;
+  const zone = zoneAt(nx, ny, MP), rate = MP.rates[t] ?? 5;
   if (zone && w.sinceFight > 3 && r.chance(rate)) {
     const row = pickRow(r, zone.table), L = r.int(row.level[0], row.level[1]);
     w.sinceFight = 0; save();
-    return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny), { zone: zone.id }) }];
+    return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny, MP), { zone: zone.id }) }];
   }
   // Banter: a companion occasionally speaks while you walk (not too often).
   if ((w.steps - (w.lastBanter ?? -999)) >= 80 && r.chance(3)) { const b = banterLine(game, r); if (b) { w.lastBanter = w.steps; ev.push({ type: 'banter', ...b }); } }
@@ -245,5 +256,5 @@ export function turnInQuests(game, id) {
 export function visibleChests(game) {
   const w = ensureWorld(game);
   if (!game.party.some((m) => m.companion === 'sera' && m.upgraded && !m.fallen)) return [];
-  return (MAP.chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= 4);
+  return (regionOf(w).chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= 4);
 }

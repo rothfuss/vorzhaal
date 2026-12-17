@@ -186,5 +186,210 @@
     "boss": true
    }
   ]
+ },
+ "reedhaven": {
+  "type": "town",
+  "name": "Reedhaven",
+  "inn": 18,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 5,
+  "fine": 2,
+  "text": "A halfling boardwalk town. \"Riddle me this, traveller: the chapel below the reeds keeps the dead from the tide.\"",
+  "quests": [
+   {
+    "id": "V01",
+    "text": "Clear the Sunken Chapel",
+    "needs": "sunken_chapel.cleared",
+    "gold": 150,
+    "flag": "V01.done"
+   }
+  ]
+ },
+ "fenwick": {
+  "type": "town",
+  "name": "Fenwick",
+  "inn": 18,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 6,
+  "fine": 3,
+  "text": "A market town of fences and honest liars. \"The Undercellars? Never heard of them.\"",
+  "quests": [
+   {
+    "id": "V02",
+    "text": "Clear the Undercellars",
+    "needs": "undercellars.cleared",
+    "gold": 200,
+    "flag": "V02.done"
+   }
+  ]
+ },
+ "saltmere": {
+  "type": "town",
+  "name": "Saltmere",
+  "inn": 14,
+  "shop": true,
+  "text": "A grey port village. The shipwright's door is shut: \"No ship yet.\""
+ },
+ "sunken_chapel": {
+  "type": "site",
+  "name": "Sunken Chapel",
+  "map": "09_ruins.json",
+  "done": "sunken_chapel.cleared",
+  "gold": 150,
+  "fights": [
+   {
+    "enemies": [
+     "skeleton",
+     "skeleton",
+     "skeleton"
+    ],
+    "level": 4
+   },
+   {
+    "enemies": [
+     "bog_lurker",
+     "skeleton",
+     "skeleton"
+    ],
+    "level": 4
+   },
+   {
+    "enemies": [
+     "skeleton",
+     "skeleton",
+     "skeleton",
+     "bog_lurker"
+    ],
+    "level": 4
+   },
+   {
+    "enemies": [
+     "tide_cultist",
+     "skeleton",
+     "skeleton",
+     "bog_lurker"
+    ],
+    "level": 4
+   }
+  ]
+ },
+ "fenwick_undercellars": {
+  "type": "site",
+  "name": "Fenwick Undercellars",
+  "map": "07_dungeon_corridor.json",
+  "requires": "sunken_chapel.cleared",
+  "requiresText": "The Guildmaster will not let strangers in until the Chapel is cleared.",
+  "done": "undercellars.cleared",
+  "gold": 200,
+  "fights": [
+   {
+    "enemies": [
+     "bandit_thug",
+     "bandit_thug",
+     "bandit_archer"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "giant_spider",
+     "giant_spider",
+     "giant_spider"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "bandit_thug",
+     "bandit_archer",
+     "bandit_archer",
+     "bandit_thug"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "bandit_thug",
+     "bandit_thug",
+     "bandit_archer",
+     "bog_lurker"
+    ],
+    "level": 5
+   }
+  ]
+ },
+ "serpents_reach": {
+  "type": "site",
+  "name": "Serpent's Reach",
+  "map": "10_swamp.json",
+  "requires": "undercellars.cleared",
+  "requiresText": "Fenwick's fixers say the Reach is shut until the Undercellars are settled.",
+  "done": "serpents.cleared",
+  "gold": 250,
+  "grant": "lagoon.key",
+  "fights": [
+   {
+    "enemies": [
+     "marsh_serpent",
+     "marsh_serpent",
+     "giant_spider"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "giant_spider",
+     "giant_spider",
+     "giant_spider",
+     "marsh_serpent"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "marsh_serpent",
+     "marsh_serpent",
+     "bog_lurker"
+    ],
+    "level": 5
+   },
+   {
+    "enemies": [
+     "marsh_serpent",
+     "marsh_serpent",
+     "bog_lurker"
+    ],
+    "level": 6
+   }
+  ]
+ },
+ "maelthras_lagoon": {
+  "type": "site",
+  "name": "Maelthra's Lagoon",
+  "map": "26_boss_arena_rising_lagoon.json",
+  "requires": "lagoon.key",
+  "requiresText": "The lagoon gate is sealed. The Reach holds its key.",
+  "done": "maelthra.dead",
+  "gold": 400,
+  "grant": "delta.free",
+  "fights": [
+   {
+    "enemies": [
+     "marsh_serpent",
+     "marsh_serpent",
+     "bog_lurker"
+    ],
+    "level": 6
+   },
+   {
+    "enemies": [
+     "maelthra"
+    ],
+    "level": 6,
+    "boss": true
+   }
+  ]
  }
 }

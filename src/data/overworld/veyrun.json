@@ -1,0 +1,383 @@
+{
+ "id": "veyrun",
+ "name": "Veyrun Delta",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "reeds",
+  "h": "hills",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mhhhhhhh.........ww............m",
+  "mhhhhhhh.........ww............m",
+  "mhhhhhhh.........ww............m",
+  "mhhhhhhh.........wwrrD.........m",
+  "mhhhrrrrD........wwr...........m",
+  "mhhhrhhh.........wwrffffffff...m",
+  "mhhhrhhh.wwwww...wwrffffffff...m",
+  "m...r....wwwww...wwrffffffff...m",
+  "m...r....wwwww..r..rffffffff...m",
+  "m...r....wwwww..rrrrrrrrrrrTr..m",
+  "m...r...........r.rr........r..m",
+  "mGrrTrrrrrrrrrrrrrrr........r..m",
+  "m.......fffff.r..ww.....wwwwrw.m",
+  "m.......fffff.r..ww.....wwwwrw.m",
+  "mffffff.fffff.r..ww.....wwwwrw.m",
+  "mffffff.fffff.r..ww.....wwwwrw.m",
+  "mffffff.......r..ww.....wwwwrw.m",
+  "mffffff.......T..rr.........D..m",
+  "mffffff.......r..ww..fffffff...m",
+  "mffffff.......rD.ww..fffffff...m",
+  "mffffff..........ww..fffffff...m",
+  "mffffff..........ww..fffffff...m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "reedhaven",
+   "type": "town",
+   "at": [
+    4,
+    12
+   ]
+  },
+  {
+   "id": "fenwick",
+   "type": "town",
+   "at": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "saltmere",
+   "type": "town",
+   "at": [
+    27,
+    10
+   ]
+  },
+  {
+   "id": "sunken_chapel",
+   "type": "dungeon",
+   "at": [
+    8,
+    5
+   ]
+  },
+  {
+   "id": "fenwick_undercellars",
+   "type": "dungeon",
+   "at": [
+    15,
+    20
+   ]
+  },
+  {
+   "id": "serpents_reach",
+   "type": "dungeon",
+   "at": [
+    21,
+    4
+   ]
+  },
+  {
+   "id": "maelthras_lagoon",
+   "type": "dungeon",
+   "at": [
+    28,
+    18
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "at": [
+    1,
+    12
+   ],
+   "needs": null,
+   "text": "",
+   "to": {
+    "region": "greenmarch",
+    "at": [
+     23,
+     13
+    ]
+   }
+  }
+ ],
+ "maps": {
+  ".": "03_plains_with_boulders.json",
+  "r": "20_ambush_forest_road.json",
+  "f": "10_swamp.json",
+  "h": "04_plains_hill_ridge.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 9,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "reeds_west",
+   "rect": [
+    1,
+    13,
+    12,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "bog_lurker",
+      "giant_spider"
+     ],
+     "level": [
+      4,
+      4
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "skeleton",
+      "skeleton",
+      "bandit_archer"
+     ],
+     "level": [
+      4,
+      4
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "giant_spider",
+      "giant_spider",
+      "marsh_serpent"
+     ],
+     "level": [
+      5,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chapel_marsh",
+   "rect": [
+    1,
+    1,
+    16,
+    12
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "skeleton",
+      "skeleton",
+      "skeleton"
+     ],
+     "level": [
+      4,
+      5
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "bog_lurker",
+      "skeleton"
+     ],
+     "level": [
+      4,
+      5
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "tide_cultist",
+      "skeleton",
+      "skeleton"
+     ],
+     "level": [
+      5,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "delta_east",
+   "rect": [
+    19,
+    1,
+    30,
+    12
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "marsh_serpent",
+      "marsh_serpent"
+     ],
+     "level": [
+      5,
+      6
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "tide_cultist",
+      "tide_cultist",
+      "bog_lurker"
+     ],
+     "level": [
+      5,
+      6
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "giant_spider",
+      "giant_spider",
+      "giant_spider"
+     ],
+     "level": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fen_south",
+   "rect": [
+    13,
+    13,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "bandit_thug",
+      "bandit_archer",
+      "bandit_thug"
+     ],
+     "level": [
+      5,
+      5
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "marsh_serpent",
+      "bog_lurker"
+     ],
+     "level": [
+      5,
+      6
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "tide_cultist",
+      "marsh_serpent",
+      "giant_spider"
+     ],
+     "level": [
+      6,
+      6
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "fen_bandits",
+   "at": [
+    14,
+    15
+   ],
+   "enemies": [
+    "bandit_thug",
+    "bandit_archer",
+    "bandit_thug"
+   ],
+   "level": [
+    5,
+    5
+   ]
+  },
+  {
+   "id": "reed_lurkers",
+   "at": [
+    10,
+    12
+   ],
+   "enemies": [
+    "bog_lurker",
+    "bog_lurker",
+    "giant_spider"
+   ],
+   "level": [
+    4,
+    4
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "v1",
+   "at": [
+    11,
+    4
+   ],
+   "rarity": "fine",
+   "gold": 80
+  },
+  {
+   "id": "v2",
+   "at": [
+    22,
+    12
+   ],
+   "rarity": "fine",
+   "gold": 90
+  },
+  {
+   "id": "v3",
+   "at": [
+    25,
+    20
+   ],
+   "rarity": "rare",
+   "gold": 110
+  }
+ ]
+}

@@ -42,3 +42,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M15: hidden chests, Sera reveal (docs/67).
 - M15b: four more companions with homes and quests (docs/68).
 - M16: level-20 capstones (docs/69).
+- M17: Veyrun Delta region (docs/70).

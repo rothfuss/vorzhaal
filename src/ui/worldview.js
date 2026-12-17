@@ -1,9 +1,9 @@
 // Overworld rendering (M11). 24px tiles, a 22 x 22 viewport centered on the party.
-import { OVERWORLD as M, SITE_DATA, visibleChests } from '../engine/world.js';
+import { regionOf, SITE_DATA, visibleChests } from '../engine/world.js';
 const T = 24, VIEW = 22;
 const COL = { '.': '#4a7a35', f: '#2a5a22', h: '#8a7a45', m: '#6e6e72', w: '#2255a0', r: '#b09a62', T: '#e0c070', D: '#7a3030', G: '#a06030' };
 export function drawWorld(ctx, game) {
-  const w = game.world;
+  const w = game.world, M = regionOf(w);
   const ox = Math.max(0, Math.min(M.width - VIEW, w.x - VIEW / 2 | 0)), oy = Math.max(0, Math.min(M.height - VIEW, w.y - VIEW / 2 | 0));
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 528, 528);
   for (let y = 0; y < VIEW; y++) for (let x = 0; x < VIEW; x++) {

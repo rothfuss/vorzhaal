@@ -117,7 +117,14 @@
     13
    ],
    "needs": "bridge.open",
-   "text": "The Old Bridge is broken. Veyrun lies beyond (end of this slice)."
+   "text": "The Old Bridge is broken.",
+   "to": {
+    "region": "veyrun",
+    "at": [
+     2,
+     12
+    ]
+   }
   }
  ],
  "maps": {
