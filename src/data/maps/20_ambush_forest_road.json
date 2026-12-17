@@ -1,0 +1,20 @@
+{
+  "id": "20_ambush_forest_road",
+  "name": "Ambush: forest road",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "TT.......TT",
+    "T....E...TT",
+    "P..T.....ET",
+    "PP...T....E",
+    "P.....T...E",
+    "PP...T....E",
+    "P.....T...E",
+    "PP...T....E",
+    "P..T.....ET",
+    "T....E...TT",
+    "TT.......TT"
+  ],
+  "note": ""
+}

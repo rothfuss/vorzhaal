@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Combat prototype (M1)</title>
+<style>
+ body{background:#14110f;color:#e8dcc4;font:14px/1.4 monospace;margin:0;padding:12px}
+ #wrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+ canvas{image-rendering:pixelated;border:2px solid #5a4a30;cursor:pointer}
+ #side{min-width:240px}
+ button,select{background:#2a2118;color:#e8dcc4;border:1px solid #5a4a30;padding:6px 10px;margin:2px;font:inherit}
+ button:hover{background:#3a2e20}
+ #bar{display:flex;gap:4px;margin:8px 0}
+ .chip{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #444;font-weight:bold}
+ .chip.party{background:#26456b}.chip.enemy{background:#6b2626}.chip.active{border-color:#ffd24d}
+ #log{white-space:pre-wrap;height:200px;overflow:auto;background:#0d0b09;padding:6px;border:1px solid #3a2e20}
+#party{font:12px monospace;margin:6px 0}#party .cur{color:#ffd24a}#party .dn{color:#c44;text-decoration:line-through}#spells button{background:#2a3d6a}
+</style></head>
+<body>
+<h3>Combat prototype (M5: skills)</h3>
+<div id="wrap">
+ <canvas id="c" width="528" height="528"></canvas>
+ <div id="side">
+  <div>Map: <select id="maps"></select> <select id="lvl"></select> <select id="enc"></select></div>
+  <div id="status"></div>
+  <div>Turn order:</div><div id="bar"></div>
+  <div id="skills"></div>
+  <div>Spells (MP cost):</div><div id="spells"></div>
+  <div id="party"></div>
+  <div>Imbue element: <select id="element"><option>fire</option><option>cold</option><option>shock</option><option>holy</option><option>shadow</option><option>poison</option></select></div>
+  <div><button id="undo">Undo move</button><button id="end">End turn</button></div>
+  <div><button id="reseed">New seed</button></div>
+ <div id="camp"><b>Campaign</b> <button id="cnew">New</button> <button id="csave">Save</button> <button id="cload">Load</button> <button id="cexp">Export</button> <button id="cimp">Import</button>
+  <input type="file" id="cfile" accept="application/json" style="display:none"><div id="cinfo"></div><details><summary>Skill shop and evolutions</summary><div id="shop"></div></details></div>
+  <div id="world"><b>Overworld</b> <button id="cworld">Explore</button> <span id="wgold"></span><div id="wmenu"></div></div>
+  <div id="log"></div>
+  <p>Overworld: arrow keys / WASD. Click a yellow tile to move; click a red-outlined enemy to attack; click a skill button, then a target or tile. Enemies act automatically. Press End turn when done.</p>
+ </div>
+</div>
+<script type="module" src="src/ui/main.js"></script>
+</body></html>

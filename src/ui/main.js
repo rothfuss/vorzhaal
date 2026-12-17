@@ -1,0 +1,379 @@
+import { createCombat, applyCommand, upcoming, blockedSet, occupiedSet } from '../engine/combat.js';
+import { buildCharacter, makeEnemy } from '../engine/characters.js';
+import { loadout } from '../engine/progression.js';
+import { parseGrid, findPath, reachable } from '../engine/grid.js';
+import { planTurn } from '../engine/ai.js';
+import { SKILLS, canUse, effectiveRange } from '../engine/skills.js';
+import { SPELLS, canCast, affected, areaTiles, getSpell } from '../engine/spells.js';
+import { spawnEnemy, BOSSES } from '../engine/bestiary.js';
+import { ABILITIES } from '../engine/spells.js';
+import * as W from '../engine/world.js';
+import { drawWorld } from './worldview.js';
+import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseForm, shopList, buySkill, saveToStorage, loadFromStorage, serialize, deserialize, exportFileName, xpToNext } from '../engine/party.js';
+
+const TILE = 48;
+const COLORS = { '.': '#3d5a2a', T: '#1f3d1a', R: '#6b6b6b', '#': '#222', '~': '#1d3f7a', ',': '#3a6a8a', '^': '#b8431a', '=': '#8a6a3a', I: '#bfe3f0', M: '#9aa', S: '#7a5a34', D: '#6a4a2a', P: '#3d5a2a', E: '#3d5a2a', B: '#3d5a2a' };
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let mode = 'battle', enc = null;
+let state, seed = 1, hover = null, pending = null, level = 5, timer = null;
+const $ = (id) => document.getElementById(id);
+
+const PARTY = ['warrior', 'rogue', 'cleric', 'mage', 'ranger', 'paladin'];
+const ENCOUNTERS = {
+  mixed: null,
+  casters: [['goblin_shaman'], ['goblin_archer'], ['goblin_archer'], ['ogre'], ['banshee']],
+  haunted: [['moor_hag'], ['banshee'], ['swamp_wisp'], ['swamp_wisp'], ['bandit_thug']],
+  skies: [['thunder_drake'], ['cloud_elemental'], ['hill_giant'], ['frost_wyrmling']],
+};
+for (const id of ['gravelmaw', 'ignarax', 'ogre_chieftain', 'maelthra', 'skathrel', 'nyxiel', 'hollow_archivist', 'captain_redtide', 'frostmaw', 'vael_ashmourn', 'cindermaw', 'lich_queen', 'vorzhaal']) ENCOUNTERS['boss: ' + id] = [[id]];
+let encounter = 'mixed';
+const FOES = [['Brute', 'brute', 'B'], ['Brute', 'brute', 'B'], ['Archer', 'archer', 'a'], ['Archer', 'archer', 'a'], ['Skirmisher', 'skirmisher', 's']];
+
+let game = null; // campaign mode: persistent character records (M7); null = the fixed-level demo
+function roster() {
+  const party = game ? game.party.map((m, i) => toUnit(m, { glyph: m.name[0].toUpperCase() })) : PARTY.map((c, i) => buildCharacter({ id: 'p' + i, name: c[0].toUpperCase() + c.slice(1), cls: c, level, glyph: c[0].toUpperCase(), skills: loadout(c, level).skills }));
+  const lv = game ? Math.max(1, Math.round(game.party.reduce((a, m) => a + m.level, 0) / game.party.length)) : level;
+  const foes = ENCOUNTERS[encounter] ? ENCOUNTERS[encounter].map(([id], i) => spawnEnemy(id, { uid: 'e' + i, level: lv })) : FOES.map(([n, a, g], i) => makeEnemy({ id: 'e' + i, name: n, level: lv, archetype: a, glyph: g }));
+  return [...party, ...foes];
+}
+
+async function start() {
+  const list = await (await fetch('src/data/maps/index.json')).json();
+  list.forEach((f) => $('maps').add(new Option(f.replace('.json', ''), f)));
+  for (const L of [1, 3, 5, 10, 15, 20, 30]) $('lvl').add(new Option('Level ' + L, L));
+  $('lvl').value = level;
+  for (const k of Object.keys(ENCOUNTERS)) $('enc').add(new Option(k, k));
+  $('enc').onchange = () => { encounter = $('enc').value; load(); };
+  $('maps').onchange = () => load();
+  $('lvl').onchange = () => { level = +$('lvl').value; load(); };
+  $('end').onclick = () => run({ type: 'endTurn', unit: state.active });
+  $('undo').onclick = () => run({ type: 'undoMove', unit: state.active });
+  $('reseed').onclick = () => { seed++; load(); };
+  cv.onclick = onClick; cv.onmousemove = (e) => { hover = tileFrom(e); draw(); };
+  $('maps').value = list[2];
+  await load();
+}
+
+async function load() {
+  const mapDoc = await (await fetch('src/data/maps/' + $('maps').value)).json();
+  ({ state } = createCombat({ tiles: mapDoc.tiles, units: roster(), seed }));
+  pending = null; $('log').textContent = '';
+  log(`${mapDoc.name}, level ${level}, seed ${seed}`);
+  refresh(); scheduleEnemy();
+}
+
+const tileFrom = (e) => { const r = cv.getBoundingClientRect(); return { x: Math.floor((e.clientX - r.left) / TILE), y: Math.floor((e.clientY - r.top) / TILE) }; };
+const nameOf = (id) => state.units[id]?.name ?? id;
+
+function describe(ev) {
+  const n = (id) => nameOf(id);
+  switch (ev.type) {
+    case 'rejected': return 'Rejected: ' + ev.reason;
+    case 'moved': return ev.teleport ? `${n(ev.unit)} teleports` : ev.charge ? `${n(ev.unit)} charges` : ev.cost ? `${n(ev.unit)} moves (${ev.cost} Steps)` : null;
+    case 'skillUsed': return `${n(ev.unit)} uses ${SKILLS[ev.skill].name}`;
+    case 'attackHit': return `${n(ev.unit)} hits ${n(ev.target)} for ${ev.damage}${ev.crit ? ' (crit)' : ''}${ev.flank ? ' (flank)' : ''}${ev.extra ? ` (+${ev.extra} bonus)` : ''}`;
+    case 'attackMiss': return `${n(ev.unit)} misses ${n(ev.target)}`;
+    case 'unitDowned': return `${n(ev.unit)} is Downed!`;
+    case 'statusApplied': return `${n(ev.unit)} is ${ev.status} (${ev.rounds})`;
+    case 'statusResisted': return `${n(ev.unit)} resists ${ev.status} (${ev.why})`;
+    case 'guarded': return `${n(ev.unit)} takes the hit for ${n(ev.target)}`;
+    case 'riposte': return `${n(ev.unit)} ripostes`;
+    case 'evaded': return `${n(ev.unit)} slips away`;
+    case 'decoyPopped': return `${n(ev.unit)}'s decoy absorbs the blow`;
+    case 'abilityUsed': return ABILITIES[ev.ability].cast ? null : `${n(ev.unit)} uses ${ABILITIES[ev.ability].name}`;
+    case 'phaseChange': return `*** ${ev.announce} (${ev.name}) ***`;
+    case 'interruptResisted': return `${n(ev.unit)} shrugs off the interruption`;
+    case 'castStarted': return `${n(ev.unit)} begins to cast ${getSpell(ev.spell).name}...`;
+    case 'castResolved': return `${getSpell(ev.spell).name} takes effect!`;
+    case 'castInterrupted': return `${n(ev.unit)}'s ${getSpell(ev.spell).name} is interrupted (${ev.why})`;
+    case 'castFizzled': return `${n(ev.unit)}'s ${getSpell(ev.spell).name} fizzles`;
+    case 'spellCast': return `${n(ev.unit)} casts ${getSpell(ev.spell).name} (${ev.mp} MP)`;
+    case 'spellHit': return `  ${n(ev.target)} takes ${ev.damage} ${ev.element}${ev.friendly ? ' (friendly fire!)' : ''}`;
+    case 'revived': return `${n(ev.target)} is raised with ${ev.hp} HP`;
+    case 'statusCured': return `${n(ev.unit)} is cured of ${ev.status}`;
+    case 'heal': return `${n(ev.target)} heals ${ev.amount}`;
+    case 'dot': return `${n(ev.unit)} takes ${ev.damage} (${ev.kind})`;
+    case 'killingSpree': return `${n(ev.unit)}: Killing Spree resets cooldowns`;
+    case 'pushed': return `${n(ev.unit)} is pushed`;
+    case 'turnStart': return `-- ${n(ev.unit)}'s turn`;
+    case 'roundStart': return `=== Round ${ev.round}`;
+    case 'combatEnd': return ev.result === 'victory' ? 'VICTORY' : 'Your party has been lost.';
+    default: return null;
+  }
+}
+
+function run(cmd) {
+  const r = applyCommand(state, cmd);
+  state = r.state; pending = null;
+  r.events.forEach((ev) => { const t = describe(ev); if (t) log(t); });
+  if (game && r.events.some((e) => e.type === 'combatEnd')) battleOver();
+  refresh(); scheduleEnemy();
+}
+
+function scheduleEnemy() {
+  clearTimeout(timer);
+  if (state.over || state.units[state.active].side !== 'enemy') return;
+  timer = setTimeout(() => {
+    const cmds = planTurn(state);
+    const step = () => { const c = cmds.shift(); if (!c || state.over) return; run(c); if (cmds.length) setTimeout(step, 250); };
+    step();
+  }, 350);
+}
+
+function onClick(e) {
+  const t = tileFrom(e), u = state.units[state.active];
+  if (state.over || u.side !== 'party') return;
+  const foe = Object.values(state.units).find((x) => x.side === 'enemy' && !x.down && x.x === t.x && x.y === t.y);
+  const ally = Object.values(state.units).find((x) => x.side === 'party' && !x.down && x.x === t.x && x.y === t.y);
+  if (pending?.spell) {
+    const k = SPELLS[pending.spell], cmd = { type: 'cast', unit: u.id, spell: pending.spell };
+    const downed = Object.values(state.units).find((x) => x.side === 'party' && x.down && x.x === t.x && x.y === t.y);
+    if (k.targeting === 'enemy' && foe) cmd.target = foe.id;
+    else if (k.targeting === 'ally' && ally) cmd.target = ally.id;
+    else if (k.targeting === 'downed' && downed) cmd.target = downed.id;
+    else if (k.targeting === 'tile' || k.targeting === 'line') { cmd.x = t.x; cmd.y = t.y; }
+    else { pending = null; return refresh(); }
+    return run(cmd);
+  }
+  if (pending) {
+    const k = SKILLS[pending.skill], cmd = { type: 'skill', unit: u.id, skill: pending.skill, ...(pending.element ? { element: pending.element } : {}) };
+    if (k.targeting === 'enemy' && foe) cmd.target = foe.id;
+    else if (k.targeting === 'ally' && ally) cmd.target = ally.id;
+    else if (k.targeting === 'tile') { cmd.x = t.x; cmd.y = t.y; }
+    else { pending = null; return refresh(); }
+    return run(cmd);
+  }
+  if (foe) return run({ type: 'attack', unit: u.id, target: foe.id });
+  const g = parseGrid(state.rows);
+  const p = findPath(g, { x: u.x, y: u.y }, t, blockedSet(state, u.id));
+  if (!p || p.path.length < 2 || occupiedSet(state, u.id).has(`${t.x},${t.y}`)) return;
+  run({ type: 'move', unit: u.id, path: p.path.slice(1) });
+}
+
+function log(s) { const l = $('log'); l.textContent += s + '\n'; l.scrollTop = l.scrollHeight; }
+
+function skillBar(u) {
+  const bar = $('skills'); bar.innerHTML = '';
+  if (u.side !== 'party' || state.over) return;
+  for (const id of u.skills) {
+    const k = SKILLS[id];
+    if (k.type === 'passive' || k.type === 'reaction') continue;
+    const b = document.createElement('button');
+    const cd = u.cooldowns[id] > 0 ? ` (cd ${u.cooldowns[id]})` : k.once && u.onceUsed.includes(id) ? ' (used)' : '';
+    b.textContent = k.name + cd + (k.stub ? ' (stub)' : '');
+    // Pre-check with a plausible target to grey out buttons that can never work right now
+    const dead = u.cooldowns[id] > 0 || (k.once && u.onceUsed.includes(id)) || k.stub || (!k.freeAction && state.acted);
+    b.disabled = !!dead;
+    b.onclick = () => {
+      if (k.targeting === 'self') {
+        if (id === 'imbue') return run({ type: 'skill', unit: u.id, skill: id, element: $('element').value });
+        return run({ type: 'skill', unit: u.id, skill: id });
+      }
+      pending = { skill: id, element: $('element').value };
+      log(`Choose a ${k.targeting === 'tile' ? 'tile' : k.targeting} for ${k.name}`); refresh();
+    };
+    bar.appendChild(b);
+  }
+}
+
+function spellBar(u) {
+  const bar = $('spells'); bar.innerHTML = '';
+  if (u.side !== 'party' || state.over) return;
+  for (const id of u.spells ?? []) {
+    const k = SPELLS[id];
+    const b = document.createElement('button');
+    b.textContent = `${k.name} ${k.mp}`;
+    b.title = `${k.shape}${k.radius ? ' ' + k.radius : ''}, range ${k.range}`;
+    b.disabled = u.mp < k.mp || (state.acted && !state.bonusAction) || u.statuses.some((x) => x.id === 'silence');
+    b.onclick = () => {
+      if (k.targeting === 'self') return run({ type: 'cast', unit: u.id, spell: id });
+      pending = { spell: id };
+      log(`Choose a ${k.targeting === 'tile' || k.targeting === 'line' ? 'tile' : k.targeting} for ${k.name}`); refresh();
+    };
+    bar.appendChild(b);
+  }
+}
+
+function partyPanel() {
+  $('party').innerHTML = Object.values(state.units).filter((x) => x.side === 'party').map((x) =>
+    `<div class="${x.id === state.active ? 'cur' : ''}${x.down ? ' dn' : ''}">${x.name} L${x.level}  HP ${x.hp}/${x.maxHp}${x.maxMp ? `  MP ${x.mp}/${x.maxMp}` : ''}${x.statuses.length ? '  [' + x.statuses.map((s) => s.id).join(',') + ']' : ''}</div>`).join('');
+}
+
+function refresh() {
+  const u = state.units[state.active];
+  $('status').textContent = (state.over === 'victory' ? 'VICTORY. ' : state.over === 'defeat' ? 'YOUR PARTY HAS BEEN LOST. ' : '') +
+    `Round ${state.round} | ${u.name} (${u.side}) | Steps ${state.stepsLeft}/${u.steps} | HP ${u.hp}/${u.maxHp}${state.acted ? ' | acted' : ''}${u.maxMp ? ` | MP ${u.mp}/${u.maxMp}` : ''}${state.bonusAction ? ' | bonus action' : ''}${pending ? ' | targeting ' + (pending.spell ? SPELLS[pending.spell].name : SKILLS[pending.skill].name) : ''}`;
+  const bar = $('bar'); bar.innerHTML = '';
+  upcoming(state, 10).forEach((id, i) => {
+    const x = state.units[id], d = document.createElement('div');
+    d.className = `chip ${x.side}${i === 0 ? ' active' : ''}`; d.textContent = x.glyph + (x.casting ? '*' : ''); d.title = x.name; bar.appendChild(d);
+  });
+  skillBar(u); spellBar(u); partyPanel();
+  draw();
+}
+
+function draw() {
+  const g = parseGrid(state.rows);
+  g.rows.forEach((row, y) => [...row].forEach((c, x) => {
+    ctx.fillStyle = COLORS[c] ?? '#f0f'; ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.strokeRect(x * TILE, y * TILE, TILE, TILE);
+    if (c === 'T') { ctx.fillStyle = '#2d6a24'; ctx.beginPath(); ctx.arc(x * TILE + 24, y * TILE + 24, 16, 0, 7); ctx.fill(); }
+    if (c === 'R') { ctx.fillStyle = '#999'; ctx.fillRect(x * TILE + 10, y * TILE + 14, 28, 20); }
+  }));
+  for (const z of state.zones) {
+    ctx.fillStyle = 'rgba(120,180,255,.25)';
+    for (let dy = -z.radius; dy <= z.radius; dy++) for (let dx = -z.radius; dx <= z.radius; dx++)
+      if (Math.abs(dx) + Math.abs(dy) <= z.radius) ctx.fillRect((z.x + dx) * TILE, (z.y + dy) * TILE, TILE, TILE);
+  }
+  const u = state.units[state.active];
+  if (u.side === 'party' && !state.over && !pending) {
+    const r = reachable(g, { x: u.x, y: u.y }, state.stepsLeft, blockedSet(state, u.id)), st = occupiedSet(state, u.id);
+    ctx.fillStyle = 'rgba(255,230,120,.35)';
+    r.forEach((_, k) => { if (st.has(k)) return; const [x, y] = k.split(',').map(Number); ctx.fillRect(x * TILE, y * TILE, TILE, TILE); });
+    if (!state.acted) {
+      ctx.strokeStyle = '#ff5050'; ctx.lineWidth = 3;
+      Object.values(state.units).filter((x) => x.side === 'enemy' && !x.down && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= effectiveRange(u))
+        .forEach((x) => ctx.strokeRect(x.x * TILE + 2, x.y * TILE + 2, TILE - 4, TILE - 4));
+      ctx.lineWidth = 1;
+    }
+  }
+  if (pending?.spell && u.side === 'party') {
+    const k = SPELLS[pending.spell];
+    ctx.fillStyle = 'rgba(120,160,255,.22)';
+    for (let y = 0; y < g.rows.length; y++) for (let x = 0; x < g.rows[0].length; x++) if (Math.abs(x - u.x) + Math.abs(y - u.y) <= k.range) ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+    if (hover && k.shape === 'burst' && Math.abs(hover.x - u.x) + Math.abs(hover.y - u.y) <= k.range) {
+      ctx.fillStyle = 'rgba(255,120,60,.35)';
+      for (let dy = -k.radius; dy <= k.radius; dy++) for (let dx = -k.radius; dx <= k.radius; dx++) if (Math.abs(dx) + Math.abs(dy) <= k.radius) ctx.fillRect((hover.x + dx) * TILE, (hover.y + dy) * TILE, TILE, TILE);
+    }
+  }
+  // Cast-time telegraph (M4b, M9): red for enemy wind-ups, blue for ours. Single targets outline the target's tile.
+  for (const c of Object.values(state.units).filter((x) => x.casting && !x.down)) {
+    const k = getSpell(c.casting.spell), cm = c.casting.cmd;
+    const enemy = c.side === 'enemy';
+    const tiles = areaTiles(state, c, k, cm).map((p) => [p.x, p.y]);
+    if (!tiles.length && cm.target && state.units[cm.target]) tiles.push([state.units[cm.target].x, state.units[cm.target].y]);
+    ctx.fillStyle = enemy ? 'rgba(255,60,40,.28)' : 'rgba(80,170,255,.22)'; ctx.strokeStyle = enemy ? '#ff6a4d' : '#7fd0ff'; ctx.lineWidth = 2;
+    for (const [x, y] of tiles) { ctx.fillRect(x * TILE, y * TILE, TILE, TILE); ctx.strokeRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6); }
+    ctx.fillStyle = ctx.strokeStyle; ctx.font = '12px monospace'; ctx.fillText('*', c.x * TILE + 40, c.y * TILE + 12); ctx.lineWidth = 1;
+  }
+  Object.values(state.units).filter((x) => x.down && x.side === 'party').forEach((x) => { ctx.fillStyle = '#888'; ctx.font = '28px monospace'; ctx.fillText('x', x.x * TILE + 16, x.y * TILE + 32); });
+  if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(hover.x * TILE + 1, hover.y * TILE + 1, TILE - 2, TILE - 2); ctx.lineWidth = 1; }
+  Object.values(state.units).filter((x) => !x.down).forEach((x) => {
+    ctx.fillStyle = x.side === 'party' ? '#3a74c4' : '#c43a3a';
+    ctx.beginPath(); ctx.arc(x.x * TILE + 24, x.y * TILE + 24, 17, 0, 7); ctx.fill();
+    ctx.lineWidth = x.id === state.active ? 4 : 1; ctx.strokeStyle = x.id === state.active ? '#ffd24d' : '#000'; ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(x.glyph, x.x * TILE + 24, x.y * TILE + 25);
+    ctx.fillStyle = '#000'; ctx.fillRect(x.x * TILE + 6, x.y * TILE + 41, 36, 4);
+    ctx.fillStyle = '#4c4'; ctx.fillRect(x.x * TILE + 6, x.y * TILE + 41, 36 * x.hp / x.maxHp, 4);
+    if (x.statuses.length) { ctx.font = '9px monospace'; ctx.fillStyle = '#ffd'; ctx.fillText(x.statuses.map((s) => s.id.slice(0, 3)).join(' '), x.x * TILE + 24, x.y * TILE + 4); }
+  });
+}
+
+// ---- Campaign: XP, skill shop, save/load/export (M7) -----------------------------------------------------
+const store = () => { try { return window.localStorage; } catch { return null; } };
+function battleOver() {
+  if (state.over !== 'victory') { log('The party was lost. Load a save to go back.'); return; }
+  let r;
+  if (enc) {
+    const a = W.afterBattle(game, enc, state), x = a.events.find((e) => e.type === 'xp');
+    r = { share: x.share, events: x.events };
+    a.events.forEach((e) => {
+      if (e.type === 'gold') log(`Found ${e.amount} gold.`);
+      if (e.type === 'siteProgress') log(`${W.siteInfo(e.site).name}: room ${e.step} of ${e.of} cleared.`);
+      if (e.type === 'siteCleared') log(`${W.siteInfo(e.site).name} cleared! +${e.gold} gold${e.grant ? ' and ' + e.grant : ''}.`);
+    });
+  } else { r = finishBattle(game.party, state); game.party = r.party; }
+  log(`Victory! ${r.share} XP each.`);
+  const who = (id) => game.party.find((m) => m.id === id).name;
+  r.events.forEach((e) => {
+    if (e.type === 'levelUp') log(`${who(e.id)} reaches level ${e.level} (+${e.sp} SP)`);
+    else if (e.type === 'skillLevelUp') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} is now level ${e.level}`);
+    else if (e.type === 'evolutionReady') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} can evolve!`);
+  });
+  campUi(); if (enc) afterFight();
+}
+function campUi() {
+  if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
+  $('cinfo').innerHTML = game.party.map((m) => `${m.name} L${m.level} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`).join('<br>');
+  $('shop').innerHTML = '';
+  game.party.forEach((m) => {
+    for (const p of pendingEvolutions(m)) for (const o of p.options) {
+      const b = document.createElement('button');
+      b.textContent = `${m.name}: evolve ${(SKILLS[p.skill] ?? SPELLS[p.skill]).name} (Lv${p.at}) -> ${o.name}`;
+      b.onclick = () => { const r = chooseForm(m, p.skill, o.id); if (r.ok) { game.party = game.party.map((x) => x.id === m.id ? r.rec : x); campUi(); } };
+      $('shop').append(b, document.createElement('br'));
+    }
+    for (const it of shopList(m)) {
+      const b = document.createElement('button');
+      b.textContent = `${m.name}: ${it.name} (T${it.tier}, ${it.cost} SP)${it.stub ? ' *' : ''}`;
+      b.disabled = !it.buyable; b.title = it.reason ?? '';
+      b.onclick = () => { const r = buySkill(m, it.id); if (r.ok) { game.party = game.party.map((x) => x.id === m.id ? r.rec : x); campUi(); } };
+      $('shop').append(b, document.createElement('br'));
+    }
+  });
+}
+function campStart() {
+  game = newGame(PARTY.map((c, i) => newCharacter({ id: 'p' + i, name: c[0].toUpperCase() + c.slice(1), cls: c, seed: 100 + i })));
+  campUi(); load();
+}
+$('cnew').onclick = campStart;
+$('csave').onclick = () => { if (game && store()) { saveToStorage(store(), 1, game); log('Saved to slot 1.'); } };
+$('cload').onclick = () => { const r = store() ? loadFromStorage(store(), 1) : { ok: false, reason: 'no storage' }; if (r.ok) { game = r.game; campUi(); load(); } else log('Load failed: ' + r.reason); };
+$('cexp').onclick = () => {
+  if (!game) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([serialize(game)], { type: 'application/json' })); a.download = exportFileName(game); a.click();
+};
+$('cimp').onclick = () => $('cfile').click();
+$('cfile').onchange = async () => { const r = deserialize(await $('cfile').files[0].text()); if (r.ok) { game = r.game; campUi(); load(); } else log('Import failed: ' + r.reason); };
+
+// ---- Overworld (M11) ---------------------------------------------------------------------------------
+function worldDraw() { if (game?.world) { drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
+function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
+function enterWorld() {
+  if (!game) campStart();
+  W.ensureWorld(game); mode = 'world'; enc = null; $('wmenu').innerHTML = ''; $('status').textContent = 'Overworld. Walk with the arrow keys.'; worldDraw();
+}
+async function startEncounter(e) {
+  enc = e; mode = 'battle';
+  const mapDoc = await (await fetch('src/data/maps/' + e.map)).json();
+  ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
+  pending = null; $('log').textContent = '';
+  log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`);
+  menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc); log(r.ok ? 'You slip away.' : r.reason); if (r.ok) { clearTimeout(timer); enc = null; enterWorld(); } }]] : []);
+  refresh(); scheduleEnemy();
+}
+function afterFight() {
+  const e = enc; enc = null;
+  const w = game.world;
+  if (e.site && w.site) { menu([[`Go deeper (${W.siteInfo(e.site).name})`, () => { const n = W.enterSite(game, e.site); if (n.ok) startEncounter(n.encounter); }], ['Leave', () => { W.leaveSite(game); enterWorld(); }]]); }
+  else menu([['Back to the overworld', enterWorld]]);
+  campUi();
+}
+function townMenu(id) {
+  const s = W.siteInfo(id); log(s.text);
+  const items = [];
+  const done = W.turnInQuests(game, id); done.forEach((q) => log(`Quest ${q.id} complete! +${q.gold} gold.`));
+  items.push([s.inn ? `Rest at the inn (${s.inn}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest. Game saved to slot 1.'); worldDraw(); }]);
+  if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
+  items.push(['Leave', () => { $('wmenu').innerHTML = ''; }]);
+  menu(items);
+}
+function worldKey(e) {
+  if (mode !== 'world' || !game?.world) return;
+  const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
+  if (!d) return;
+  e.preventDefault(); $('wmenu').innerHTML = '';
+  for (const ev of W.step(game, d)) {
+    if (ev.type === 'gate') log(ev.text);
+    if (ev.type === 'enter') {
+      if (ev.kind === 'town') townMenu(ev.place);
+      else { const s = W.siteInfo(ev.place); menu([[`Enter ${s.name}`, () => { const r = W.enterSite(game, ev.place); if (!r.ok) return log(r.reason); startEncounter(r.encounter); }], ['Not now', () => { $('wmenu').innerHTML = ''; }]]); log(`${s.name}.`); }
+    }
+    if (ev.type === 'encounter') { log('Ambush!'); startEncounter(ev.encounter); return; }
+  }
+  worldDraw();
+}
+document.addEventListener('keydown', worldKey);
+$('cworld').onclick = enterWorld;
+start().then(campUi);

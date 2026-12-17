@@ -1,0 +1,12 @@
+{
+  "warrior":    { "start": [14,11,8,9,14],  "growth": [0.6,0.3,0,0,1.1],     "free": "str", "mp": 0,   "cast": null,  "weapon": "sword",  "armor": "chain",   "ai": "brute" },
+  "rogue":      { "start": [10,14,10,8,10], "growth": [0.2,1.0,0.2,0,0.6],   "free": "dex", "mp": 0,   "cast": null,  "weapon": "dagger", "armor": "leather", "ai": "skirmisher" },
+  "mage":       { "start": [8,10,14,11,8],  "growth": [0,0.3,1.2,0.3,0.2],   "free": "int", "mp": 1.0, "cast": "int", "weapon": "staff",  "armor": "cloth",   "ai": "caster" },
+  "cleric":     { "start": [10,9,9,14,11],  "growth": [0.3,0.1,0.1,1.0,0.5], "free": "wis", "mp": 1.0, "cast": "wis", "weapon": "mace",   "armor": "chain",   "ai": "healer" },
+  "paladin":    { "start": [13,9,8,12,13],  "growth": [0.6,0.1,0,0.5,0.8],   "free": "str", "mp": 0.7, "cast": "wis", "weapon": "sword",  "armor": "chain",   "ai": "brute" },
+  "ranger":     { "start": [11,14,9,10,11], "growth": [0.3,0.9,0.1,0.3,0.4], "free": "dex", "mp": 0.7, "cast": "wis", "weapon": "bow",    "armor": "leather", "ai": "archer" },
+  "bard":       { "start": [9,12,11,11,9],  "growth": [0.1,0.5,0.5,0.4,0.5], "free": "int", "mp": 0.7, "cast": "int", "weapon": "dagger", "armor": "leather", "ai": "skirmisher" },
+  "monk":       { "start": [12,14,8,11,12], "growth": [0.5,0.8,0,0.3,0.4],   "free": "dex", "mp": 0,   "cast": null,  "weapon": "unarmed","armor": "cloth",   "ai": "skirmisher" },
+  "druid":      { "start": [9,10,11,14,10], "growth": [0.1,0.3,0.4,0.8,0.4], "free": "wis", "mp": 1.0, "cast": "wis", "weapon": "staff",  "armor": "leather", "ai": "caster" },
+  "spellblade": { "start": [12,11,13,8,10], "growth": [0.5,0.3,0.6,0,0.6],   "free": "str", "mp": 0.7, "cast": "int", "weapon": "sword",  "armor": "chain",   "ai": "brute" }
+}

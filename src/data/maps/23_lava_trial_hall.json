@@ -1,0 +1,20 @@
+{
+  "id": "23_lava_trial_hall",
+  "name": "Lava trial hall (Forge Smith trial, Ignarax approach)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "^^^^.^^^^^^",
+    "^P...^...E^",
+    "^PP.^^^.EE^",
+    "^P..^...^E^",
+    "^PP...^..E^",
+    "^P.^^^^.EE^",
+    "^PP...R..E^",
+    "^P..^^^.EE^",
+    "^PP.^...^E^",
+    "^P...^^..^^",
+    "^^^^^^^^^^^"
+  ],
+  "note": "Lava `^` spreads one tile per two rounds toward the party (scripted by the trial). Stone islands give footing. Trial twist: the smith's ward tiles extinguish nearby lava."
+}

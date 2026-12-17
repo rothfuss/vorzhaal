@@ -1,0 +1,20 @@
+{
+  "id": "24_ice_hall",
+  "name": "Ice hall (Hrimgard)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "###########",
+    "#PIIIIIII.#",
+    "#PPIIIIIIE#",
+    "#PIIIRIIIE#",
+    "#PPIIIIIEE#",
+    "#PIIIIIIIE#",
+    "#PPIIRIIEE#",
+    "#PIIIIIIIE#",
+    "#PPIIIIIIE#",
+    "#PIIIIIII.#",
+    "###########"
+  ],
+  "note": "`I` ice: entering costs 1, then the unit slides one extra tile in the same direction unless blocked. Pushed units slide too. Fire melts ice into shallow water `,`."
+}

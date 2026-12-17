@@ -1,0 +1,381 @@
+{
+ "_note": "M7b evolutions (doc 54). Authored level-5 forms for the ten signature skills; every other skill, and levels 10/15 of these, use the generic forms built in skills.js. Mods: power (additive fraction), cd, range, dur (rounds), mp.",
+ "authored": {
+  "guard": [
+   {
+    "name": "Iron Guard",
+    "power": 0.3
+   },
+   {
+    "name": "Long Guard",
+    "dur": 1
+   }
+  ],
+  "backstab": [
+   {
+    "name": "Assassinate",
+    "power": 0.4
+   },
+   {
+    "name": "Quick Stab",
+    "cd": -1,
+    "power": 0.1
+   }
+  ],
+  "concentrate": [
+   {
+    "name": "Deep Focus",
+    "power": 0.3
+   },
+   {
+    "name": "Quick Focus",
+    "cd": -1
+   }
+  ],
+  "ward": [
+   {
+    "name": "Greater Ward",
+    "dur": 1,
+    "power": 0.15
+   },
+   {
+    "name": "Quick Ward",
+    "cd": -1
+   }
+  ],
+  "smite": [
+   {
+    "name": "Holy Wrath",
+    "power": 0.35
+   },
+   {
+    "name": "Swift Smite",
+    "cd": -1,
+    "power": 0.05
+   }
+  ],
+  "longshot": [
+   {
+    "name": "Far Shot",
+    "range": 2
+   },
+   {
+    "name": "Sure Shot",
+    "power": 0.25
+   }
+  ],
+  "song_of_rest": [
+   {
+    "name": "Lullaby of Mending",
+    "power": 0.3
+   },
+   {
+    "name": "Lasting Verse",
+    "dur": 1,
+    "power": 0.1
+   }
+  ],
+  "flurry": [
+   {
+    "name": "Hundred Fists",
+    "power": 0.3
+   },
+   {
+    "name": "Lightning Flurry",
+    "cd": -1
+   }
+  ],
+  "entangle": [
+   {
+    "name": "Strangling Vines",
+    "dur": 1
+   },
+   {
+    "name": "Far Vines",
+    "range": 1,
+    "power": 0.1
+   }
+  ],
+  "imbue": [
+   {
+    "name": "Lasting Imbue",
+    "dur": 1
+   },
+   {
+    "name": "Searing Imbue",
+    "power": 0.3
+   }
+  ]
+ },
+ "spells": {
+  "magic_missile": {
+   "5": [
+    {
+     "name": "Twin Missiles",
+     "fx": {
+      "darts": [
+       0.6,
+       0.6
+      ],
+      "split": true
+     }
+    },
+    {
+     "name": "Seeking Missile",
+     "mods": {
+      "range": 2
+     }
+    }
+   ],
+   "10": [
+    {
+     "name": "Piercing Darts",
+     "fx": {
+      "pierce": true
+     }
+    },
+    {
+     "name": "Swarm Darts",
+     "fx": {
+      "addDarts": [
+       0.5,
+       0.5
+      ]
+     }
+    }
+   ],
+   "15": [
+    {
+     "name": "Missile Storm",
+     "fx": {
+      "doubleDarts": true,
+      "spread": 3
+     }
+    },
+    {
+     "name": "Arcane Lance",
+     "fx": {
+      "lance": true
+     }
+    }
+   ]
+  },
+  "heal": {
+   "5": [
+    {
+     "name": "Soothing Heal",
+     "fx": {
+      "cure": [
+       "bleed",
+       "poison"
+      ]
+     }
+    },
+    {
+     "name": "Swift Heal",
+     "mods": {
+      "mp": -2,
+      "range": 2
+     }
+    }
+   ],
+   "10": [
+    {
+     "name": "Radiant Heal",
+     "fx": {
+      "splash": {
+       "pct": 0.5,
+       "radius": 1
+      }
+     }
+    },
+    {
+     "name": "Lasting Heal",
+     "fx": {
+      "hot": 3
+     }
+    }
+   ],
+   "15": [
+    {
+     "name": "Revitalize",
+     "fx": {
+      "cureOne": true,
+      "shield": {
+       "base": 10,
+       "perLevel": 1
+      }
+     }
+    },
+    {
+     "name": "Life Surge",
+     "fx": {
+      "healMult": 1.5,
+      "raise": 25
+     }
+    }
+   ]
+  },
+  "thorn": {
+   "5": [
+    {
+     "name": "Barbed Thorn",
+     "fx": {
+      "statusChance": 100
+     }
+    },
+    {
+     "name": "Thornlash",
+     "mods": {
+      "range": 2
+     },
+     "fx": {
+      "pierce": true
+     }
+    }
+   ],
+   "10": [
+    {
+     "name": "Entangling Thorn",
+     "fx": {
+      "extraStatus": {
+       "id": "root",
+       "rounds": 1
+      }
+     }
+    },
+    {
+     "name": "Poison Thorn",
+     "fx": {
+      "extraStatus": {
+       "id": "poison",
+       "rounds": 3
+      }
+     }
+    }
+   ],
+   "15": [
+    {
+     "name": "Thorn Volley",
+     "fx": {
+      "volley": 5
+     }
+    },
+    {
+     "name": "Heartroot",
+     "fx": {
+      "heavy": 2.0,
+      "drain": true
+     }
+    }
+   ]
+  },
+  "lilt": {
+   "5": [
+    {
+     "name": "Echoing Lilt",
+     "fx": {
+      "splash": {
+       "pct": 0.5,
+       "radius": 1,
+       "max": 1
+      }
+     }
+    },
+    {
+     "name": "Quick Lilt",
+     "mods": {
+      "range": 1,
+      "mp": -1
+     }
+    }
+   ],
+   "10": [
+    {
+     "name": "Lilt of Courage",
+     "fx": {
+      "buff": {
+       "id": "courage",
+       "rounds": 2,
+       "toHit": 5,
+       "buff": true
+      }
+     }
+    },
+    {
+     "name": "Lilt of Haste",
+     "fx": {
+      "buff": {
+       "id": "lilthaste",
+       "rounds": 2,
+       "steps": 1,
+       "buff": true
+      }
+     }
+    }
+   ],
+   "15": [
+    {
+     "name": "Song of Renewal",
+     "fx": {
+      "renewal": {
+       "radius": 2,
+       "rounds": 3
+      }
+     }
+    },
+    {
+     "name": "Reviving Verse",
+     "fx": {
+      "raise": 25
+     }
+    }
+   ]
+  },
+  "fire_edge": {
+   "5": [
+    {
+     "name": "Lasting Flame",
+     "fx": {
+      "imbueRounds": 5
+     }
+    },
+    {
+     "name": "Scorching Edge",
+     "fx": {
+      "imbueBonus": 0.2,
+      "burnChance": 25
+     }
+    }
+   ],
+   "10": [
+    {
+     "name": "Flame Reach",
+     "fx": {
+      "reach": true
+     }
+    },
+    {
+     "name": "Ember Trail",
+     "fx": {
+      "trail": true
+     }
+    }
+   ],
+   "15": [
+    {
+     "name": "Inferno Blade",
+     "fx": {
+      "allies": true
+     }
+    },
+    {
+     "name": "Phoenix Edge",
+     "fx": {
+      "phoenix": 0.1
+     }
+    }
+   ]
+  }
+ }
+}

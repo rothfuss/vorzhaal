@@ -1,0 +1,3529 @@
+{
+  "_note": "M9 bestiary (doc 56). Abilities are spell-like: damage = weaponBase x scale; cast:1 means telegraphed (resolves at the start of the enemy's next turn). Enemy stats come from the archetype table in doc 13.",
+  "abilities": {
+    "fire_bolt": {
+      "name": "Fire Bolt",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {}
+    },
+    "frost_bolt": {
+      "name": "Frost Bolt",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold"
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "slow",
+          "rounds": 2
+        }
+      ],
+      "scale": 0.9,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {}
+    },
+    "mend_ally": {
+      "name": "Mend Ally",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "ally",
+      "range": 4,
+      "effects": [
+        {
+          "op": "heal"
+        }
+      ],
+      "scale": 1.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 1,
+      "ai": {
+        "rule": "heal"
+      }
+    },
+    "lava_glob": {
+      "name": "Lava Glob",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        },
+        {
+          "op": "patch",
+          "kind": "fire",
+          "radius": 0,
+          "rounds": 2,
+          "dmgPct": 0.05
+        }
+      ],
+      "scale": 0.9,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "radius": 0,
+      "ai": {}
+    },
+    "chain_bolt": {
+      "name": "Chain Bolt",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "chain",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shock"
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "radius": 3,
+      "ai": {}
+    },
+    "gust": {
+      "name": "Gust",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shock"
+        },
+        {
+          "op": "push",
+          "tiles": 2
+        }
+      ],
+      "scale": 0.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "radius": 1,
+      "ai": {
+        "min": 1
+      }
+    },
+    "wail": {
+      "name": "Wail",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "fear",
+          "rounds": 2
+        }
+      ],
+      "scale": 0.5,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "curse": {
+      "name": "Curse",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "status",
+          "to": "target",
+          "id": "cursed",
+          "rounds": 3,
+          "dmgPct": -20
+        }
+      ],
+      "scale": 0.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "ai": {}
+    },
+    "call_wisps": {
+      "name": "Call Wisps",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "swamp_wisp",
+          "count": 2
+        }
+      ],
+      "scale": 0.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 3,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 6
+      }
+    },
+    "ground_slam": {
+      "name": "Ground Slam",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.8,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "radius": 2,
+      "ai": {
+        "min": 1
+      }
+    },
+    "heavy_swing": {
+      "name": "Heavy Swing",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.8,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "radius": 0,
+      "ai": {}
+    },
+    "boulder": {
+      "name": "Boulder Throw",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "line",
+      "targeting": "line",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.3,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "length": 6,
+      "ai": {}
+    },
+    "frost_breath": {
+      "name": "Frost Breath",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "cone",
+      "targeting": "line",
+      "range": 3,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold"
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "length": 3,
+      "ai": {}
+    },
+    "tail_sweep": {
+      "name": "Tail Sweep",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        },
+        {
+          "op": "push",
+          "tiles": 1
+        }
+      ],
+      "scale": 1.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 1,
+      "ai": {
+        "min": 1
+      }
+    },
+    "charge_line": {
+      "name": "Charge",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "line",
+      "targeting": "line",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        },
+        {
+          "op": "dash",
+          "tiles": 6
+        }
+      ],
+      "scale": 2.2,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "length": 6,
+      "ai": {}
+    },
+    "call_archers": {
+      "name": "Call Archers",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "goblin_archer",
+          "count": 2
+        }
+      ],
+      "scale": 0.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 2
+      }
+    },
+    "root_burst": {
+      "name": "Root Burst",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "earth"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "root",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.4,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 1,
+      "ai": {}
+    },
+    "tremor": {
+      "name": "Tremor",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "earth"
+        },
+        {
+          "op": "push",
+          "tiles": 1
+        }
+      ],
+      "scale": 1.4,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "fire_breath": {
+      "name": "Fire Breath",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "cone",
+      "targeting": "line",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        }
+      ],
+      "scale": 2.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "length": 4,
+      "ai": {}
+    },
+    "lava_surge": {
+      "name": "Lava Surge",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        },
+        {
+          "op": "patch",
+          "kind": "fire",
+          "radius": 3,
+          "rounds": 3,
+          "dmgPct": 0.05
+        }
+      ],
+      "scale": 1.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "howl": {
+      "name": "Howl",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "wolf",
+          "count": 1
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 6
+      }
+    },
+    "web_shot": {
+      "name": "Web Shot",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "poison",
+          "power": 0.3
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "root",
+          "rounds": 1
+        }
+      ],
+      "scale": 0.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "ai": {}
+    },
+    "curse_touch": {
+      "name": "Curse Touch",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow",
+          "power": 0.7
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "cursed",
+          "rounds": 3,
+          "dmgPct": -20
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "ai": {}
+    },
+    "siren_cry": {
+      "name": "Siren Cry",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "status",
+          "to": "target",
+          "id": "fear",
+          "rounds": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 3,
+      "ai": {}
+    },
+    "tail_poison": {
+      "name": "Tail Strike",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "poison",
+          "power": 0.8
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "poison",
+          "rounds": 3
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 1,
+      "ai": {}
+    },
+    "pincer": {
+      "name": "Pincer Hold",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 1,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral",
+          "power": 0.7
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "root",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "ai": {}
+    },
+    "raise_skeletons": {
+      "name": "Raise Dead",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "skeleton",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 3,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 7
+      }
+    },
+    "life_drain": {
+      "name": "Life Drain",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow",
+          "drain": true
+        }
+      ],
+      "scale": 0.9,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 1,
+      "ai": {}
+    },
+    "golem_slam": {
+      "name": "Wide Slam",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.4,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "radius": 2,
+      "ai": {
+        "min": 1
+      }
+    },
+    "pack_howl": {
+      "name": "Pack Howl",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "status",
+          "to": "allies",
+          "id": "frenzy",
+          "rounds": 3,
+          "dmgPct": 15,
+          "buff": true
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "radius": 4,
+      "ai": {
+        "rule": "buffAllies",
+        "min": 2
+      }
+    },
+    "ignite": {
+      "name": "Ignite",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        },
+        {
+          "op": "patch",
+          "kind": "fire",
+          "radius": 1,
+          "rounds": 3,
+          "dmgPct": 0.05
+        }
+      ],
+      "scale": 0.9,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 1,
+      "radius": 1,
+      "ai": {}
+    },
+    "sleep_song": {
+      "name": "Sleep Song",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "sleep",
+          "rounds": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 3,
+      "radius": 1,
+      "ai": {}
+    },
+    "dive": {
+      "name": "Dive",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.8,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 0,
+      "ai": {}
+    },
+    "drag": {
+      "name": "Drag Under",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 3,
+      "effects": [
+        {
+          "op": "pull",
+          "tiles": 2
+        },
+        {
+          "op": "status",
+          "to": "target",
+          "id": "root",
+          "rounds": 1
+        }
+      ],
+      "scale": 0.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "ai": {}
+    },
+    "summon_crabs": {
+      "name": "Call Crabs",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "reef_crab",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 6
+      }
+    },
+    "ice_patch": {
+      "name": "Freeze Ground",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold"
+        },
+        {
+          "op": "patch",
+          "kind": "ice",
+          "radius": 2,
+          "rounds": 3,
+          "dmgPct": 0,
+          "slow": 2
+        }
+      ],
+      "scale": 0.8,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 2,
+      "radius": 2,
+      "ai": {}
+    },
+    "flood": {
+      "name": "Flood",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold",
+          "power": 0.5
+        },
+        {
+          "op": "patch",
+          "kind": "water",
+          "radius": 3,
+          "rounds": 4,
+          "dmgPct": 0,
+          "slow": 2
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 3,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "whirlpool": {
+      "name": "Whirlpool",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 6,
+      "effects": [
+        {
+          "op": "pullCenter",
+          "tiles": 3
+        },
+        {
+          "op": "damage",
+          "element": "cold"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "slow",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.2,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 2,
+      "ai": {
+        "min": 1
+      }
+    },
+    "lightning_storm": {
+      "name": "Lightning Storm",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 8,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shock"
+        }
+      ],
+      "scale": 1.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 2,
+      "ai": {}
+    },
+    "broadside": {
+      "name": "Broadside",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "line",
+      "targeting": "line",
+      "range": 8,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 2.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "length": 8,
+      "ai": {}
+    },
+    "mirror_copies": {
+      "name": "Spectral Copies",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "spectral_copy",
+          "count": 3
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 4
+      }
+    },
+    "fade": {
+      "name": "Fade",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "status",
+          "to": "self",
+          "id": "vanish",
+          "rounds": 2,
+          "buff": true
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "fade"
+      }
+    },
+    "challenge": {
+      "name": "Challenge",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 6,
+      "effects": [
+        {
+          "op": "status",
+          "to": "target",
+          "id": "taunt",
+          "rounds": 3,
+          "penalty": 25
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {}
+    },
+    "flame_rite": {
+      "name": "Flame Rite",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "burst",
+      "targeting": "tile",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        },
+        {
+          "op": "patch",
+          "kind": "fire",
+          "radius": 2,
+          "rounds": 3,
+          "dmgPct": 0.05
+        }
+      ],
+      "scale": 1.5,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 2,
+      "ai": {
+        "min": 1
+      }
+    },
+    "call_cultists": {
+      "name": "Call Cultists",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "cinderbrand_cultist",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_pirates": {
+      "name": "Call Crew",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "ghost_pirate",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_hawks": {
+      "name": "Call Hawks",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "storm_hawk",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_wisps2": {
+      "name": "Call Banshees",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "banshee",
+          "count": 1
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 4
+      }
+    },
+    "call_serpents": {
+      "name": "Call Serpents",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "marsh_serpent",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_imps": {
+      "name": "Call Imps",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "magma_imp",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 5,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_giants": {
+      "name": "Call Giants",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "hill_giant",
+          "count": 1
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 6,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 4
+      }
+    },
+    "call_constructs": {
+      "name": "Animate Books",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "forge_construct",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 5
+      }
+    },
+    "call_dead": {
+      "name": "Call the Drowned",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "drowned_dead",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 6
+      }
+    },
+    "call_scions": {
+      "name": "Call Brood",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "dragon_scion",
+          "count": 2
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 6,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 4
+      }
+    },
+    "ice_breath": {
+      "name": "Frost Breath (Boss)",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "cone",
+      "targeting": "line",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold"
+        }
+      ],
+      "scale": 2.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "length": 5,
+      "ai": {}
+    },
+    "rewrite": {
+      "name": "Rewrite",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "arcane"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "silence",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.3,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 3,
+      "radius": 4,
+      "ai": {
+        "min": 2
+      }
+    },
+    "drain_wave": {
+      "name": "Drain Wave",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow",
+          "drain": true
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "fear",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 1
+      }
+    },
+    "tide_surge": {
+      "name": "Tide Surge",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "cold"
+        },
+        {
+          "op": "push",
+          "tiles": 2
+        }
+      ],
+      "scale": 1.4,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 1
+      }
+    },
+    "earthquake_boss": {
+      "name": "Earthshaker",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "earth"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "slow",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.5,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 4,
+      "ai": {
+        "min": 1
+      }
+    },
+    "shadow_bolt": {
+      "name": "Shadow Bolt",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow"
+        }
+      ],
+      "scale": 1.2,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {}
+    },
+    "smite_shadow": {
+      "name": "Dark Cleave",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        }
+      ],
+      "scale": 1.5,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 1,
+      "ai": {
+        "min": 1
+      }
+    },
+    "breath_nova": {
+      "name": "Wyrm Breath",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "cone",
+      "targeting": "line",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        }
+      ],
+      "scale": 2.2,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "length": 6,
+      "ai": {}
+    },
+    "wing_buffet": {
+      "name": "Wing Buffet",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral",
+          "power": 0.5
+        },
+        {
+          "op": "push",
+          "tiles": 2
+        }
+      ],
+      "scale": 1.0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "tail_sweep_boss": {
+      "name": "Tail Whip",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "neutral"
+        },
+        {
+          "op": "push",
+          "tiles": 1
+        }
+      ],
+      "scale": 1.6,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 1,
+      "radius": 2,
+      "ai": {
+        "min": 1
+      }
+    },
+    "phyl_pulse": {
+      "name": "Soul Rend",
+      "kind": "attack",
+      "enemy": true,
+      "shape": "selfArea",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow"
+        },
+        {
+          "op": "status",
+          "to": "enemies",
+          "id": "fear",
+          "rounds": 1
+        }
+      ],
+      "scale": 1.3,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cast": 1,
+      "cd": 2,
+      "radius": 3,
+      "ai": {
+        "min": 2
+      }
+    },
+    "slime_spit": {
+      "name": "Acid Spit",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 4,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "poison"
+        }
+      ],
+      "scale": 0.8,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {}
+    },
+    "rally": {
+      "name": "Rally",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "self",
+      "range": 0,
+      "effects": [
+        {
+          "op": "spawn",
+          "enemy": "@self",
+          "count": 1
+        }
+      ],
+      "scale": 0,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "cd": 4,
+      "ai": {
+        "rule": "summon",
+        "maxAllies": 6
+      }
+    },
+    "dark_lance": {
+      "name": "Dark Lance",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 6,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "shadow"
+        }
+      ],
+      "scale": 0.7,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {},
+      "cast": 1,
+      "cd": 1
+    },
+    "ember_lance": {
+      "name": "Ember Lance",
+      "kind": "spell",
+      "enemy": true,
+      "shape": "single",
+      "targeting": "enemy",
+      "range": 5,
+      "effects": [
+        {
+          "op": "damage",
+          "element": "fire"
+        }
+      ],
+      "scale": 0.7,
+      "tier": 0,
+      "mp": 0,
+      "school": "enemy",
+      "ai": {},
+      "cast": 1,
+      "cd": 1
+    }
+  },
+  "enemies": {
+    "goblin_shaman": {
+      "name": "Goblin Shaman",
+      "archetype": "caster",
+      "glyph": "S",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "mend_ally",
+        "fire_bolt"
+      ],
+      "level": 7
+    },
+    "goblin_archer": {
+      "name": "Goblin Archer",
+      "archetype": "archer",
+      "glyph": "a",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [],
+      "resist": [],
+      "abilities": [],
+      "level": 2,
+      "personality": "hunter"
+    },
+    "cinderbrand_cultist": {
+      "name": "Cinderbrand Cultist",
+      "archetype": "caster",
+      "glyph": "C",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "fire_bolt"
+      ],
+      "level": 2
+    },
+    "tide_cultist": {
+      "name": "Tide Cultist",
+      "archetype": "caster",
+      "glyph": "T",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "mend_ally",
+        "frost_bolt"
+      ],
+      "level": 5
+    },
+    "magma_imp": {
+      "name": "Magma Imp",
+      "archetype": "caster",
+      "glyph": "i",
+      "tags": [
+        "elemental"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "lava_glob"
+      ],
+      "level": 8
+    },
+    "thunder_drake": {
+      "name": "Thunder Drake",
+      "archetype": "caster",
+      "glyph": "D",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "shock"
+      ],
+      "abilities": [
+        "chain_bolt"
+      ],
+      "level": 11
+    },
+    "cloud_elemental": {
+      "name": "Cloud Elemental",
+      "archetype": "caster",
+      "glyph": "c",
+      "tags": [
+        "elemental"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "shock",
+        "piercing"
+      ],
+      "abilities": [
+        "gust"
+      ],
+      "level": 12
+    },
+    "banshee": {
+      "name": "Banshee",
+      "archetype": "caster",
+      "glyph": "B",
+      "tags": [
+        "ghost",
+        "undead"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "slashing",
+        "piercing"
+      ],
+      "abilities": [
+        "wail"
+      ],
+      "level": 14
+    },
+    "moor_hag": {
+      "name": "Moor Hag",
+      "archetype": "caster",
+      "glyph": "H",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "shadow"
+      ],
+      "abilities": [
+        "call_wisps",
+        "curse"
+      ],
+      "level": 14
+    },
+    "swamp_wisp": {
+      "name": "Swamp Wisp",
+      "archetype": "swarm",
+      "glyph": "w",
+      "tags": [
+        "ghost"
+      ],
+      "weak": [
+        "holy",
+        "shock"
+      ],
+      "resist": [
+        "slashing",
+        "piercing"
+      ],
+      "abilities": [],
+      "level": 11
+    },
+    "bandit_thug": {
+      "name": "Bandit Thug",
+      "archetype": "brute",
+      "glyph": "t",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [],
+      "abilities": [
+        "heavy_swing"
+      ],
+      "level": 4
+    },
+    "ogre": {
+      "name": "Ogre",
+      "archetype": "brute",
+      "glyph": "O",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [],
+      "abilities": [
+        "ground_slam"
+      ],
+      "level": 12
+    },
+    "hill_giant": {
+      "name": "Hill Giant",
+      "archetype": "brute",
+      "glyph": "G",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [],
+      "abilities": [
+        "boulder"
+      ],
+      "level": 24
+    },
+    "frost_wyrmling": {
+      "name": "Frost Wyrmling",
+      "archetype": "skirmisher",
+      "glyph": "W",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "frost_breath"
+      ],
+      "level": 22,
+      "personality": "bloodthirsty"
+    },
+    "dragon_scion": {
+      "name": "Dragon Scion",
+      "archetype": "skirmisher",
+      "glyph": "d",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "tail_sweep"
+      ],
+      "level": 26,
+      "personality": "bloodthirsty"
+    },
+    "giant_rat": {
+      "name": "Giant Rat",
+      "archetype": "swarm",
+      "glyph": "G",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 1
+    },
+    "goblin_raider": {
+      "name": "Goblin Raider",
+      "archetype": "skirmisher",
+      "glyph": "o",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 2,
+      "personality": "bloodthirsty"
+    },
+    "wolf": {
+      "name": "Wolf",
+      "archetype": "skirmisher",
+      "glyph": "W",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [],
+      "abilities": [
+        "pack_howl"
+      ],
+      "level": 3,
+      "personality": "bloodthirsty"
+    },
+    "skeleton": {
+      "name": "Skeleton",
+      "archetype": "brute",
+      "glyph": "S",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "blunt"
+      ],
+      "resist": [
+        "piercing"
+      ],
+      "abilities": [],
+      "level": 4
+    },
+    "bandit_archer": {
+      "name": "Bandit Archer",
+      "archetype": "archer",
+      "glyph": "B",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 5,
+      "personality": "hunter"
+    },
+    "giant_spider": {
+      "name": "Giant Spider",
+      "archetype": "skirmisher",
+      "glyph": "i",
+      "tags": [
+        "insect",
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [
+        "web_shot"
+      ],
+      "level": 6,
+      "personality": "bloodthirsty"
+    },
+    "orc_warrior": {
+      "name": "Orc Warrior",
+      "archetype": "brute",
+      "glyph": "O",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 7,
+      "phases": [
+        {
+          "at": 0.3,
+          "name": "Berserk",
+          "announce": "The Orc goes berserk!",
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 30
+            }
+          ]
+        }
+      ]
+    },
+    "zombie": {
+      "name": "Zombie",
+      "archetype": "brute",
+      "glyph": "Z",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [
+        "curse_touch"
+      ],
+      "level": 8,
+      "stepsOverride": 3
+    },
+    "harpy": {
+      "name": "Harpy",
+      "archetype": "skirmisher",
+      "glyph": "H",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [],
+      "abilities": [
+        "siren_cry"
+      ],
+      "level": 9,
+      "personality": "bloodthirsty"
+    },
+    "dark_acolyte": {
+      "name": "Dark Acolyte",
+      "archetype": "caster",
+      "glyph": "D",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "shadow"
+      ],
+      "abilities": [
+        "mend_ally",
+        "curse"
+      ],
+      "level": 10
+    },
+    "giant_scorpion": {
+      "name": "Giant Scorpion",
+      "archetype": "brute",
+      "glyph": "a",
+      "tags": [
+        "insect",
+        "beast"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [
+        "tail_poison",
+        "pincer"
+      ],
+      "level": 10
+    },
+    "lizardman_spearman": {
+      "name": "Lizardman Spearman",
+      "archetype": "skirmisher",
+      "glyph": "L",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [],
+      "level": 13,
+      "personality": "bloodthirsty",
+      "reach": 2
+    },
+    "necromancer": {
+      "name": "Necromancer",
+      "archetype": "caster",
+      "glyph": "N",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "shadow"
+      ],
+      "abilities": [
+        "raise_skeletons"
+      ],
+      "level": 14
+    },
+    "wraith": {
+      "name": "Wraith",
+      "archetype": "caster",
+      "glyph": "r",
+      "tags": [
+        "ghost",
+        "undead"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "slashing",
+        "piercing",
+        "poison"
+      ],
+      "abilities": [
+        "life_drain"
+      ],
+      "level": 15
+    },
+    "stone_golem": {
+      "name": "Stone Golem",
+      "archetype": "brute",
+      "glyph": "t",
+      "tags": [
+        "construct"
+      ],
+      "weak": [
+        "shock",
+        "blunt"
+      ],
+      "resist": [
+        "slashing",
+        "piercing",
+        "poison"
+      ],
+      "abilities": [
+        "golem_slam"
+      ],
+      "level": 16
+    },
+    "troll": {
+      "name": "Troll",
+      "archetype": "brute",
+      "glyph": "T",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "fire",
+        "holy"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 17,
+      "statuses": [
+        {
+          "id": "regen",
+          "hotPct": 5,
+          "rounds": 99
+        }
+      ]
+    },
+    "dire_wolf_alpha": {
+      "name": "Dire Wolf Alpha",
+      "archetype": "skirmisher",
+      "glyph": "e",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "pack_howl",
+        "pack_howl"
+      ],
+      "level": 18,
+      "personality": "bloodthirsty"
+    },
+    "dark_knight": {
+      "name": "Dark Knight",
+      "archetype": "brute",
+      "glyph": "k",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "shadow"
+      ],
+      "abilities": [],
+      "level": 19
+    },
+    "fire_elemental": {
+      "name": "Fire Elemental",
+      "archetype": "caster",
+      "glyph": "F",
+      "tags": [
+        "elemental"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire",
+        "poison"
+      ],
+      "abilities": [
+        "ignite"
+      ],
+      "level": 20
+    },
+    "naga_sorceress": {
+      "name": "Naga Sorceress",
+      "archetype": "caster",
+      "glyph": "g",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "fire",
+        "shock"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "sleep_song",
+        "frost_bolt"
+      ],
+      "level": 21
+    },
+    "vampire": {
+      "name": "Vampire",
+      "archetype": "skirmisher",
+      "glyph": "V",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "shadow",
+        "slashing"
+      ],
+      "abilities": [
+        "life_drain"
+      ],
+      "level": 22,
+      "personality": "bloodthirsty"
+    },
+    "imp_swarm": {
+      "name": "Imp Swarm",
+      "archetype": "swarm",
+      "glyph": "I",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "cold",
+        "holy"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [],
+      "level": 25
+    },
+    "lich": {
+      "name": "Lich",
+      "archetype": "caster",
+      "glyph": "c",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "shadow",
+        "cold"
+      ],
+      "abilities": [
+        "raise_skeletons",
+        "shadow_bolt"
+      ],
+      "level": 27
+    },
+    "gargoyle_sentinel": {
+      "name": "Gargoyle Sentinel",
+      "archetype": "brute",
+      "glyph": "y",
+      "tags": [
+        "construct"
+      ],
+      "weak": [
+        "blunt",
+        "shock"
+      ],
+      "resist": [
+        "slashing",
+        "piercing"
+      ],
+      "abilities": [
+        "dive"
+      ],
+      "level": 28
+    },
+    "rootling": {
+      "name": "Rootling",
+      "archetype": "swarm",
+      "glyph": "R",
+      "tags": [
+        "plant"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [],
+      "level": 3
+    },
+    "bog_lurker": {
+      "name": "Bog Lurker",
+      "archetype": "brute",
+      "glyph": "u",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [
+        "drag"
+      ],
+      "level": 4
+    },
+    "marsh_serpent": {
+      "name": "Marsh Serpent",
+      "archetype": "skirmisher",
+      "glyph": "M",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [
+        "pincer"
+      ],
+      "level": 5,
+      "personality": "bloodthirsty"
+    },
+    "cinder_hound": {
+      "name": "Cinder Hound",
+      "archetype": "skirmisher",
+      "glyph": "C",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [],
+      "level": 7,
+      "personality": "bloodthirsty"
+    },
+    "forge_construct": {
+      "name": "Forge Construct",
+      "archetype": "brute",
+      "glyph": "n",
+      "tags": [
+        "construct"
+      ],
+      "weak": [
+        "shock",
+        "blunt"
+      ],
+      "resist": [
+        "slashing",
+        "poison"
+      ],
+      "abilities": [],
+      "level": 9
+    },
+    "storm_hawk": {
+      "name": "Storm Hawk",
+      "archetype": "skirmisher",
+      "glyph": "m",
+      "tags": [
+        "beast"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "shock"
+      ],
+      "abilities": [
+        "dive"
+      ],
+      "level": 10,
+      "personality": "bloodthirsty"
+    },
+    "bookwyrm": {
+      "name": "Bookwyrm",
+      "archetype": "caster",
+      "glyph": "w",
+      "tags": [
+        "construct"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "arcane"
+      ],
+      "abilities": [
+        "shadow_bolt"
+      ],
+      "level": 15
+    },
+    "hollow_knight": {
+      "name": "Hollow Knight",
+      "archetype": "brute",
+      "glyph": "l",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "blunt"
+      ],
+      "resist": [
+        "piercing",
+        "shadow"
+      ],
+      "abilities": [],
+      "level": 15,
+      "phases": [
+        {
+          "at": 0.3,
+          "name": "Rises",
+          "announce": "The Hollow Knight rises again!",
+          "heal": 50
+        }
+      ]
+    },
+    "thorn_dryad": {
+      "name": "Thorn Dryad",
+      "archetype": "skirmisher",
+      "glyph": "h",
+      "tags": [
+        "plant"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "poison",
+        "piercing"
+      ],
+      "abilities": [
+        "pincer"
+      ],
+      "level": 16,
+      "personality": "bloodthirsty"
+    },
+    "reef_crab": {
+      "name": "Reef Crab",
+      "archetype": "brute",
+      "glyph": "f",
+      "tags": [
+        "insect",
+        "beast"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [
+        "piercing"
+      ],
+      "abilities": [
+        "pincer"
+      ],
+      "level": 18,
+      "statuses": [
+        {
+          "id": "plated",
+          "rounds": 99,
+          "dr": 0.5
+        }
+      ]
+    },
+    "sea_hag": {
+      "name": "Sea Hag",
+      "archetype": "caster",
+      "glyph": "S",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "fire",
+        "holy"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "summon_crabs",
+        "curse"
+      ],
+      "level": 18
+    },
+    "ghost_pirate": {
+      "name": "Ghost Pirate",
+      "archetype": "skirmisher",
+      "glyph": "s",
+      "tags": [
+        "ghost",
+        "undead"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "slashing",
+        "piercing"
+      ],
+      "abilities": [],
+      "level": 19,
+      "personality": "bloodthirsty"
+    },
+    "ice_elemental": {
+      "name": "Ice Elemental",
+      "archetype": "caster",
+      "glyph": "E",
+      "tags": [
+        "elemental"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "cold",
+        "poison"
+      ],
+      "abilities": [
+        "ice_patch"
+      ],
+      "level": 21
+    },
+    "drowned_dead": {
+      "name": "Drowned Dead",
+      "archetype": "brute",
+      "glyph": "d",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "shock"
+      ],
+      "resist": [
+        "poison",
+        "cold"
+      ],
+      "abilities": [
+        "curse_touch"
+      ],
+      "level": 23
+    },
+    "spectral_copy": {
+      "name": "Spectral Copy",
+      "archetype": "swarm",
+      "glyph": "~",
+      "tags": [
+        "ghost"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [],
+      "abilities": [],
+      "level": 1
+    },
+    "phylactery": {
+      "name": "Phylactery",
+      "archetype": "swarm",
+      "glyph": "P",
+      "tags": [
+        "construct",
+        "undead"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "poison"
+      ],
+      "abilities": [],
+      "level": 1,
+      "stationary": true,
+      "hpMult": 4
+    },
+    "vorzhaal_illusion": {
+      "name": "Wyrm Illusion",
+      "archetype": "skirmisher",
+      "glyph": "V",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [],
+      "abilities": [
+        "tail_sweep"
+      ],
+      "level": 1
+    }
+  },
+  "bosses": {
+    "gravelmaw": {
+      "name": "Gravelmaw the Rootwyrm",
+      "level": 3,
+      "hpMult": 8,
+      "glyph": "G",
+      "tags": [
+        "dragon",
+        "beast"
+      ],
+      "weak": [
+        "fire"
+      ],
+      "resist": [
+        "earth"
+      ],
+      "abilities": [
+        "root_burst"
+      ],
+      "statuses": [
+        {
+          "id": "plated",
+          "rounds": 99,
+          "dr": 0.5
+        }
+      ],
+      "phases": [
+        {
+          "at": 0.5,
+          "name": "Exposed",
+          "announce": "The roots split: Gravelmaw is exposed!",
+          "abilities": [
+            "root_burst",
+            "tremor"
+          ],
+          "remove": [
+            "plated"
+          ]
+        }
+      ]
+    },
+    "ignarax": {
+      "name": "Ignarax the Cinder Wyrm",
+      "level": 9,
+      "hpMult": 8,
+      "glyph": "I",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "fire_breath",
+        "tail_sweep"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Lava",
+          "announce": "The floor melts into lava!",
+          "abilities": [
+            "fire_breath",
+            "tail_sweep",
+            "lava_surge"
+          ]
+        },
+        {
+          "at": 0.3,
+          "name": "Enrage",
+          "announce": "Ignarax roars in a fury!",
+          "abilities": [
+            "fire_breath",
+            "tail_sweep",
+            "lava_surge"
+          ],
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 30,
+              "steps": 1
+            }
+          ]
+        }
+      ],
+      "dmgMult": 2.0
+    },
+    "ogre_chieftain": {
+      "name": "Ogre Chieftain",
+      "level": 10,
+      "hpMult": 7,
+      "glyph": "O",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [],
+      "abilities": [
+        "charge_line",
+        "ground_slam"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.5,
+          "name": "Reinforcements",
+          "announce": "The Chieftain bellows for his archers!",
+          "abilities": [
+            "charge_line",
+            "ground_slam"
+          ],
+          "spawn": [
+            {
+              "enemy": "goblin_archer",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "dmgMult": 3.0
+    },
+    "maelthra": {
+      "name": "Maelthra the Tidewyrm",
+      "level": 6,
+      "hpMult": 8,
+      "glyph": "M",
+      "tags": [
+        "dragon",
+        "beast"
+      ],
+      "weak": [
+        "shock"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "tail_sweep_boss",
+        "tide_surge"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Flooded",
+          "announce": "The lagoon floods: movement is slowed!",
+          "abilities": [
+            "tail_sweep_boss",
+            "tide_surge",
+            "flood"
+          ],
+          "spawn": [
+            {
+              "enemy": "marsh_serpent",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "at": 0.33,
+          "name": "Whirlpool",
+          "announce": "Maelthra stirs a whirlpool!",
+          "abilities": [
+            "tail_sweep_boss",
+            "flood",
+            "whirlpool"
+          ]
+        }
+      ],
+      "dmgMult": 1.8
+    },
+    "skathrel": {
+      "name": "Skathrel the Stormwyrm",
+      "level": 12,
+      "hpMult": 8,
+      "glyph": "S",
+      "tags": [
+        "dragon",
+        "beast"
+      ],
+      "weak": [
+        "cold",
+        "earth"
+      ],
+      "resist": [
+        "shock"
+      ],
+      "abilities": [
+        "dive",
+        "tail_sweep_boss"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Airborne",
+          "announce": "Skathrel takes flight! Only ranged attacks reach it.",
+          "abilities": [
+            "dive",
+            "lightning_storm"
+          ],
+          "statuses": [
+            {
+              "id": "airborne",
+              "rounds": 99
+            }
+          ]
+        },
+        {
+          "at": 0.3,
+          "name": "Storm",
+          "announce": "The sky splits with lightning!",
+          "abilities": [
+            "dive",
+            "lightning_storm",
+            "call_hawks"
+          ],
+          "remove": [
+            "airborne"
+          ],
+          "spawn": [
+            {
+              "enemy": "storm_hawk",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "dmgMult": 2.2
+    },
+    "nyxiel": {
+      "name": "Nyxiel the Wraithwyrm",
+      "level": 15,
+      "hpMult": 8,
+      "glyph": "N",
+      "tags": [
+        "dragon",
+        "ghost",
+        "undead"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "shadow",
+        "slashing",
+        "piercing"
+      ],
+      "abilities": [
+        "mirror_copies",
+        "dark_lance"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Invisible",
+          "announce": "Nyxiel fades from sight!",
+          "abilities": [
+            "fade",
+            "dark_lance",
+            "phyl_pulse"
+          ]
+        },
+        {
+          "at": 0.33,
+          "name": "Drain",
+          "announce": "Nyxiel feeds on your life!",
+          "abilities": [
+            "drain_wave",
+            "dark_lance",
+            "call_wisps2"
+          ],
+          "spawn": [
+            {
+              "enemy": "banshee",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "dmgMult": 2.2
+    },
+    "hollow_archivist": {
+      "name": "The Hollow Archivist",
+      "level": 18,
+      "hpMult": 7,
+      "glyph": "A",
+      "tags": [
+        "undead",
+        "construct"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "arcane",
+        "shadow"
+      ],
+      "abilities": [
+        "call_constructs",
+        "dark_lance"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Constructs",
+          "announce": "The books rise as constructs!",
+          "abilities": [
+            "call_constructs",
+            "dark_lance",
+            "rewrite"
+          ]
+        },
+        {
+          "at": 0.33,
+          "name": "Rewrite",
+          "announce": "The Archivist rewrites the room!",
+          "abilities": [
+            "rewrite",
+            "dark_lance",
+            "call_constructs"
+          ],
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 25
+            }
+          ]
+        }
+      ],
+      "dmgMult": 1.8
+    },
+    "captain_redtide": {
+      "name": "Captain Redtide",
+      "level": 21,
+      "hpMult": 7,
+      "glyph": "R",
+      "tags": [
+        "undead",
+        "humanoid"
+      ],
+      "weak": [
+        "holy"
+      ],
+      "resist": [
+        "shadow",
+        "piercing"
+      ],
+      "abilities": [
+        "challenge",
+        "smite_shadow"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Crew",
+          "announce": "The ghost crew boards!",
+          "abilities": [
+            "smite_shadow",
+            "call_pirates"
+          ],
+          "spawn": [
+            {
+              "enemy": "ghost_pirate",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "at": 0.33,
+          "name": "Broadside",
+          "announce": "Cannons! Broadside incoming!",
+          "abilities": [
+            "smite_shadow",
+            "broadside",
+            "call_pirates"
+          ]
+        }
+      ],
+      "dmgMult": 2.4
+    },
+    "frostmaw": {
+      "name": "Frostmaw, Jarl of Giants",
+      "level": 23,
+      "hpMult": 8,
+      "glyph": "F",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "fire",
+        "shock"
+      ],
+      "resist": [
+        "cold"
+      ],
+      "abilities": [
+        "golem_slam",
+        "boulder"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Giants",
+          "announce": "Frostmaw calls his giants!",
+          "abilities": [
+            "golem_slam",
+            "boulder",
+            "call_giants"
+          ],
+          "spawn": [
+            {
+              "enemy": "hill_giant",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "at": 0.5,
+          "name": "Ice Floor",
+          "announce": "The floor freezes over!",
+          "abilities": [
+            "golem_slam",
+            "boulder",
+            "ice_patch"
+          ]
+        },
+        {
+          "at": 0.25,
+          "name": "Rage",
+          "announce": "Frostmaw rages!",
+          "abilities": [
+            "golem_slam",
+            "boulder",
+            "ice_breath"
+          ],
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 30,
+              "steps": 1
+            }
+          ]
+        }
+      ],
+      "dmgMult": 2.4
+    },
+    "vael_ashmourn": {
+      "name": "Archpriest Vael Ashmourn",
+      "level": 25,
+      "hpMult": 7,
+      "glyph": "V",
+      "tags": [
+        "humanoid"
+      ],
+      "weak": [
+        "cold",
+        "holy"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "flame_rite",
+        "ember_lance"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.66,
+          "name": "Cultists",
+          "announce": "The cult answers the Archpriest!",
+          "abilities": [
+            "flame_rite",
+            "ember_lance",
+            "call_cultists"
+          ],
+          "spawn": [
+            {
+              "enemy": "cinderbrand_cultist",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "at": 0.4,
+          "name": "Flame Rite",
+          "announce": "The Flame Rite begins!",
+          "abilities": [
+            "flame_rite",
+            "ember_lance",
+            "breath_nova"
+          ],
+          "statuses": [
+            {
+              "id": "absorb",
+              "absorb": 400,
+              "rounds": 99
+            }
+          ]
+        },
+        {
+          "at": 0.15,
+          "name": "Collapse",
+          "announce": "The ritual collapses, leaving him exposed!",
+          "abilities": [
+            "flame_rite",
+            "ember_lance"
+          ],
+          "remove": [
+            "absorb"
+          ],
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 30
+            }
+          ]
+        }
+      ],
+      "dmgMult": 1.7
+    },
+    "cindermaw": {
+      "name": "Cindermaw Warden-Knight",
+      "level": 27,
+      "hpMult": 8,
+      "glyph": "C",
+      "tags": [
+        "humanoid",
+        "undead"
+      ],
+      "weak": [
+        "cold",
+        "holy"
+      ],
+      "resist": [
+        "fire",
+        "shadow"
+      ],
+      "abilities": [
+        "challenge",
+        "smite_shadow"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.5,
+          "name": "Fire Form",
+          "announce": "Cindermaw erupts in flame!",
+          "abilities": [
+            "smite_shadow",
+            "flame_rite",
+            "breath_nova"
+          ],
+          "statuses": [
+            {
+              "id": "enrage",
+              "rounds": 99,
+              "dmgPct": 30
+            }
+          ],
+          "resist": [
+            "fire",
+            "shadow"
+          ],
+          "weak": [
+            "cold",
+            "holy"
+          ]
+        }
+      ],
+      "dmgMult": 2.4
+    },
+    "lich_queen": {
+      "name": "The Drowned Lich Queen",
+      "level": 29,
+      "hpMult": 8,
+      "glyph": "Q",
+      "tags": [
+        "undead"
+      ],
+      "weak": [
+        "holy",
+        "fire"
+      ],
+      "resist": [
+        "shadow",
+        "cold"
+      ],
+      "abilities": [
+        "call_dead",
+        "dark_lance"
+      ],
+      "statuses": [],
+      "phases": [
+        {
+          "at": 0.9,
+          "name": "Phylacteries",
+          "announce": "Phylactery stones rise! Destroy them to break her ward.",
+          "abilities": [
+            "call_dead",
+            "dark_lance",
+            "phyl_pulse"
+          ],
+          "spawn": [
+            {
+              "enemy": "phylactery",
+              "count": 3
+            }
+          ],
+          "statuses": [
+            {
+              "id": "warded",
+              "rounds": 99,
+              "dr": 0.6,
+              "bind": "phylactery"
+            }
+          ]
+        },
+        {
+          "at": 0.4,
+          "name": "Tide",
+          "announce": "The tide answers the Queen!",
+          "abilities": [
+            "call_dead",
+            "dark_lance",
+            "tide_surge",
+            "flood"
+          ]
+        }
+      ],
+      "dmgMult": 1.6
+    },
+    "vorzhaal": {
+      "name": "Vorzhaal the Wyrm Sovereign",
+      "level": 30,
+      "hpMult": 10,
+      "glyph": "W",
+      "tags": [
+        "dragon"
+      ],
+      "weak": [
+        "cold"
+      ],
+      "resist": [
+        "fire"
+      ],
+      "abilities": [
+        "breath_nova",
+        "tail_sweep_boss"
+      ],
+      "statuses": [
+        {
+          "id": "plated",
+          "rounds": 99,
+          "dr": 0.5
+        }
+      ],
+      "phases": [
+        {
+          "at": 0.85,
+          "name": "Regenerating",
+          "announce": "Vorzhaal regenerates, shedding his armor!",
+          "abilities": [
+            "breath_nova",
+            "tail_sweep_boss",
+            "wing_buffet"
+          ],
+          "remove": [
+            "plated"
+          ],
+          "statuses": [
+            {
+              "id": "regen",
+              "hotPct": 0.5,
+              "rounds": 99
+            }
+          ]
+        },
+        {
+          "at": 0.65,
+          "name": "Fire-immune",
+          "announce": "Fire cannot hurt Vorzhaal now!",
+          "abilities": [
+            "breath_nova",
+            "tail_sweep_boss",
+            "wing_buffet",
+            "flame_rite"
+          ],
+          "resist": [
+            "fire",
+            "shadow"
+          ],
+          "weak": [
+            "cold",
+            "earth"
+          ]
+        },
+        {
+          "at": 0.45,
+          "name": "Airborne",
+          "announce": "Vorzhaal takes to the air!",
+          "abilities": [
+            "breath_nova",
+            "wing_buffet",
+            "dive"
+          ],
+          "statuses": [
+            {
+              "id": "airborne",
+              "rounds": 6
+            }
+          ]
+        },
+        {
+          "at": 0.25,
+          "name": "Illusory",
+          "announce": "Illusions of Vorzhaal fill the hall!",
+          "abilities": [
+            "breath_nova",
+            "wing_buffet",
+            "call_scions",
+            "fade"
+          ],
+          "spawn": [
+            {
+              "enemy": "vorzhaal_illusion",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "dmgMult": 1.4
+    }
+  }
+}

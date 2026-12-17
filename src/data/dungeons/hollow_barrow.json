@@ -1,0 +1,20 @@
+{
+  "id": "hollow_barrow",
+  "name": "Hollow Barrow",
+  "region": "greenmarch",
+  "level": 1,
+  "light": "dark",
+  "rooms": {
+    "entry":   { "name": "Barrow Entrance", "size": [9, 7], "exits": { "east": "rat_hall" }, "encounters": [], "features": ["tutorial.move"] },
+    "rat_hall": { "name": "Rat Hall", "size": [11, 7], "exits": { "west": "entry", "south": { "to": "alcove", "secret": { "dc": 30 } }, "east": "crypt" },
+                  "encounters": [{ "formation": 1, "enemies": ["giant_rat"], "count": [4, 5], "fixed": true }],
+                  "features": ["trap.poison_dart", "chest.t1"] },
+    "alcove":  { "name": "Burial Alcove", "size": [7, 7], "exits": { "north": "rat_hall" }, "encounters": [], "features": ["chest.locked"], "camp": "safe" },
+    "crypt":   { "name": "Guard Crypt", "size": [9, 9], "exits": { "west": "rat_hall" },
+                 "encounters": [{ "formation": 2, "enemies": ["skeleton"], "count": [1, 1], "fixed": true }],
+                 "features": ["flag.barrow.cleared"] }
+  },
+  "entry": "entry",
+  "camps": [{ "room": "alcove", "rating": "safe" }],
+  "respawn": false
+}

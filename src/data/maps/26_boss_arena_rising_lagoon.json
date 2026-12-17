@@ -1,0 +1,20 @@
+{
+  "id": "26_boss_arena_rising_lagoon",
+  "name": "Boss arena: rising lagoon (Maelthra)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "R.........R",
+    ".P,,,,,,,E.",
+    "PP,,,~,,,EE",
+    "P,,=~~~=,,E",
+    "PP,,~~~,,EE",
+    "P,,=~B~=,,E",
+    "PP,,~~~,,EE",
+    "P,,=~~~=,,E",
+    "PP,,~,,,,EE",
+    ".P,,,,,,E..",
+    "R.........R"
+  ],
+  "note": "Shallow `,` and deep `~` tiles; every two rounds the water line rises one row from the bottom, turning `,` to `~` (impassable except flyers) and revealing no extra tiles. Plank paths `=` stay usable."
+}

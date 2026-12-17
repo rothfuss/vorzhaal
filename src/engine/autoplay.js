@@ -1,0 +1,109 @@
+// Headless driver for the game loop (used by tests and tools/world-sim.js): walks the overworld by BFS and auto-fights every encounter.
+import { readFileSync } from 'node:fs';
+import { createCombat, applyCommand } from './combat.js';
+import { planTurn } from './ai.js';
+import { newCharacter, newGame } from './party.js';
+import { shopList, buySkill } from './party.js';
+import * as W from './world.js';
+
+const mapTiles = (name) => JSON.parse(readFileSync(new URL('../data/maps/' + name, import.meta.url))).tiles;
+
+export function newParty(classes = ['warrior', 'rogue', 'cleric', 'mage', 'ranger', 'paladin']) {
+  return newGame(classes.map((c, i) => newCharacter({ id: 'p' + i, name: c[0].toUpperCase() + c.slice(1), cls: c, seed: 100 + i })));
+}
+
+// Spend every SP on the cheapest buyable skills (the sim's stand-in for a player at the shop).
+export function autoShop(game) {
+  game.party = game.party.map((m) => {
+    let r = m;
+    for (let i = 0; i < 40; i++) {
+      const it = shopList(r).filter((x) => x.buyable && !x.stub).sort((a, b) => a.cost - b.cost)[0];
+      if (!it) break;
+      const b = buySkill(r, it.id); if (!b.ok) break; r = b.rec;
+    }
+    return r;
+  });
+}
+
+export function fight(game, enc, seed = 1) {
+  const units = W.battleUnits(game, enc);
+  let { state: s } = createCombat({ tiles: mapTiles(enc.map), units, seed });
+  for (let g = 0; g < 6000 && !s.over && s.round < 120; g++) for (const c of planTurn(s)) { if (s.over) break; s = applyCommand(s, c).state; }
+  return s;
+}
+
+export function path(from, to, blockedGate = true) {
+  const key = (x, y) => x + ',' + y, seen = new Map([[key(from.x, from.y), null]]), q = [[from.x, from.y]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (x === to.x && y === to.y) { const out = []; let k = key(x, y); while (seen.get(k)) { out.unshift(seen.get(k).d); k = seen.get(k).from; } return out; }
+    for (const [d, [dx, dy]] of Object.entries({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] })) {
+      const nx = x + dx, ny = y + dy, t = W.tileAt(nx, ny);
+      if (!t || 'mw'.includes(t) || (t === 'G' && blockedGate) || seen.has(key(nx, ny))) continue;
+      seen.set(key(nx, ny), { from: key(x, y), d }); q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+
+// Walk to a place; fights random encounters; returns {arrived, wins, lost}.
+export function walkTo(game, id, log = []) {
+  const place = W.OVERWORLD.places.find((p) => p.id === id), w = W.ensureWorld(game);
+  let wins = 0, guard = 0;
+  while ((w.x !== place.at[0] || w.y !== place.at[1]) && guard++ < 400) {
+    const p = path(w, { x: place.at[0], y: place.at[1] });
+    if (!p) return { arrived: false, wins, lost: false };
+    for (const d of p) {
+      const evs = W.step(game, d);
+      const enc = evs.find((e) => e.type === 'encounter')?.encounter;
+      if (enc) {
+        const s = fight(game, enc, w.steps + 1);
+        if (s.over !== 'victory') return { arrived: false, wins, lost: true };
+        W.afterBattle(game, enc, s); wins++; autoShop(game);
+        break; // re-plan: roamers may have moved
+      }
+    }
+  }
+  return { arrived: w.x === place.at[0] && w.y === place.at[1], wins, lost: false };
+}
+
+// Pace between two tiles until the party reaches the wanted average level (fights whatever shows up).
+export function grind(game, a, b, level, maxWins = 200) {
+  const w = W.ensureWorld(game); let wins = 0, flip = false;
+  const avg = () => game.party.reduce((s, m) => s + m.level, 0) / game.party.length;
+  while (avg() < level && wins < maxWins) {
+    const lvl = Math.floor(avg()); const pair = lvl < 3 ? [{ x: 5, y: 16 }, { x: 9, y: 16 }] : [a, b];
+    const to = flip ? pair[0] : pair[1]; flip = !flip;
+    const r = walkToTile(game, to.x, to.y); wins += r.wins;
+    if (r.lost) return { ok: false, wins, lost: true };
+  }
+  return { ok: avg() >= level, wins };
+}
+export function walkToTile(game, x, y) {
+  const w = W.ensureWorld(game); let wins = 0, guard = 0;
+  while ((w.x !== x || w.y !== y) && guard++ < 400) {
+    const p = path(w, { x, y }); if (!p) break;
+    for (const d of p) {
+      const evs = W.step(game, d), enc = evs.find((e) => e.type === 'encounter')?.encounter;
+      if (enc) {
+        const s = fight(game, enc, w.steps + 1);
+        if (s.over !== 'victory') return { wins, lost: true };
+        W.afterBattle(game, enc, s); wins++; autoShop(game); break;
+      }
+    }
+  }
+  return { wins, lost: false };
+}
+
+export function clearSite(game, id) {
+  let wins = 0;
+  for (let guard = 0; guard < 12; guard++) {
+    const e = W.enterSite(game, id);
+    if (!e.ok) return { ok: false, reason: e.reason, wins };
+    const s = fight(game, e.encounter, guard + 7);
+    if (s.over !== 'victory') return { ok: false, reason: 'lost', wins, lost: true };
+    const r = W.afterBattle(game, e.encounter, s); wins++; autoShop(game);
+    if (r.events.some((x) => x.type === 'siteCleared')) return { ok: true, wins };
+  }
+  return { ok: false, reason: 'too many fights', wins };
+}

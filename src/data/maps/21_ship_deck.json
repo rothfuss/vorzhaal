@@ -1,0 +1,20 @@
+{
+  "id": "21_ship_deck",
+  "name": "Ship deck (sea roamer)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "~~~~~~~~~~~",
+    "~RRRRRRRRR~",
+    "~P.......E~",
+    "~PP..#..EE~",
+    "~P.......E~",
+    "~PP.....EE~",
+    "~P..#....E~",
+    "~PP.....EE~",
+    "~P.......E~",
+    "~RRRRRRRRR~",
+    "~~~~~~~~~~~"
+  ],
+  "note": "Fought on the Dawnrider. Open sea `~` on both long edges: push effects drop a unit into the water (Downed, 1 turn to climb back). Masts `#` give cover."
+}

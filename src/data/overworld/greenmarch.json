@@ -1,0 +1,363 @@
+{
+ "id": "greenmarch",
+ "name": "Greenmarch",
+ "width": 32,
+ "height": 24,
+ "start": [
+  5,
+  19
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "forest",
+  "h": "hills",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mffffffff......................m",
+  "mffffffff..........wwwwwwww....m",
+  "mffffffff..hhhhhh..whhhhhhw....m",
+  "mffffffff..hhhhhhrrrrrDhhhw....m",
+  "mffffffff..hhhhhh..whhhhhhw....m",
+  "mffffffDf..hhhhhh..whhhhhhw....m",
+  "m......rrr.hhDhhh..wwwwwwww....m",
+  "m........r.hhhhhh..............m",
+  "m........r...rrrrr.............m",
+  "m........rrrrrr..r........wwwwwm",
+  "m.............r..r........wwwwwm",
+  "m........ffff.r..r........wwwwwm",
+  "m.Trrr...ffff.rrrTrrrrrrGrwwwwwm",
+  "m....r...ffff.r...........wwwwwm",
+  "m....r...ffff.r...........wwwwwm",
+  "m....rrrrrrrrrr...........wwwwwm",
+  "m....r.........................m",
+  "m....T.....................mmmmm",
+  "m..hhhhhh..................mmmmm",
+  "m..hhThhh..................mmmmm",
+  "m..hhhDhh..................mmmmm",
+  "m..hhhhhh..................mmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "hearthmoor",
+   "type": "town",
+   "at": [
+    5,
+    18
+   ]
+  },
+  {
+   "id": "briarwick",
+   "type": "town",
+   "at": [
+    2,
+    13
+   ]
+  },
+  {
+   "id": "oakenford",
+   "type": "town",
+   "at": [
+    17,
+    13
+   ]
+  },
+  {
+   "id": "dawnwatch",
+   "type": "town",
+   "at": [
+    5,
+    20
+   ]
+  },
+  {
+   "id": "hollow_barrow",
+   "type": "dungeon",
+   "at": [
+    6,
+    21
+   ]
+  },
+  {
+   "id": "whisperwood",
+   "type": "dungeon",
+   "at": [
+    7,
+    6
+   ]
+  },
+  {
+   "id": "mossgrave",
+   "type": "dungeon",
+   "at": [
+    13,
+    7
+   ]
+  },
+  {
+   "id": "gravelmaws_roost",
+   "type": "dungeon",
+   "at": [
+    22,
+    4
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "at": [
+    24,
+    13
+   ],
+   "needs": "bridge.open",
+   "text": "The Old Bridge is broken. Veyrun lies beyond (end of this slice)."
+  }
+ ],
+ "maps": {
+  ".": "03_plains_with_boulders.json",
+  "r": "20_ambush_forest_road.json",
+  "f": "01_forest_clearing_a.json",
+  "h": "04_plains_hill_ridge.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "whisperwood",
+   "rect": [
+    1,
+    1,
+    8,
+    7
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "goblin_raider",
+      "goblin_raider",
+      "goblin_archer"
+     ],
+     "level": [
+      2,
+      3
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "wolf",
+      "wolf",
+      "wolf"
+     ],
+     "level": [
+      2,
+      3
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "goblin_archer",
+      "goblin_archer",
+      "goblin_raider",
+      "goblin_shaman"
+     ],
+     "level": [
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mossgrave",
+   "rect": [
+    10,
+    2,
+    17,
+    9
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "goblin_raider",
+      "goblin_archer",
+      "goblin_shaman"
+     ],
+     "level": [
+      3,
+      3
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "rootling",
+      "rootling",
+      "rootling"
+     ],
+     "level": [
+      3,
+      3
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "cinderbrand_cultist",
+      "cinderbrand_cultist",
+      "bandit_thug"
+     ],
+     "level": [
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fields",
+   "rect": [
+    10,
+    10,
+    25,
+    20
+   ],
+   "table": [
+    {
+     "w": 5,
+     "enemies": [
+      "wolf",
+      "wolf"
+     ],
+     "level": [
+      2,
+      2
+     ]
+    },
+    {
+     "w": 4,
+     "enemies": [
+      "bandit_thug",
+      "bandit_archer",
+      "bandit_thug"
+     ],
+     "level": [
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hearthmoor_road",
+   "rect": [
+    1,
+    10,
+    9,
+    23
+   ],
+   "table": [
+    {
+     "w": 5,
+     "enemies": [
+      "giant_rat",
+      "giant_rat",
+      "giant_rat",
+      "giant_rat"
+     ],
+     "level": [
+      1,
+      1
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "wolf",
+      "giant_rat",
+      "giant_rat"
+     ],
+     "level": [
+      1,
+      2
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "bandit_thug",
+      "bandit_thug"
+     ],
+     "level": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "road_wolves",
+   "at": [
+    10,
+    16
+   ],
+   "enemies": [
+    "wolf",
+    "wolf",
+    "wolf"
+   ],
+   "level": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "oakenford_bandits",
+   "at": [
+    20,
+    13
+   ],
+   "enemies": [
+    "bandit_thug",
+    "bandit_archer",
+    "bandit_thug"
+   ],
+   "level": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "moor_goblins",
+   "at": [
+    12,
+    9
+   ],
+   "enemies": [
+    "goblin_raider",
+    "goblin_raider",
+    "goblin_archer"
+   ],
+   "level": [
+    3,
+    3
+   ]
+  }
+ ]
+}

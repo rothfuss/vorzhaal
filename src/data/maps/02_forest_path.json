@@ -1,0 +1,20 @@
+{
+  "id": "02_forest_path",
+  "name": "Forest path (narrow)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "TTTTTTTTTTT",
+    "TTT.....TTT",
+    "TP........T",
+    "TPP.TTT.EET",
+    "TP..T.T..ET",
+    "TPP.T.T.EET",
+    "TP..TTT..ET",
+    "TPP.....EET",
+    "TP........T",
+    "TTT.....TTT",
+    "TTTTTTTTTTT"
+  ],
+  "note": ""
+}

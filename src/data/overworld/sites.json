@@ -1,0 +1,183 @@
+{
+ "hearthmoor": {
+  "type": "town",
+  "name": "Hearthmoor",
+  "inn": 0,
+  "shop": true,
+  "text": "Tobin Reed: \"Rest is free for heroes. Rats have taken over the old Barrow under Dawnwatch.\""
+ },
+ "briarwick": {
+  "type": "town",
+  "name": "Briarwick",
+  "inn": 10,
+  "shop": true,
+  "text": "A quiet hamlet. A hunter mutters about wolves on the Oakenford road."
+ },
+ "oakenford": {
+  "type": "town",
+  "name": "Oakenford",
+  "inn": 10,
+  "shop": true,
+  "text": "Reeve Halwyn: \"Goblins hold the Mossgrave mines. Clear them, and the Roost beyond.\"",
+  "quests": [
+   {
+    "id": "M01",
+    "text": "Clear Mossgrave Mines",
+    "needs": "mossgrave.cleared",
+    "gold": 120,
+    "flag": "M01.done"
+   }
+  ]
+ },
+ "dawnwatch": {
+  "type": "town",
+  "name": "Dawnwatch",
+  "inn": 0,
+  "shop": false,
+  "text": "Your farm. Old Maren's signet hangs by the door. The Hollow Barrow yawns beneath the hill."
+ },
+ "hollow_barrow": {
+  "type": "site",
+  "name": "Hollow Barrow",
+  "map": "07_dungeon_corridor.json",
+  "done": "barrow.cleared",
+  "gold": 30,
+  "fights": [
+   {
+    "enemies": [
+     "giant_rat",
+     "giant_rat",
+     "giant_rat",
+     "giant_rat"
+    ],
+    "level": 1
+   },
+   {
+    "enemies": [
+     "giant_rat",
+     "giant_rat",
+     "giant_rat",
+     "giant_rat",
+     "giant_rat"
+    ],
+    "level": 1
+   },
+   {
+    "enemies": [
+     "skeleton",
+     "giant_rat"
+    ],
+    "level": 1
+   }
+  ]
+ },
+ "whisperwood": {
+  "type": "site",
+  "name": "Whisperwood Grove",
+  "map": "02_forest_path.json",
+  "done": "whisperwood.cleared",
+  "gold": 60,
+  "fights": [
+   {
+    "enemies": [
+     "goblin_raider",
+     "goblin_raider",
+     "goblin_archer"
+    ],
+    "level": 2
+   },
+   {
+    "enemies": [
+     "goblin_archer",
+     "goblin_archer",
+     "goblin_raider",
+     "wolf"
+    ],
+    "level": 3
+   },
+   {
+    "enemies": [
+     "goblin_raider",
+     "goblin_raider",
+     "goblin_shaman",
+     "goblin_archer"
+    ],
+    "level": 3
+   }
+  ]
+ },
+ "mossgrave": {
+  "type": "site",
+  "name": "Mossgrave Mines",
+  "map": "06_cave_cavern.json",
+  "done": "mossgrave.cleared",
+  "gold": 100,
+  "grant": "brass_key",
+  "fights": [
+   {
+    "enemies": [
+     "goblin_raider",
+     "goblin_raider",
+     "goblin_archer"
+    ],
+    "level": 3
+   },
+   {
+    "enemies": [
+     "rootling",
+     "rootling",
+     "rootling",
+     "rootling"
+    ],
+    "level": 3
+   },
+   {
+    "enemies": [
+     "goblin_shaman",
+     "goblin_archer",
+     "goblin_archer",
+     "goblin_raider"
+    ],
+    "level": 3
+   },
+   {
+    "enemies": [
+     "goblin_shaman",
+     "goblin_shaman",
+     "goblin_raider",
+     "goblin_raider",
+     "goblin_archer"
+    ],
+    "level": 4
+   }
+  ]
+ },
+ "gravelmaws_roost": {
+  "type": "site",
+  "name": "Gravelmaw's Roost",
+  "map": "17_boss_arena_circular.json",
+  "requires": "brass_key",
+  "requiresText": "The Roost Door is locked. A brass key is needed (Mossgrave).",
+  "done": "gravelmaw.dead",
+  "gold": 250,
+  "grant": "bridge.open",
+  "fights": [
+   {
+    "enemies": [
+     "rootling",
+     "rootling",
+     "cinderbrand_cultist",
+     "cinderbrand_cultist"
+    ],
+    "level": 3
+   },
+   {
+    "enemies": [
+     "gravelmaw"
+    ],
+    "level": 3,
+    "boss": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,4494 @@
+{
+ "concentrate": {
+  "name": "Concentrate",
+  "type": "active",
+  "cd": 0,
+  "targeting": "self",
+  "freeAction": true,
+  "tier": 1,
+  "class": "mage",
+  "effects": [
+   {
+    "op": "concentrate"
+   }
+  ]
+ },
+ "ward": {
+  "name": "Ward",
+  "type": "active",
+  "cd": 3,
+  "targeting": "tile",
+  "range": 4,
+  "tier": 1,
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "zone",
+    "radius": 1,
+    "rounds": 3,
+    "dr": 0.1
+   }
+  ]
+ },
+ "smite": {
+  "name": "Smite",
+  "type": "active",
+  "cd": 2,
+  "targeting": "enemy",
+  "range": "weapon",
+  "tier": 1,
+  "class": "paladin",
+  "needs": [
+   "melee"
+  ],
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "bonus": {
+     "element": "holy",
+     "flat": 4,
+     "perLevel": 1,
+     "undeadMult": 2
+    }
+   }
+  ]
+ },
+ "longshot": {
+  "name": "Longshot",
+  "type": "passive",
+  "tier": 1,
+  "class": "ranger",
+  "passive": {
+   "rangeBonus": 2,
+   "weapons": [
+    "bow",
+    "crossbow"
+   ]
+  }
+ },
+ "song_of_rest": {
+  "name": "Song of Rest",
+  "type": "aura",
+  "cd": 0,
+  "targeting": "self",
+  "tier": 1,
+  "class": "bard",
+  "effects": [
+   {
+    "op": "song",
+    "radius": 3,
+    "healPct": 2,
+    "endsOnMoveOver": 2
+   }
+  ]
+ },
+ "flurry": {
+  "name": "Flurry",
+  "type": "active",
+  "cd": 1,
+  "targeting": "enemy",
+  "range": "weapon",
+  "tier": 1,
+  "class": "monk",
+  "needs": [
+   "melee"
+  ],
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.6,
+    "hits": 2
+   }
+  ]
+ },
+ "entangle": {
+  "name": "Entangle",
+  "type": "active",
+  "cd": 3,
+  "targeting": "tile",
+  "range": 5,
+  "tier": 1,
+  "class": "druid",
+  "effects": [
+   {
+    "op": "statusArea",
+    "radius": 1,
+    "id": "root",
+    "rounds": 1
+   }
+  ]
+ },
+ "imbue": {
+  "name": "Imbue",
+  "type": "active",
+  "cd": 3,
+  "targeting": "self",
+  "freeAction": true,
+  "tier": 1,
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "imbue",
+    "rounds": 3,
+    "bonusPct": 0.3
+   }
+  ],
+  "elements": [
+   "fire",
+   "cold",
+   "shock",
+   "holy",
+   "shadow",
+   "poison"
+  ]
+ },
+ "guard": {
+  "name": "Guard",
+  "tier": 1,
+  "type": "reaction",
+  "needs": [
+   "shieldOrGreat"
+  ],
+  "note": "Intercept a hit on an adjacent ally, once per round. Shield blocks its value; Parry (two-hander) half.",
+  "class": "warrior"
+ },
+ "shield_bash": {
+  "name": "Shield Bash",
+  "tier": 1,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "shield"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.4
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stun",
+    "rounds": 1
+   }
+  ],
+  "class": "warrior"
+ },
+ "power_strike": {
+  "name": "Power Strike",
+  "tier": 1,
+  "type": "active",
+  "cd": 2,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.5,
+    "toHit": -15
+   }
+  ],
+  "class": "warrior"
+ },
+ "hardy": {
+  "name": "Hardy",
+  "tier": 1,
+  "type": "passive",
+  "passive": {
+   "hpPct": 10
+  },
+  "class": "warrior"
+ },
+ "weapon_drill": {
+  "name": "Weapon Drill",
+  "tier": 1,
+  "type": "passive",
+  "stub": "Needs weapon mastery XP (M7b).",
+  "passive": {},
+  "class": "warrior"
+ },
+ "shove": {
+  "name": "Shove",
+  "tier": 1,
+  "type": "active",
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 1,
+  "effects": [
+   {
+    "op": "push",
+    "tiles": 1
+   }
+  ],
+  "class": "warrior"
+ },
+ "brace": {
+  "name": "Brace",
+  "tier": 1,
+  "type": "active",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "brace",
+    "rounds": 1,
+    "armor": 3,
+    "noPush": true
+   }
+  ],
+  "class": "warrior"
+ },
+ "heavy_carrier": {
+  "name": "Heavy Carrier",
+  "tier": 1,
+  "type": "passive",
+  "passive": {
+   "armorPenaltyReduce": 1
+  },
+  "class": "warrior"
+ },
+ "cleave": {
+  "name": "Cleave",
+  "tier": 2,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "also": {
+     "adjacentToSelf": 1
+    }
+   }
+  ],
+  "class": "warrior"
+ },
+ "taunt": {
+  "name": "Taunt",
+  "tier": 2,
+  "type": "active",
+  "cd": 4,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "radius": 4,
+    "id": "taunt",
+    "rounds": 2,
+    "penalty": 20
+   }
+  ],
+  "class": "warrior"
+ },
+ "riposte": {
+  "name": "Riposte",
+  "tier": 2,
+  "type": "reaction",
+  "needs": [
+   "melee"
+  ],
+  "note": "When an enemy melee attack misses you, counter for 50% damage, once per round.",
+  "class": "warrior"
+ },
+ "charge": {
+  "name": "Charge",
+  "tier": 2,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": 4,
+  "effects": [
+   {
+    "op": "charge",
+    "tiles": 3
+   },
+   {
+    "op": "hit",
+    "scale": 1.0
+   }
+  ],
+  "class": "warrior"
+ },
+ "disarming_strike": {
+  "name": "Disarming Strike",
+  "tier": 2,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8,
+    "toHit": -10
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "disarmed",
+    "rounds": 2,
+    "dmgMult": 0.75
+   }
+  ],
+  "class": "warrior"
+ },
+ "iron_skin": {
+  "name": "Iron Skin",
+  "tier": 2,
+  "type": "passive",
+  "passive": {
+   "armorFlat": 2
+  },
+  "class": "warrior"
+ },
+ "hold_the_line": {
+  "name": "Hold the Line",
+  "tier": 2,
+  "type": "passive",
+  "stub": "Needs zone of control (M3 positioning).",
+  "passive": {},
+  "class": "warrior"
+ },
+ "battle_cry": {
+  "name": "Battle Cry",
+  "tier": 2,
+  "type": "active",
+  "cd": 5,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "radius": 3,
+    "id": "battlecry",
+    "rounds": 2,
+    "toHit": 10
+   }
+  ],
+  "class": "warrior"
+ },
+ "second_wind": {
+  "name": "Second Wind",
+  "tier": 3,
+  "type": "active",
+  "once": true,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "heal",
+    "pct": 25
+   }
+  ],
+  "class": "warrior"
+ },
+ "last_stand": {
+  "name": "Last Stand",
+  "tier": 3,
+  "type": "active",
+  "once": true,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "laststand",
+    "rounds": 2
+   }
+  ],
+  "class": "warrior"
+ },
+ "whirlwind": {
+  "name": "Whirlwind",
+  "tier": 3,
+  "type": "active",
+  "cd": 4,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "hitAll",
+    "radius": 1,
+    "scale": 1.0
+   }
+  ],
+  "class": "warrior"
+ },
+ "shield_wall": {
+  "name": "Shield Wall",
+  "tier": 3,
+  "type": "active",
+  "cd": 5,
+  "needs": [
+   "shield"
+  ],
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "shieldwall",
+    "rounds": 2,
+    "armor": 4
+   },
+   {
+    "op": "status",
+    "to": "allies",
+    "radius": 1,
+    "id": "shieldwall",
+    "rounds": 2,
+    "armor": 4,
+    "dr": 0.2
+   }
+  ],
+  "class": "warrior"
+ },
+ "execute": {
+  "name": "Execute",
+  "tier": 3,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "ifTargetHpBelow": 0.3,
+    "mult": 2.0,
+    "bossMult": 1.6
+   }
+  ],
+  "class": "warrior"
+ },
+ "unbreakable": {
+  "name": "Unbreakable",
+  "tier": 3,
+  "type": "passive",
+  "passive": {
+   "halfDurations": [
+    "stun",
+    "slow",
+    "fear"
+   ]
+  },
+  "class": "warrior"
+ },
+ "bodyguard": {
+  "name": "Bodyguard",
+  "tier": 3,
+  "type": "active",
+  "cd": 4,
+  "needs": [
+   "shield"
+  ],
+  "targeting": "ally",
+  "range": 4,
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "bodyguard",
+    "rounds": 3,
+    "dr": 0.25,
+    "bodyguard": true
+   }
+  ],
+  "class": "warrior"
+ },
+ "unstoppable": {
+  "name": "Unstoppable",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "unstoppable",
+    "rounds": 3,
+    "steps": 2
+   }
+  ],
+  "class": "warrior"
+ },
+ "warlords_challenge": {
+  "name": "Warlord's Challenge",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": 6,
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "duel",
+    "rounds": 3,
+    "bossRounds": 2
+   }
+  ],
+  "class": "warrior"
+ },
+ "earthshaker": {
+  "name": "Earthshaker",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "hitAll",
+    "radius": 2,
+    "scale": 1.0,
+    "status": {
+     "id": "stun",
+     "rounds": 1
+    }
+   }
+  ],
+  "class": "warrior"
+ },
+ "bulwark": {
+  "name": "Bulwark",
+  "tier": 4,
+  "type": "passive",
+  "needs": [
+   "shield"
+  ],
+  "passive": {
+   "guardUnlimited": true,
+   "guardReduce": 0.3
+  },
+  "class": "warrior"
+ },
+ "avengers_fury": {
+  "name": "Avenger's Fury",
+  "tier": 4,
+  "type": "passive",
+  "passive": {
+   "avenger": 0.25
+  },
+  "class": "warrior"
+ },
+ "backstab": {
+  "name": "Backstab",
+  "tier": 1,
+  "type": "passive",
+  "needs": [
+   "melee"
+  ],
+  "class": "rogue",
+  "passive": {
+   "flankMult": 1.5
+  }
+ },
+ "slip_strike": {
+  "name": "Slip Strike",
+  "tier": 1,
+  "type": "active",
+  "cd": 2,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "moveFar",
+    "tiles": 1
+   }
+  ],
+  "class": "rogue"
+ },
+ "throwing_knife": {
+  "name": "Throwing Knife",
+  "tier": 1,
+  "type": "active",
+  "cd": 1,
+  "targeting": "enemy",
+  "range": 4,
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.7,
+    "ranged": true
+   }
+  ],
+  "class": "rogue"
+ },
+ "light_feet": {
+  "name": "Light Feet",
+  "tier": 1,
+  "type": "passive",
+  "passive": {
+   "steps": 1,
+   "ignoreRough": true
+  },
+  "class": "rogue"
+ },
+ "dodge": {
+  "name": "Dodge",
+  "tier": 1,
+  "type": "passive",
+  "passive": {
+   "evasion": 8
+  },
+  "class": "rogue"
+ },
+ "double_stab": {
+  "name": "Double Stab",
+  "tier": 1,
+  "type": "active",
+  "cd": 2,
+  "needs": [
+   "dagger"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.6,
+    "hits": 2
+   }
+  ],
+  "class": "rogue"
+ },
+ "feint": {
+  "name": "Feint",
+  "tier": 1,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "feint",
+    "rounds": 2,
+    "evasion": -10
+   }
+  ],
+  "class": "rogue"
+ },
+ "quick_hands": {
+  "name": "Quick Hands",
+  "tier": 1,
+  "type": "passive",
+  "stub": "Needs the item system (M4/M6).",
+  "passive": {},
+  "class": "rogue"
+ },
+ "hamstring": {
+  "name": "Hamstring",
+  "tier": 2,
+  "type": "active",
+  "cd": 2,
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8,
+    "toHit": -10
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "slow",
+    "rounds": 2
+   }
+  ],
+  "class": "rogue"
+ },
+ "shadow_step": {
+  "name": "Shadow Step",
+  "tier": 2,
+  "type": "active",
+  "cd": 4,
+  "targeting": "tile",
+  "range": 4,
+  "freeAction": true,
+  "effects": [
+   {
+    "op": "teleport"
+   }
+  ],
+  "class": "rogue"
+ },
+ "smoke_bomb": {
+  "name": "Smoke Bomb",
+  "tier": 2,
+  "type": "active",
+  "cd": 4,
+  "targeting": "tile",
+  "range": 3,
+  "effects": [
+   {
+    "op": "statusArea",
+    "radius": 1,
+    "id": "blind",
+    "rounds": 2
+   }
+  ],
+  "class": "rogue"
+ },
+ "evade": {
+  "name": "Evade",
+  "tier": 2,
+  "type": "reaction",
+  "cd": 3,
+  "note": "When attacked in melee, step 1 tile away before resolution; the attack misses.",
+  "class": "rogue"
+ },
+ "rend": {
+  "name": "Rend",
+  "tier": 2,
+  "type": "active",
+  "cd": 3,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.9
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "bleed",
+    "rounds": 3
+   }
+  ],
+  "class": "rogue"
+ },
+ "opportunist": {
+  "name": "Opportunist",
+  "tier": 2,
+  "type": "passive",
+  "passive": {
+   "oppToHit": 20,
+   "oppCrit": 15
+  },
+  "class": "rogue"
+ },
+ "caltrops": {
+  "name": "Caltrops",
+  "tier": 2,
+  "type": "active",
+  "cd": 4,
+  "stub": "Needs hazard patches on tiles (M6).",
+  "targeting": "tile",
+  "range": 3,
+  "effects": [],
+  "class": "rogue"
+ },
+ "deft_defense": {
+  "name": "Deft Defense",
+  "tier": 2,
+  "type": "passive",
+  "stub": "Needs zone of control (M3).",
+  "passive": {},
+  "class": "rogue"
+ },
+ "venom_blade": {
+  "name": "Venom Blade",
+  "tier": 3,
+  "type": "active",
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "venom",
+    "rounds": 99,
+    "charges": 3
+   }
+  ],
+  "class": "rogue"
+ },
+ "vanish": {
+  "name": "Vanish",
+  "tier": 3,
+  "type": "active",
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "vanish",
+    "rounds": 1
+   }
+  ],
+  "class": "rogue"
+ },
+ "deadly_precision": {
+  "name": "Deadly Precision",
+  "tier": 3,
+  "type": "passive",
+  "passive": {
+   "crit": 15,
+   "critArmorIgnore": 0.5
+  },
+  "class": "rogue"
+ },
+ "decoy": {
+  "name": "Decoy",
+  "tier": 3,
+  "type": "active",
+  "cd": 5,
+  "targeting": "self",
+  "freeAction": true,
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "decoy",
+    "rounds": 99
+   }
+  ],
+  "class": "rogue"
+ },
+ "cheap_shot": {
+  "name": "Cheap Shot",
+  "tier": 3,
+  "type": "active",
+  "cd": 4,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "requires": "backArc",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stun",
+    "rounds": 1
+   }
+  ],
+  "class": "rogue"
+ },
+ "ambush_training": {
+  "name": "Ambush Training",
+  "tier": 3,
+  "type": "passive",
+  "passive": {
+   "firstInit": true,
+   "round1Dmg": 0.25
+  },
+  "class": "rogue"
+ },
+ "trap_master": {
+  "name": "Trap Master",
+  "tier": 3,
+  "type": "active",
+  "cd": 3,
+  "stub": "Needs traps (M6).",
+  "targeting": "tile",
+  "range": 3,
+  "effects": [],
+  "class": "rogue"
+ },
+ "mark_for_death": {
+  "name": "Mark for Death",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "targeting": "enemy",
+  "range": 6,
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "mark",
+    "rounds": 3,
+    "dmgTaken": 0.5
+   }
+  ],
+  "class": "rogue"
+ },
+ "blade_dance": {
+  "name": "Blade Dance",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "bladeDance",
+    "targets": 3
+   }
+  ],
+  "class": "rogue"
+ },
+ "ghost": {
+  "name": "Ghost",
+  "tier": 4,
+  "type": "passive",
+  "passive": {
+   "firstCrit": true
+  },
+  "class": "rogue"
+ },
+ "coup_de_grace": {
+  "name": "Coup de Grace",
+  "tier": 4,
+  "type": "active",
+  "once": true,
+  "needs": [
+   "melee"
+  ],
+  "targeting": "enemy",
+  "range": "weapon",
+  "effects": [
+   {
+    "op": "coup",
+    "hpBelow": 0.4,
+    "bossMult": 3.0
+   }
+  ],
+  "class": "rogue"
+ },
+ "killing_spree": {
+  "name": "Killing Spree",
+  "tier": 4,
+  "type": "passive",
+  "passive": {
+   "spree": true
+  },
+  "class": "rogue"
+ },
+ "arcane_focus": {
+  "name": "Arcane Focus",
+  "tier": 1,
+  "type": "passive",
+  "class": "mage",
+  "passive": {},
+  "inert": "Cast-time spells (tier 5-6) are not built yet",
+  "_gen": true
+ },
+ "mana_well": {
+  "name": "Mana Well",
+  "tier": 1,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "mpPct": 10
+  },
+  "_gen": true
+ },
+ "spell_study": {
+  "name": "Spell Study",
+  "tier": 1,
+  "type": "passive",
+  "class": "mage",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "mage_armor": {
+  "name": "Mage Armor",
+  "tier": 1,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "shield",
+    "to": "self",
+    "base": 10,
+    "perLevel": 1
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "_gen": true
+ },
+ "staff_strike": {
+  "name": "Staff Strike",
+  "tier": 1,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.6
+   }
+  ],
+  "cd": 1,
+  "targeting": "enemy",
+  "range": 2,
+  "needs": [
+   "staff"
+  ],
+  "_gen": true
+ },
+ "mana_sip": {
+  "name": "Mana Sip",
+  "tier": 1,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "defendMp": 5
+  },
+  "_gen": true
+ },
+ "detect_magic": {
+  "name": "Detect Magic",
+  "tier": 1,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "detected",
+    "rounds": 99,
+    "radius": 99
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "note": "Information only until the UI shows resistances",
+  "_gen": true
+ },
+ "reshape": {
+  "name": "Reshape",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "stub": "Needs spell-shape choice in the cast command",
+  "_gen": true
+ },
+ "counterspell": {
+  "name": "Counterspell",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "_gen": true,
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 6,
+  "requires": "casting",
+  "effects": [
+   {
+    "op": "interrupt"
+   }
+  ],
+  "note": "Cancels a telegraphed cast; bosses resist 40% of the time"
+ },
+ "precision_cast": {
+  "name": "Precision Cast",
+  "tier": 2,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "ffExclude": 2
+  },
+  "_gen": true
+ },
+ "blink": {
+  "name": "Blink",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "teleport"
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 3,
+  "_gen": true
+ },
+ "mana_shield": {
+  "name": "Mana Shield",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "manashield",
+    "rounds": 2,
+    "buff": true
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "siphon": {
+  "name": "Siphon",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "stub": "Needs enemy MP (enemy casters, M9)",
+  "_gen": true
+ },
+ "elemental_study": {
+  "name": "Elemental Study",
+  "tier": 2,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "fireDmg": 10,
+   "coldDmg": 10,
+   "shockDmg": 10
+  },
+  "_gen": true
+ },
+ "delayed_blast": {
+  "name": "Delayed Blast",
+  "tier": 2,
+  "type": "active",
+  "class": "mage",
+  "stub": "Needs delayed effects (M4b)",
+  "_gen": true
+ },
+ "elemental_attune": {
+  "name": "Elemental Attune",
+  "tier": 3,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "attune",
+    "rounds": 99,
+    "useElement": true,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "elements": [
+   "fire",
+   "cold",
+   "shock",
+   "holy",
+   "shadow",
+   "poison",
+   "neutral"
+  ],
+  "_gen": true
+ },
+ "overchannel": {
+  "name": "Overchannel",
+  "tier": 3,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "overchannel",
+    "rounds": 2,
+    "mult": 1.5
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "empower": {
+  "name": "Empower",
+  "tier": 3,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "empower",
+    "rounds": 1,
+    "mult": 1.5
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "far_reach": {
+  "name": "Far Reach",
+  "tier": 3,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "spellRange": 2
+  },
+  "_gen": true
+ },
+ "spell_echo": {
+  "name": "Spell Echo",
+  "tier": 3,
+  "type": "active",
+  "class": "mage",
+  "stub": "Needs delayed effects (M4b)",
+  "_gen": true
+ },
+ "antimagic_ward": {
+  "name": "Antimagic Ward",
+  "tier": 3,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "spellDr": 0.2,
+   "halfDurations": [
+    "silence"
+   ]
+  },
+  "_gen": true
+ },
+ "meditate": {
+  "name": "Meditate",
+  "tier": 3,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "restoreMp",
+    "pct": 30
+   },
+   {
+    "op": "stopMove"
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "archmages_focus": {
+  "name": "Archmage's Focus",
+  "tier": 4,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "halfmp",
+    "rounds": 3,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "chrono_surge": {
+  "name": "Chrono Surge",
+  "tier": 4,
+  "type": "active",
+  "class": "mage",
+  "effects": [
+   {
+    "op": "bonusAction"
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "arcane_mastery": {
+  "name": "Arcane Mastery",
+  "tier": 4,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "spellPct": 15
+  },
+  "note": "Cast-time reduction applies once cast times exist",
+  "_gen": true
+ },
+ "mana_overflow": {
+  "name": "Mana Overflow",
+  "tier": 4,
+  "type": "passive",
+  "class": "mage",
+  "passive": {
+   "manaOverflow": true
+  },
+  "_gen": true
+ },
+ "spell_mirror": {
+  "name": "Spell Mirror",
+  "tier": 4,
+  "type": "active",
+  "class": "mage",
+  "stub": "Needs enemy spells (M9)",
+  "_gen": true
+ },
+ "turn_undead": {
+  "name": "Turn Undead",
+  "tier": 1,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "stun",
+    "rounds": 1,
+    "radius": 4,
+    "tag": "undead"
+   }
+  ],
+  "cd": 3,
+  "targeting": "self",
+  "_gen": true
+ },
+ "stabilize": {
+  "name": "Stabilize",
+  "tier": 1,
+  "type": "active",
+  "class": "cleric",
+  "stub": "Needs the Fallen timer (D28)",
+  "_gen": true
+ },
+ "mace_training": {
+  "name": "Mace Training",
+  "tier": 1,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "devotion": {
+  "name": "Devotion",
+  "tier": 1,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "mpPct": 10
+  },
+  "_gen": true
+ },
+ "blessing": {
+  "name": "Blessing",
+  "tier": 1,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "bless",
+    "rounds": 3,
+    "toHit": 10,
+    "evasion": 5,
+    "buff": true
+   }
+  ],
+  "cd": 3,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "sacred_light": {
+  "name": "Sacred Light",
+  "tier": 1,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "selfArea",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "holy",
+      "evilOnly": true,
+      "ff": false
+     }
+    ],
+    "radius": 5
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "note": "Reveal part waits for hidden enemies",
+  "_gen": true
+ },
+ "purify": {
+  "name": "Purify",
+  "tier": 1,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "cure"
+     }
+    ]
+   }
+  ],
+  "cd": 3,
+  "targeting": "ally",
+  "range": 1,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "triage": {
+  "name": "Triage",
+  "tier": 2,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "triage": 2
+  },
+  "_gen": true
+ },
+ "sanctuary": {
+  "name": "Sanctuary",
+  "tier": 2,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "groundFx",
+    "radius": 1,
+    "rounds": 3,
+    "blocks": true
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "field_medicine": {
+  "name": "Field Medicine",
+  "tier": 2,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "raiseMpPct": -25,
+   "raiseHpBonus": 10
+  },
+  "_gen": true
+ },
+ "healing_touch": {
+  "name": "Healing Touch",
+  "tier": 2,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "healPct": 15
+  },
+  "_gen": true
+ },
+ "regen_prayer": {
+  "name": "Regen Prayer",
+  "tier": 2,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "hot",
+      "rounds": 3,
+      "total": 1
+     }
+    ]
+   }
+  ],
+  "cd": 4,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "shield_of_faith": {
+  "name": "Shield of Faith",
+  "tier": 2,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "shield",
+    "to": "target",
+    "base": 10,
+    "perLevel": 1
+   }
+  ],
+  "cd": 3,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "divine_wrath": {
+  "name": "Divine Wrath",
+  "tier": 2,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 2,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "holy",
+      "undeadMult": 2
+     }
+    ]
+   }
+  ],
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 4,
+  "_gen": true
+ },
+ "cleansing_prayer": {
+  "name": "Cleansing Prayer",
+  "tier": 2,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "selfArea",
+    "effects": [
+     {
+      "op": "cure",
+      "all": true
+     }
+    ],
+    "radius": 2
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "martyr": {
+  "name": "Martyr",
+  "tier": 3,
+  "type": "active",
+  "class": "cleric",
+  "stub": "Needs Wounds (D29)",
+  "_gen": true
+ },
+ "divine_intervention": {
+  "name": "Divine Intervention",
+  "tier": 3,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "reviveAll",
+    "pct": 25
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "rite_of_return": {
+  "name": "Rite of Return",
+  "tier": 3,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {},
+  "inert": "Resurrect reagent rule (Fallen not built)",
+  "_gen": true
+ },
+ "aegis": {
+  "name": "Aegis",
+  "tier": 3,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "aegis",
+    "rounds": 2,
+    "radius": 2,
+    "dr": 0.25,
+    "buff": true
+   }
+  ],
+  "cd": 6,
+  "targeting": "self",
+  "_gen": true
+ },
+ "lay_to_rest": {
+  "name": "Lay to Rest",
+  "tier": 3,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "slay",
+    "hpBelow": 0.25,
+    "tag": "undead"
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 5,
+  "_gen": true
+ },
+ "prayer_circle": {
+  "name": "Prayer Circle",
+  "tier": 3,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "groundFx",
+    "radius": 0,
+    "rounds": 3,
+    "healPct": 10
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "calm_mind": {
+  "name": "Calm Mind",
+  "tier": 3,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "immune": [
+    "fear",
+    "silence"
+   ]
+  },
+  "_gen": true
+ },
+ "miracle": {
+  "name": "Miracle",
+  "tier": 4,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "reviveAll",
+    "pct": 50
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "soul_anchor": {
+  "name": "Soul Anchor",
+  "tier": 4,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {},
+  "inert": "Wound removal (Wounds not built)",
+  "_gen": true
+ },
+ "radiant_aegis": {
+  "name": "Radiant Aegis",
+  "tier": 4,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "radiant",
+    "rounds": 2,
+    "radius": 99,
+    "immune": [
+     "stun",
+     "sleep",
+     "fear"
+    ],
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "heavens_grace": {
+  "name": "Heaven's Grace",
+  "tier": 4,
+  "type": "passive",
+  "class": "cleric",
+  "passive": {
+   "roundHeal": 5
+  },
+  "_gen": true
+ },
+ "avatar_of_light": {
+  "name": "Avatar of Light",
+  "tier": 4,
+  "type": "active",
+  "class": "cleric",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "avatar",
+    "rounds": 3,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "note": "Doubles healing and holy spells; the radiating Ward is not built",
+  "_gen": true
+ },
+ "lay_on_hands": {
+  "name": "Lay on Hands",
+  "tier": 1,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "transferHeal",
+    "spendPct": 15,
+    "ratio": 1.5
+   }
+  ],
+  "cd": 2,
+  "targeting": "ally",
+  "range": 1,
+  "_gen": true
+ },
+ "armor_mastery": {
+  "name": "Armor Mastery",
+  "tier": 1,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "armorPenaltyReduce": true
+  },
+  "_gen": true
+ },
+ "bless_weapon": {
+  "name": "Bless Weapon",
+  "tier": 1,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "imbue",
+    "element": "holy",
+    "rounds": 3,
+    "bonusPct": 0.3
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "steadfast": {
+  "name": "Steadfast",
+  "tier": 1,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {},
+  "inert": "Fear and Curse resistance (Fear not built)",
+  "_gen": true
+ },
+ "sense_evil": {
+  "name": "Sense Evil",
+  "tier": 1,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {},
+  "inert": "Information only (UI)",
+  "_gen": true
+ },
+ "shield_training": {
+  "name": "Shield Training",
+  "tier": 1,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "shieldBlockPct": 10
+  },
+  "needs": [
+   "shield"
+  ],
+  "_gen": true
+ },
+ "pray": {
+  "name": "Pray",
+  "tier": 1,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "restoreMp",
+    "pct": 10
+   },
+   {
+    "op": "stopMove"
+   }
+  ],
+  "cd": 3,
+  "targeting": "self",
+  "_gen": true
+ },
+ "holy_charge": {
+  "name": "Holy Charge",
+  "tier": 2,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "charge",
+    "tiles": 4
+   },
+   {
+    "op": "hit",
+    "scale": 1.0
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": 4,
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "aura_of_courage": {
+  "name": "Aura of Courage",
+  "tier": 2,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {},
+  "inert": "Fear not built",
+  "_gen": true
+ },
+ "cleanse": {
+  "name": "Cleanse",
+  "tier": 2,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "cure"
+     }
+    ]
+   }
+  ],
+  "cd": 3,
+  "targeting": "ally",
+  "range": 1,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "shield_of_justice": {
+  "name": "Shield of Justice",
+  "tier": 2,
+  "type": "reaction",
+  "class": "paladin",
+  "note": "Reflect 25% of a melee hit back at the attacker, once per round (needs a shield).",
+  "needs": [
+   "shield"
+  ],
+  "_gen": true
+ },
+ "consecrate": {
+  "name": "Consecrate",
+  "tier": 2,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "groundFx",
+    "radius": 1,
+    "rounds": 3,
+    "healPct": 3,
+    "undeadPct": 5
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "protect_the_weak": {
+  "name": "Protect the Weak",
+  "tier": 2,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "weakArmor": 3
+  },
+  "_gen": true
+ },
+ "divine_favor": {
+  "name": "Divine Favor",
+  "tier": 2,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "healPct": 10,
+   "healRecvPct": 10
+  },
+  "_gen": true
+ },
+ "judgment_mark": {
+  "name": "Judgment Mark",
+  "tier": 2,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "judged",
+    "rounds": 3,
+    "dmgTaken": 0.1
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": 6,
+  "_gen": true
+ },
+ "oath_ward": {
+  "name": "Oath Ward",
+  "tier": 3,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "shield",
+    "to": "self",
+    "base": 8,
+    "perLevel": 1,
+    "rounds": 2
+   },
+   {
+    "op": "shield",
+    "to": "target",
+    "base": 8,
+    "perLevel": 1,
+    "rounds": 2
+   }
+  ],
+  "cd": 5,
+  "targeting": "ally",
+  "range": 4,
+  "_gen": true
+ },
+ "judgement": {
+  "name": "Judgement",
+  "tier": 3,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.8,
+    "leech": 0.5,
+    "bonus": {
+     "element": "holy",
+     "flat": 8,
+     "perLevel": 2,
+     "undeadMult": 2
+    }
+   }
+  ],
+  "once": true,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "rebuke": {
+  "name": "Rebuke",
+  "tier": 3,
+  "type": "reaction",
+  "class": "paladin",
+  "note": "When an ally within 2 tiles is Downed, strike the attacker for double damage, once per battle.",
+  "_gen": true
+ },
+ "aura_of_devotion": {
+  "name": "Aura of Devotion",
+  "tier": 3,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "auraHeal": 3
+  },
+  "_gen": true
+ },
+ "smite_evil_skill": {
+  "name": "Smite Evil",
+  "tier": 3,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "evilMult": 2
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stun",
+    "rounds": 1
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "sacred_bulwark": {
+  "name": "Sacred Bulwark",
+  "tier": 3,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "bulwark",
+    "rounds": 2,
+    "dr": 0.4,
+    "noPush": 1,
+    "buff": true
+   }
+  ],
+  "cd": 6,
+  "targeting": "self",
+  "_gen": true
+ },
+ "martyrs_resolve": {
+  "name": "Martyr's Resolve",
+  "tier": 3,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "lowHpDr": 0.2
+  },
+  "_gen": true
+ },
+ "wings_of_dawn": {
+  "name": "Wings of Dawn",
+  "tier": 4,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "wings",
+    "rounds": 3,
+    "buff": true
+   },
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "dawn",
+    "rounds": 3,
+    "radius": 2,
+    "evasion": 10,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "wrath_of_heaven": {
+  "name": "Wrath of Heaven",
+  "tier": 4,
+  "type": "active",
+  "class": "paladin",
+  "effects": [
+   {
+    "op": "hitLine",
+    "length": 6,
+    "scale": 1.4,
+    "bonus": {
+     "element": "holy",
+     "flat": 8,
+     "perLevel": 2,
+     "undeadMult": 2
+    }
+   }
+  ],
+  "once": true,
+  "targeting": "line",
+  "range": 6,
+  "_gen": true
+ },
+ "undying_oath": {
+  "name": "Undying Oath",
+  "tier": 4,
+  "type": "reaction",
+  "class": "paladin",
+  "note": "When Downed, rise immediately at 30% HP, once per battle.",
+  "_gen": true
+ },
+ "beacon_of_hope": {
+  "name": "Beacon of Hope",
+  "tier": 4,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "beaconPct": 20
+  },
+  "_gen": true
+ },
+ "holy_avenger": {
+  "name": "Holy Avenger",
+  "tier": 4,
+  "type": "passive",
+  "class": "paladin",
+  "passive": {
+   "smiteCd": 1
+  },
+  "_gen": true
+ },
+ "mark_prey": {
+  "name": "Mark Prey",
+  "tier": 1,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "prey",
+    "rounds": 3
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 6,
+  "_gen": true
+ },
+ "quick_draw": {
+  "name": "Quick Draw",
+  "tier": 1,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "grantSteps",
+    "n": 1
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "woodcraft": {
+  "name": "Woodcraft",
+  "tier": 1,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "ignoreRough": true,
+   "forestEvasion": 10
+  },
+  "_gen": true
+ },
+ "track": {
+  "name": "Track",
+  "tier": 1,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {},
+  "inert": "Reveal hidden enemies (no hidden enemies yet)",
+  "_gen": true
+ },
+ "aimed_shot": {
+  "name": "Aimed Shot",
+  "tier": 1,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "toHit": 30
+   },
+   {
+    "op": "stopMove"
+   }
+  ],
+  "cd": 2,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "sure_foot": {
+  "name": "Sure Foot",
+  "tier": 1,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {},
+  "inert": "Mud and shallow-water slowing (no mud tile)",
+  "_gen": true
+ },
+ "steady_hand": {
+  "name": "Steady Hand",
+  "tier": 1,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "steadyToHit": 10
+  },
+  "_gen": true
+ },
+ "pathfinder": {
+  "name": "Pathfinder",
+  "tier": 2,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "ignoreRough": true
+  },
+  "_gen": true
+ },
+ "volley": {
+  "name": "Volley",
+  "tier": 2,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hitArea",
+    "radius": 1,
+    "scale": 0.7
+   }
+  ],
+  "cd": 3,
+  "targeting": "tile",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "trapper": {
+  "name": "Trapper",
+  "tier": 2,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "patch",
+    "kind": "snare",
+    "radius": 0,
+    "rounds": 99,
+    "root": 2,
+    "dmgPct": 0,
+    "once": true
+   }
+  ],
+  "uses": 2,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "pin_down": {
+  "name": "Pin Down",
+  "tier": 2,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.9
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "slow",
+    "rounds": 2
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "disengage": {
+  "name": "Disengage",
+  "tier": 2,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "grantSteps",
+    "n": 2
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "_gen": true
+ },
+ "hunters_eye": {
+  "name": "Hunter's Eye",
+  "tier": 2,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "farCrit": 15
+  },
+  "_gen": true
+ },
+ "poison_arrow": {
+  "name": "Poison Arrow",
+  "tier": 2,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.9
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "poison",
+    "rounds": 3
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "hawk_scout": {
+  "name": "Hawk Scout",
+  "tier": 2,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {},
+  "inert": "Reveal the battlefield (no fog yet)",
+  "_gen": true
+ },
+ "camouflage": {
+  "name": "Camouflage",
+  "tier": 3,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "forestEvasion": 10
+  },
+  "_gen": true
+ },
+ "rain_of_arrows": {
+  "name": "Rain of Arrows",
+  "tier": 3,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hitArea",
+    "radius": 2,
+    "scale": 0.6
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "piercing_shot": {
+  "name": "Piercing Shot",
+  "tier": 3,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hitLine",
+    "length": 7,
+    "scale": 1.0,
+    "armorIgnore": 0.5
+   }
+  ],
+  "cd": 4,
+  "targeting": "line",
+  "range": 7,
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "beast_companion": {
+  "name": "Beast Companion",
+  "tier": 3,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "summon",
+    "key": "wolf",
+    "count": 1
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "double_shot": {
+  "name": "Double Shot",
+  "tier": 3,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8,
+    "hits": 2
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "ambush_hunter": {
+  "name": "Ambush Hunter",
+  "tier": 3,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "ambushDmg": 25
+  },
+  "_gen": true
+ },
+ "snare_master": {
+  "name": "Snare Master",
+  "tier": 3,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "trapperUses": 2
+  },
+  "_gen": true
+ },
+ "dead_eye": {
+  "name": "Dead Eye",
+  "tier": 4,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "autoHit": true,
+    "autoCrit": true
+   }
+  ],
+  "once": true,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "arrow_storm": {
+  "name": "Arrow Storm",
+  "tier": 4,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "hitAll",
+    "radius": 99,
+    "scale": 0.5
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "needs": [
+   "ranged"
+  ],
+  "_gen": true
+ },
+ "master_hunter": {
+  "name": "Master Hunter",
+  "tier": 4,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {
+   "huntDmg": 25
+  },
+  "_gen": true
+ },
+ "shadow_of_the_wild": {
+  "name": "Shadow of the Wild",
+  "tier": 4,
+  "type": "active",
+  "class": "ranger",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "vanish",
+    "rounds": 2,
+    "buff": true
+   },
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "cover",
+    "rounds": 2,
+    "radius": 2,
+    "evasion": 15,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "hundred_eyes": {
+  "name": "Hundred Eyes",
+  "tier": 4,
+  "type": "passive",
+  "class": "ranger",
+  "passive": {},
+  "inert": "Ambush prevention (overworld encounters)",
+  "_gen": true
+ },
+ "dissonance": {
+  "name": "Dissonance",
+  "tier": 1,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 4,
+   "side": "enemies",
+   "mods": {
+    "toHit": -10
+   }
+  },
+  "_gen": true
+ },
+ "lyric_memory": {
+  "name": "Lyric Memory",
+  "tier": 1,
+  "type": "passive",
+  "class": "bard",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "counter_melody": {
+  "name": "Counter-Melody",
+  "tier": 1,
+  "type": "reaction",
+  "class": "bard",
+  "note": "When an ally within 3 tiles is hit by a spell, reduce its damage by 20% (once per round).",
+  "passive": {
+   "allySpellDr": 0.2
+  },
+  "_gen": true
+ },
+ "echo_strike": {
+  "name": "Echo Strike",
+  "tier": 1,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.7,
+    "ranged": true,
+    "stunOnCrit": true
+   }
+  ],
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 3,
+  "_gen": true
+ },
+ "rapier_wit": {
+  "name": "Rapier Wit",
+  "tier": 1,
+  "type": "passive",
+  "class": "bard",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "soothing_note": {
+  "name": "Soothing Note",
+  "tier": 1,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "cure",
+      "ids": [
+       "fear"
+      ]
+     }
+    ]
+   }
+  ],
+  "cd": 2,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "tempo": {
+  "name": "Tempo",
+  "tier": 1,
+  "type": "active",
+  "class": "bard",
+  "stub": "Needs initiative reordering within a round",
+  "_gen": true
+ },
+ "anthem": {
+  "name": "Anthem",
+  "tier": 2,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 3,
+   "side": "allies",
+   "mods": {
+    "steps": 1
+   }
+  },
+  "_gen": true
+ },
+ "lullaby": {
+  "name": "Lullaby",
+  "tier": 2,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "statusArea",
+    "radius": 1,
+    "id": "sleep",
+    "rounds": 2
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "song_of_courage": {
+  "name": "Song of Courage",
+  "tier": 2,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 3,
+   "side": "allies",
+   "immune": [
+    "fear"
+   ]
+  },
+  "_gen": true
+ },
+ "discord": {
+  "name": "Discord",
+  "tier": 2,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "statusArea",
+    "radius": 1,
+    "id": "silence",
+    "rounds": 2
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "counter_song": {
+  "name": "Counter-Song",
+  "tier": 2,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 3,
+   "side": "allies",
+   "mods": {
+    "spellDr": 0.15
+   }
+  },
+  "_gen": true
+ },
+ "harmonize": {
+  "name": "Harmonize",
+  "tier": 2,
+  "type": "passive",
+  "class": "bard",
+  "passive": {
+   "twoSongs": true
+  },
+  "_gen": true
+ },
+ "cutting_words": {
+  "name": "Cutting Words",
+  "tier": 2,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "cutting",
+    "rounds": 3,
+    "armor": -3
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 5,
+  "_gen": true
+ },
+ "ballad_of_heroes": {
+  "name": "Ballad of Heroes",
+  "tier": 2,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 3,
+   "side": "allies",
+   "mods": {
+    "dmgPct": 10
+   }
+  },
+  "_gen": true
+ },
+ "encore": {
+  "name": "Encore",
+  "tier": 3,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "encore"
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "crescendo": {
+  "name": "Crescendo",
+  "tier": 3,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "crescendo",
+    "rounds": 2,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "requiem": {
+  "name": "Requiem",
+  "tier": 3,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 4,
+   "side": "enemies"
+  },
+  "note": "Undead take 5% max HP at the start of your turn",
+  "_gen": true
+ },
+ "chorus": {
+  "name": "Chorus",
+  "tier": 3,
+  "type": "passive",
+  "class": "bard",
+  "passive": {
+   "songRadius": 1
+  },
+  "_gen": true
+ },
+ "song_of_waking": {
+  "name": "Song of Waking",
+  "tier": 3,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "selfArea",
+    "effects": [
+     {
+      "op": "cure",
+      "ids": [
+       "sleep",
+       "stun"
+      ],
+      "all": true
+     }
+    ],
+    "radius": 2
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "_gen": true
+ },
+ "dirge_song": {
+  "name": "Dirge",
+  "tier": 3,
+  "type": "aura",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "sing"
+   }
+  ],
+  "targeting": "self",
+  "freeAction": true,
+  "aura": {
+   "radius": 4,
+   "side": "enemies",
+   "mods": {
+    "dmgPct": -15
+   }
+  },
+  "_gen": true
+ },
+ "mimic_voice": {
+  "name": "Mimic Voice",
+  "tier": 3,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "summon",
+    "key": "echo",
+    "count": 1,
+    "rounds": 2
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "song_of_ages": {
+  "name": "Song of Ages",
+  "tier": 4,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 3,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "revive",
+      "pct": 40
+     }
+    ]
+   }
+  ],
+  "once": true,
+  "targeting": "downed",
+  "range": 4,
+  "_gen": true
+ },
+ "symphony": {
+  "name": "Symphony",
+  "tier": 4,
+  "type": "active",
+  "class": "bard",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "crescendo",
+    "rounds": 3,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "perfect_pitch": {
+  "name": "Perfect Pitch",
+  "tier": 4,
+  "type": "passive",
+  "class": "bard",
+  "passive": {
+   "keepSongs": true
+  },
+  "_gen": true
+ },
+ "voice_of_command": {
+  "name": "Voice of Command",
+  "tier": 4,
+  "type": "active",
+  "class": "bard",
+  "stub": "Needs the Charm status",
+  "_gen": true
+ },
+ "legend": {
+  "name": "Legend",
+  "tier": 4,
+  "type": "passive",
+  "class": "bard",
+  "passive": {},
+  "inert": "Party skill-rank bonus (M7b)",
+  "_gen": true
+ },
+ "deflect": {
+  "name": "Deflect",
+  "tier": 1,
+  "type": "reaction",
+  "class": "monk",
+  "note": "Reduce the first ranged hit each round by 50%.",
+  "_gen": true
+ },
+ "fleet": {
+  "name": "Fleet",
+  "tier": 1,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "steps": 1
+  },
+  "_gen": true
+ },
+ "open_palm": {
+  "name": "Open Palm",
+  "tier": 1,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "unarmedPct": 25
+  },
+  "_gen": true
+ },
+ "balance": {
+  "name": "Balance",
+  "tier": 1,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "pushSlowResist": 25
+  },
+  "_gen": true
+ },
+ "centering": {
+  "name": "Centering",
+  "tier": 1,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "defendHeal": 5
+  },
+  "_gen": true
+ },
+ "leaping_kick": {
+  "name": "Leaping Kick",
+  "tier": 1,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "charge",
+    "tiles": 2
+   },
+   {
+    "op": "hit",
+    "scale": 1.0
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 3,
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "iron_hands": {
+  "name": "Iron Hands",
+  "tier": 1,
+  "type": "passive",
+  "class": "monk",
+  "passive": {},
+  "inert": "Damage types for resistances (unarmed counts as physical)",
+  "_gen": true
+ },
+ "pressure_point": {
+  "name": "Pressure Point",
+  "tier": 2,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stun",
+    "rounds": 1
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "note": "Called shots are not built; plain hit plus stun",
+  "_gen": true
+ },
+ "wind_step": {
+  "name": "Wind Step",
+  "tier": 2,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "grantSteps",
+    "n": 2
+   }
+  ],
+  "cd": 3,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "sweep_kick": {
+  "name": "Sweep Kick",
+  "tier": 2,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hitAll",
+    "radius": 1,
+    "scale": 0.8,
+    "status": {
+     "id": "slow",
+     "rounds": 1
+    }
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "catch_arrow": {
+  "name": "Catch Arrow",
+  "tier": 2,
+  "type": "reaction",
+  "class": "monk",
+  "note": "Negate one ranged attack against you completely.",
+  "cd": 3,
+  "_gen": true
+ },
+ "counter_strike": {
+  "name": "Counter Strike",
+  "tier": 2,
+  "type": "reaction",
+  "class": "monk",
+  "note": "After an enemy melee miss, counter with a Flurry (two hits), once per round.",
+  "_gen": true
+ },
+ "chi_strike": {
+  "name": "Chi Strike",
+  "tier": 2,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8,
+    "ranged": true
+   }
+  ],
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 3,
+  "_gen": true
+ },
+ "inner_peace": {
+  "name": "Inner Peace",
+  "tier": 2,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "statusResist": 20
+  },
+  "_gen": true
+ },
+ "meditation": {
+  "name": "Meditation",
+  "tier": 2,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "heal",
+    "pct": 10
+   },
+   {
+    "op": "cureSelf"
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "_gen": true
+ },
+ "iron_body": {
+  "name": "Iron Body",
+  "tier": 3,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "ironBody": true
+  },
+  "_gen": true
+ },
+ "thousand_fists": {
+  "name": "Thousand Fists",
+  "tier": 3,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.6,
+    "hits": 4
+   }
+  ],
+  "once": true,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "quivering_palm": {
+  "name": "Quivering Palm",
+  "tier": 3,
+  "type": "active",
+  "class": "monk",
+  "stub": "Needs delayed effects (M4b)",
+  "_gen": true
+ },
+ "cloud_step": {
+  "name": "Cloud Step",
+  "tier": 3,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "teleportBehind"
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": 4,
+  "_gen": true
+ },
+ "perfect_balance": {
+  "name": "Perfect Balance",
+  "tier": 3,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "noPush": true,
+   "ignoreRough": true
+  },
+  "_gen": true
+ },
+ "lotus_heal": {
+  "name": "Lotus Heal",
+  "tier": 3,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "heal",
+    "pct": 20
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "meditative_trance": {
+  "name": "Meditative Trance",
+  "tier": 3,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "regenSelf",
+    "pct": 5,
+    "rounds": 3
+   },
+   {
+    "op": "stopMove"
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "dragon_fist": {
+  "name": "Dragon Fist",
+  "tier": 4,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 3.0
+   }
+  ],
+  "once": true,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "ki_mastery": {
+  "name": "Ki Mastery",
+  "tier": 4,
+  "type": "passive",
+  "class": "monk",
+  "passive": {
+   "steps": 1,
+   "cdReduce": 1
+  },
+  "_gen": true
+ },
+ "empty_mind": {
+  "name": "Empty Mind",
+  "tier": 4,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "vanish",
+    "rounds": 2,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "void_palm": {
+  "name": "Void Palm",
+  "tier": 4,
+  "type": "active",
+  "class": "monk",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 0.8
+   },
+   {
+    "op": "strip"
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stun",
+    "rounds": 1
+   }
+  ],
+  "once": true,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "immortal_discipline": {
+  "name": "Immortal Discipline",
+  "tier": 4,
+  "type": "reaction",
+  "class": "monk",
+  "note": "When struck to 0 HP, survive at 1 HP, once per battle.",
+  "_gen": true
+ },
+ "terrain_attune": {
+  "name": "Terrain Attune",
+  "tier": 1,
+  "type": "passive",
+  "class": "druid",
+  "passive": {
+   "terrainSpell": 15
+  },
+  "_gen": true
+ },
+ "herbalist": {
+  "name": "Herbalist",
+  "tier": 1,
+  "type": "passive",
+  "class": "druid",
+  "passive": {},
+  "inert": "Healing herbs and potions (items, M6)",
+  "_gen": true
+ },
+ "calm_beast": {
+  "name": "Calm Beast",
+  "tier": 1,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "status",
+      "to": "target",
+      "id": "sleep",
+      "rounds": 3,
+      "tag": "beast"
+     }
+    ]
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 5,
+  "note": "Works only on enemies tagged beast",
+  "_gen": true
+ },
+ "thornskin": {
+  "name": "Thornskin",
+  "tier": 1,
+  "type": "passive",
+  "class": "druid",
+  "passive": {
+   "thorns": true
+  },
+  "_gen": true
+ },
+ "briar_whip": {
+  "name": "Briar Whip",
+  "tier": 1,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "pull",
+    "tiles": 2,
+    "rootOn": "T"
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 4,
+  "_gen": true
+ },
+ "staff_training": {
+  "name": "Staff Training",
+  "tier": 1,
+  "type": "passive",
+  "class": "druid",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "verdant_touch": {
+  "name": "Verdant Touch",
+  "tier": 1,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "hot",
+      "rounds": 2,
+      "total": 1,
+      "forestMult": 2
+     }
+    ]
+   }
+  ],
+  "cd": 3,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "summon_beast": {
+  "name": "Summon Beast",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "summon",
+    "key": "wolf",
+    "count": 1,
+    "rounds": 5
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "barkskin": {
+  "name": "Barkskin",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "barkskin",
+    "rounds": 3,
+    "armor": 4,
+    "buff": true
+   }
+  ],
+  "cd": 4,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "wild_growth": {
+  "name": "Wild Growth",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "terrain",
+    "radius": 1,
+    "square": true,
+    "from": ".",
+    "to": "T"
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "moonbeam": {
+  "name": "Moonbeam",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 2,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "holy",
+      "undeadMult": 2
+     }
+    ]
+   }
+  ],
+  "cd": 2,
+  "targeting": "enemy",
+  "range": 6,
+  "_gen": true
+ },
+ "cleansing_spring": {
+  "name": "Cleansing Spring",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "groundFx",
+    "radius": 0,
+    "rounds": 3,
+    "healPct": 5,
+    "cure": [
+     "poison",
+     "bleed"
+    ]
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "insect_swarm": {
+  "name": "Insect Swarm",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 1,
+    "shape": "burst",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "piercing",
+      "power": 0.7
+     },
+     {
+      "op": "status",
+      "to": "enemies",
+      "id": "swarm",
+      "rounds": 2,
+      "toHit": -10
+     }
+    ],
+    "radius": 1
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "wall_of_thorns": {
+  "name": "Wall of Thorns",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "patch",
+    "shape": "line",
+    "length": 4,
+    "kind": "thorns",
+    "rounds": 4,
+    "dmgPct": 0.05
+   }
+  ],
+  "cd": 5,
+  "targeting": "line",
+  "range": 5,
+  "_gen": true
+ },
+ "stone_shape": {
+  "name": "Stone Shape",
+  "tier": 2,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "terrain",
+    "radius": 0,
+    "toggle": true
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 4,
+  "_gen": true
+ },
+ "storm_call": {
+  "name": "Storm Call",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 3,
+    "shape": "burst",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "shock"
+     }
+    ],
+    "radius": 2
+   }
+  ],
+  "cd": 5,
+  "targeting": "tile",
+  "range": 6,
+  "note": "Hits once on cast; the two-round lingering storm is not built",
+  "_gen": true
+ },
+ "rebirth": {
+  "name": "Rebirth",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "stub": "Needs the Fallen state (D28)",
+  "_gen": true
+ },
+ "shapeshift": {
+  "name": "Shapeshift",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "bear",
+    "rounds": 4,
+    "dmgPct": 30,
+    "armor": 3,
+    "buff": true
+   },
+   {
+    "op": "shield",
+    "to": "self",
+    "base": 0,
+    "pctMax": 30,
+    "rounds": 4
+   }
+  ],
+  "cd": 6,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "thorn_barrage": {
+  "name": "Thorn Barrage",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 2,
+    "shape": "line",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "piercing",
+      "status": {
+       "id": "bleed",
+       "rounds": 3
+      },
+      "chance": 60
+     }
+    ],
+    "length": 5
+   }
+  ],
+  "cd": 4,
+  "targeting": "line",
+  "range": 5,
+  "_gen": true
+ },
+ "tangle_field": {
+  "name": "Tangle Field",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "statusArea",
+    "radius": 3,
+    "id": "root",
+    "rounds": 2
+   },
+   {
+    "op": "statusArea",
+    "radius": 3,
+    "id": "slow",
+    "rounds": 2
+   }
+  ],
+  "cd": 6,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "regrowth": {
+  "name": "Regrowth",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 3,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "hot",
+      "rounds": 4,
+      "total": 1.3
+     }
+    ]
+   }
+  ],
+  "cd": 4,
+  "targeting": "ally",
+  "range": 4,
+  "allowSelf": true,
+  "_gen": true
+ },
+ "spirit_wolves": {
+  "name": "Spirit Wolves",
+  "tier": 3,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "summon",
+    "key": "wolf",
+    "count": 2,
+    "rounds": 3
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "_gen": true
+ },
+ "avatar_of_the_wild": {
+  "name": "Avatar of the Wild",
+  "tier": 4,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "wild",
+    "rounds": 4,
+    "steps": 2,
+    "thorns": true,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "gaias_call": {
+  "name": "Gaia's Call",
+  "tier": 4,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "terrain",
+    "radius": 2,
+    "square": true,
+    "to": "chosen"
+   }
+  ],
+  "once": true,
+  "targeting": "tile",
+  "range": 6,
+  "tileChoices": [
+   ".",
+   "T",
+   ",",
+   "R",
+   "^"
+  ],
+  "_gen": true
+ },
+ "wrath_of_nature": {
+  "name": "Wrath of Nature",
+  "tier": 4,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 4,
+    "shape": "burst",
+    "effects": [
+     {
+      "op": "damage",
+      "element": "shock",
+      "power": 0.7
+     },
+     {
+      "op": "damage",
+      "element": "piercing",
+      "power": 0.7
+     }
+    ],
+    "radius": 2
+   }
+  ],
+  "once": true,
+  "targeting": "tile",
+  "range": 6,
+  "_gen": true
+ },
+ "ancient_grove": {
+  "name": "Ancient Grove",
+  "tier": 4,
+  "type": "active",
+  "class": "druid",
+  "effects": [
+   {
+    "op": "groundFx",
+    "radius": 0,
+    "rounds": 99,
+    "healPct": 8
+   },
+   {
+    "op": "terrain",
+    "radius": 0,
+    "from": ".",
+    "to": "T"
+   }
+  ],
+  "once": true,
+  "targeting": "tile",
+  "range": 5,
+  "_gen": true
+ },
+ "lifebloom": {
+  "name": "Lifebloom",
+  "tier": 4,
+  "type": "passive",
+  "class": "druid",
+  "passive": {
+   "healPct": 25
+  },
+  "note": "Overflow healing to adjacent allies is not built",
+  "_gen": true
+ },
+ "arcane_strike": {
+  "name": "Arcane Strike",
+  "tier": 1,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "hitAndCast",
+    "maxTier": 2
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "needsImbueOrSpell": true,
+  "_gen": true
+ },
+ "light_casting": {
+  "name": "Light Casting",
+  "tier": 1,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {},
+  "inert": "Armor spellcasting penalty is not modelled",
+  "_gen": true
+ },
+ "blade_study": {
+  "name": "Blade Study",
+  "tier": 1,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {},
+  "inert": "Skill-rank speed (M7b)",
+  "_gen": true
+ },
+ "arcane_reserve": {
+  "name": "Arcane Reserve",
+  "tier": 1,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "mpPct": 10
+  },
+  "_gen": true
+ },
+ "elemental_edge": {
+  "name": "Elemental Edge",
+  "tier": 1,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "imbueFlat": 5
+  },
+  "_gen": true
+ },
+ "mana_sword": {
+  "name": "Mana Sword",
+  "tier": 1,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0,
+    "spendMp": 6,
+    "perMp": 2
+   }
+  ],
+  "cd": 1,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "rune_mark": {
+  "name": "Rune Mark",
+  "tier": 1,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "rune",
+    "rounds": 3,
+    "dmgTaken": 0.1
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 6,
+  "note": "+10% damage taken; the MP discount on the next spell is not built",
+  "_gen": true
+ },
+ "blink_blade": {
+  "name": "Blink Blade",
+  "tier": 2,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "teleportAdj"
+   },
+   {
+    "op": "hit",
+    "scale": 1.0
+   }
+  ],
+  "cd": 4,
+  "targeting": "enemy",
+  "range": 3,
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "spell_parry": {
+  "name": "Spell Parry",
+  "tier": 2,
+  "type": "reaction",
+  "class": "spellblade",
+  "note": "Negate one incoming ranged attack (spells once enemies cast).",
+  "cd": 5,
+  "_gen": true
+ },
+ "searing_brand": {
+  "name": "Searing Brand",
+  "tier": 2,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "burning",
+    "rounds": 3
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "frost_chain": {
+  "name": "Frost Chain",
+  "tier": 2,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "status",
+    "to": "target",
+    "id": "slow",
+    "rounds": 2
+   }
+  ],
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "_gen": true
+ },
+ "runic_shield": {
+  "name": "Runic Shield",
+  "tier": 2,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "shield",
+    "to": "self",
+    "base": 10,
+    "perLevel": 1
+   }
+  ],
+  "cd": 4,
+  "targeting": "self",
+  "_gen": true
+ },
+ "magic_reach": {
+  "name": "Magic Reach",
+  "tier": 2,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {},
+  "_gen": true
+ },
+ "disrupt": {
+  "name": "Disrupt",
+  "tier": 2,
+  "type": "active",
+  "class": "spellblade",
+  "_gen": true,
+  "cd": 3,
+  "targeting": "enemy",
+  "range": "weapon",
+  "needs": [
+   "melee"
+  ],
+  "effects": [
+   {
+    "op": "hit",
+    "scale": 1.0
+   },
+   {
+    "op": "interrupt"
+   }
+  ],
+  "note": "A strike that also cancels a telegraphed cast"
+ },
+ "spell_edge": {
+  "name": "Spell Edge",
+  "tier": 2,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "spellPct": 10
+  },
+  "_gen": true
+ },
+ "channel": {
+  "name": "Channel",
+  "tier": 3,
+  "type": "active",
+  "class": "spellblade",
+  "stub": "Needs enemy spells (M9)",
+  "_gen": true
+ },
+ "dual_cast": {
+  "name": "Dual Cast",
+  "tier": 3,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "dualCast"
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "needsImbueOrSpell": true,
+  "_gen": true
+ },
+ "resonance": {
+  "name": "Resonance",
+  "tier": 3,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "resonance": true
+  },
+  "_gen": true
+ },
+ "elemental_burst": {
+  "name": "Elemental Burst",
+  "tier": 3,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "imbueBurst",
+    "tier": 2,
+    "radius": 1
+   }
+  ],
+  "cd": 4,
+  "targeting": "tile",
+  "range": 3,
+  "_gen": true
+ },
+ "arcane_armor": {
+  "name": "Arcane Armor",
+  "tier": 3,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "imbueArmor": 3
+  },
+  "_gen": true
+ },
+ "twin_element": {
+  "name": "Twin Element",
+  "tier": 3,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "imbue",
+    "rounds": 3,
+    "bonusPct": 0.3,
+    "twin": true
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "freeAction": true,
+  "elements": [
+   "fire",
+   "cold",
+   "shock",
+   "holy",
+   "shadow",
+   "poison"
+  ],
+  "_gen": true
+ },
+ "spellguard_stance": {
+  "name": "Spellguard Stance",
+  "tier": 3,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "spellguard",
+    "rounds": 2,
+    "spellDr": 0.3,
+    "buff": true
+   }
+  ],
+  "cd": 5,
+  "targeting": "self",
+  "_gen": true
+ },
+ "ascension": {
+  "name": "Ascension",
+  "tier": 4,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "ascension",
+    "rounds": 3,
+    "buff": true
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "freeAction": true,
+  "_gen": true
+ },
+ "mana_storm": {
+  "name": "Mana Storm",
+  "tier": 4,
+  "type": "active",
+  "class": "spellblade",
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 4,
+    "shape": "selfArea",
+    "effects": [
+     {
+      "op": "damage",
+      "useElement": true
+     }
+    ],
+    "radius": 3
+   }
+  ],
+  "once": true,
+  "targeting": "self",
+  "elements": [
+   "fire",
+   "cold",
+   "shock",
+   "holy",
+   "shadow",
+   "poison"
+  ],
+  "_gen": true
+ },
+ "perfect_fusion": {
+  "name": "Perfect Fusion",
+  "tier": 4,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "perfectFusion": true
+  },
+  "note": "Attack with a spell named in the command: it is cast free, once per round",
+  "_gen": true
+ },
+ "unleash": {
+  "name": "Unleash",
+  "tier": 4,
+  "type": "active",
+  "class": "spellblade",
+  "stub": "Needs spell storage in the weapon",
+  "_gen": true
+ },
+ "eclipse_edge": {
+  "name": "Eclipse Edge",
+  "tier": 4,
+  "type": "passive",
+  "class": "spellblade",
+  "passive": {
+   "imbueBonus": 0.15
+  },
+  "note": "Light and shadow riders approximated as +15% imbue damage",
+  "_gen": true
+ }
+}

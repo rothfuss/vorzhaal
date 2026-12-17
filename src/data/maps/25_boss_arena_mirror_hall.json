@@ -1,0 +1,20 @@
+{
+  "id": "25_boss_arena_mirror_hall",
+  "name": "Boss arena: mirror hall (Nyxiel)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "###########",
+    "#.........#",
+    "#P.M...M.E#",
+    "#PP.....EE#",
+    "#P..M.M..E#",
+    "#PP..B..EE#",
+    "#P..M.M..E#",
+    "#PP.....EE#",
+    "#P.M...M.E#",
+    "#.........#",
+    "###########"
+  ],
+  "note": "`M` mirror pillars block movement and reflect line spells one tile. Nyxiel's copies spawn on `c` tiles (shown as open floor in play)."
+}

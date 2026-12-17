@@ -1,0 +1,12 @@
+{
+  "name": "exodus-like-rpg",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "validate": "node tools/validate-data.js",
+    "extract-maps": "node tools/extract-maps.js docs/21-combat-maps-and-terrain.md",
+    "probe": "node tools/balance-probe.js"
+  }
+}

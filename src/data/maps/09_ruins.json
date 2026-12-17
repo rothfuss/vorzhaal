@@ -1,0 +1,20 @@
+{
+  "id": "09_ruins",
+  "name": "Ruins",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "...........",
+    ".RR.....RR.",
+    "PR..R.R..RE",
+    "PP.R...R.EE",
+    "P...RRR..E.",
+    "PP..R.R.EE.",
+    "P...RRR..E.",
+    "PP.R...R.EE",
+    "PR..R.R..RE",
+    ".RR.....RR.",
+    "..........."
+  ],
+  "note": ""
+}

@@ -1,0 +1,20 @@
+{
+  "id": "22_boarding",
+  "name": "Boarding (two ships joined by planks)",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "~~~~~~~~~~~",
+    "~P....=...~",
+    "~PP...=..E~",
+    "~P.#..~..E~",
+    "~P....=.EE~",
+    "~PP...~..E~",
+    "~P....=.EE~",
+    "~PP.#.~..E~",
+    "~P....=..E~",
+    "~.....=...~",
+    "~~~~~~~~~~~"
+  ],
+  "note": "Two decks joined by three plank bridges `=`. Enemies start on the far deck; planks are chokepoints; ghost pirates ignore rails."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "13_graveyard",
+  "name": "Graveyard",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "..R.....R..",
+    ".TR..T..R..",
+    "P.....R...E",
+    "PP.R.....EE",
+    "P..R..T..E.",
+    "PP.......EE",
+    "P..R..R..E.",
+    "PP.......EE",
+    "P.T......RE",
+    ".TR.....R..",
+    "..R.....R.."
+  ],
+  "note": ""
+}

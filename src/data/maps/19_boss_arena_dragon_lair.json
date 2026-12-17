@@ -1,0 +1,20 @@
+{
+  "id": "19_boss_arena_dragon_lair",
+  "name": "Boss arena: dragon lair",
+  "width": 11,
+  "height": 11,
+  "tiles": [
+    "RRR.....RRR",
+    "R.........R",
+    ".P.......R.",
+    "PP.......RE",
+    "P..RR..RR.E",
+    "PP........E",
+    "P..RR..RR.E",
+    "PP........E",
+    ".P.......R.",
+    "R.........R",
+    "RRR.....RRR"
+  ],
+  "note": ""
+}

@@ -1,0 +1,150 @@
+// Overworld and game loop (M11, doc 59): walking, random and roaming encounters, towns, fight-sequence sites, gold, quest flags.
+// Everything is pure data in -> events out, so the loop is testable headless. The UI turns an `encounter` event into a combat.
+import { createRng } from './rng.js';
+import { spawnEnemy } from './bestiary.js';
+import { toUnit, finishBattle, useSkillPotion, SKILL_POTION } from './party.js';
+import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
+import SITES from '../data/overworld/sites.json' with { type: 'json' };
+
+export const OVERWORLD = MAP, SITE_DATA = SITES;
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const BLOCK = new Set(['m', 'w']);
+export const tileAt = (x, y) => MAP.rows[y]?.[x];
+export const placeAt = (x, y) => MAP.places.find((p) => p.at[0] === x && p.at[1] === y);
+export const POTION_PRICE = { minor: 40, greater: 160 };
+
+export function newWorld(seed = 1) {
+  return { x: MAP.start[0], y: MAP.start[1], gold: 50, steps: 0, sinceFight: 0, seed, rng: seed >>> 0, flags: {}, site: null, siteStep: 0, roamers: MAP.roamers.map((r) => ({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true })) };
+}
+export function ensureWorld(game) { game.world ??= newWorld(); return game.world; }
+const R = (w) => { const r = createRng(w.rng); return { r, save: () => { w.rng = r.getState(); } }; };
+
+export const zoneAt = (x, y) => MAP.zones.find((z) => x >= z.rect[0] && y >= z.rect[1] && x <= z.rect[2] && y <= z.rect[3]) ?? null;
+const avgLevel = (game) => Math.max(1, Math.round(game.party.reduce((a, m) => a + m.level, 0) / game.party.length));
+
+// Pick a weighted entry from a zone table.
+function pickRow(r, table) {
+  let n = r.int(1, table.reduce((a, t) => a + t.w, 0));
+  for (const t of table) { n -= t.w; if (n <= 0) return t; }
+  return table[0];
+}
+const mapFor = (x, y) => MAP.maps[tileAt(x, y)] ?? MAP.maps['.'];
+
+export function makeEncounter(kind, foes, map, extra = {}) {
+  return { kind, foes: foes.map(([id, level]) => ({ id, level })), map, canFlee: kind !== 'boss', ...extra };
+}
+
+// Move one tile. Returns events: moved, blocked, gate, encounter, enter (town or site), roamerMoved.
+export function step(game, dir) {
+  const w = ensureWorld(game), d = DIRS[dir], ev = [];
+  if (!d || w.site) return [{ type: 'blocked', why: 'busy' }];
+  const nx = w.x + d[0], ny = w.y + d[1], t = tileAt(nx, ny);
+  if (t === undefined || BLOCK.has(t)) return [{ type: 'blocked', why: t === 'w' ? 'water' : 'mountain' }];
+  if (t === 'G') {
+    const g = MAP.gates.find((q) => q.at[0] === nx && q.at[1] === ny);
+    if (g && !w.flags[g.needs]) return [{ type: 'gate', text: g.text }];
+  }
+  w.x = nx; w.y = ny; w.steps++; w.sinceFight++;
+  ev.push({ type: 'moved', x: nx, y: ny });
+  const place = placeAt(nx, ny);
+  if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
+  const { r, save } = R(w);
+  // Roamers: chase within 3 tiles, otherwise wander near home.
+  for (const m of w.roamers.filter((q) => q.alive)) {
+    const dx = w.x - m.x, dy = w.y - m.y, near = Math.abs(dx) + Math.abs(dy) <= 3;
+    let mx = 0, my = 0;
+    if (near) { if (Math.abs(dx) >= Math.abs(dy)) mx = Math.sign(dx); else my = Math.sign(dy); }
+    else if (r.chance(40)) { const o = r.pick(Object.values(DIRS)); mx = o[0]; my = o[1]; }
+    const px = m.x + mx, py = m.y + my, pt = tileAt(px, py);
+    if (pt && !BLOCK.has(pt) && pt !== 'T' && pt !== 'D' && pt !== 'G' && Math.abs(px - m.home[0]) + Math.abs(py - m.home[1]) <= (near ? 8 : 4)) { m.x = px; m.y = py; }
+    if (m.x === w.x && m.y === w.y) {
+      const def = MAP.roamers.find((q) => q.id === m.id), L = r.int(def.level[0], def.level[1]);
+      save();
+      return [...ev, { type: 'encounter', encounter: makeEncounter('roamer', def.enemies.map((id) => [id, L]), mapFor(w.x, w.y), { roamer: m.id }) }];
+    }
+  }
+  // Random encounters (not on the first steps after a fight, not on towns).
+  const zone = zoneAt(nx, ny), rate = MAP.rates[t] ?? 5;
+  if (zone && w.sinceFight > 3 && r.chance(rate)) {
+    const row = pickRow(r, zone.table), L = r.int(row.level[0], row.level[1]);
+    w.sinceFight = 0; save();
+    return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny), { zone: zone.id }) }];
+  }
+  save();
+  return ev;
+}
+
+// Sites: towns offer services, sites are sequences of fights (doc 48 section 3 simplified to a fight list).
+export function siteInfo(id) { return SITES[id] ?? null; }
+
+export function enterSite(game, id) {
+  const w = ensureWorld(game), s = SITES[id];
+  if (!s || s.type !== 'site') return { ok: false, reason: 'no such site' };
+  if (s.requires && !w.flags[s.requires]) return { ok: false, reason: s.requiresText ?? 'locked' };
+  if (w.flags[s.done]) return { ok: false, reason: `${s.name} is already cleared.` };
+  if (w.site !== id) { w.site = id; w.siteStep = 0; }
+  return { ok: true, encounter: siteEncounter(w, id) };
+}
+export function siteEncounter(w, id) {
+  const s = SITES[id], f = s.fights[w.siteStep];
+  return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length }) : null;
+}
+export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
+
+export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level }));
+export const battleUnits = (game, enc) => [...game.party.map((m, i) => toUnit(m, { glyph: m.name[0].toUpperCase() })), ...foesFor(enc)];
+export const encounterGold = (enc) => enc.foes.reduce((a, f) => a + Math.round(2 + f.level * 1.5), 0);
+
+// Called after a won battle. Applies XP (finishBattle), gold, roamer removal and site progress. Returns {game, events}.
+export function afterBattle(game, enc, state) {
+  const w = ensureWorld(game), events = [];
+  const r = finishBattle(game.party, state);
+  game.party = r.party;
+  events.push({ type: 'xp', share: r.share, events: r.events });
+  const gold = encounterGold(enc); w.gold += gold; events.push({ type: 'gold', amount: gold });
+  if (enc.roamer) { const m = w.roamers.find((q) => q.id === enc.roamer); if (m) m.alive = false; }
+  if (enc.site) {
+    const s = SITES[enc.site];
+    w.siteStep++;
+    if (w.siteStep >= s.fights.length) {
+      w.flags[s.done] = true; w.flags[s.done.split('.')[0] + '.cleared'] = true;
+      if (s.grant) w.flags[s.grant] = true;
+      w.gold += s.gold; w.site = null; w.siteStep = 0;
+      events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
+    } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
+  }
+  return { game, events };
+}
+
+// Fleeing: 70% (not from bosses). Failure just means the fight goes on.
+export function flee(game, enc) {
+  const w = ensureWorld(game);
+  if (!enc.canFlee) return { ok: false, reason: 'No retreat!' };
+  const { r, save } = R(w), ok = r.chance(70); save();
+  if (ok && enc.site) leaveSite(game);
+  return { ok, reason: ok ? null : 'Could not get away!' };
+}
+
+// Town services.
+export function rest(game, id) {
+  const w = ensureWorld(game), s = SITES[id];
+  if (s?.type !== 'town') return { ok: false, reason: 'no inn here' };
+  if (w.gold < s.inn) return { ok: false, reason: 'not enough gold' };
+  w.gold -= s.inn; w.lastInn = id;
+  return { ok: true, cost: s.inn };
+}
+export function buyPotion(game, memberId, skill, size) {
+  const w = ensureWorld(game), price = POTION_PRICE[size];
+  if (!price || !SKILL_POTION[size]) return { ok: false, reason: 'unknown potion' };
+  if (w.gold < price) return { ok: false, reason: 'not enough gold' };
+  const m = game.party.find((q) => q.id === memberId);
+  if (!m || !m.skills.includes(skill) && !(m.skillLv?.[skill])) return { ok: false, reason: 'skill not owned' };
+  const g = useSkillPotion(m, skill, size);
+  w.gold -= price; game.party = game.party.map((q) => q.id === memberId ? g.rec : q);
+  return { ok: true, events: g.events };
+}
+export function turnInQuests(game, id) {
+  const w = ensureWorld(game), out = [];
+  for (const q of SITES[id]?.quests ?? []) if (!w.flags[q.flag] && w.flags[q.needs]) { w.flags[q.flag] = true; w.gold += q.gold; out.push({ id: q.id, gold: q.gold }); }
+  return out;
+}

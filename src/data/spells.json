@@ -1,0 +1,1447 @@
+{
+ "magic_missile": {
+  "name": "Magic Missile",
+  "tier": 1,
+  "mp": 3,
+  "who": "MS",
+  "school": "arcane",
+  "range": 6,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "neutral"
+   }
+  ]
+ },
+ "frost_shard": {
+  "name": "Frost Shard",
+  "tier": 1,
+  "mp": 3,
+  "who": "MS",
+  "school": "arcane",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "cold",
+    "status": {
+     "id": "slow",
+     "rounds": 2
+    },
+    "chance": 25
+   }
+  ]
+ },
+ "sleep": {
+  "name": "Sleep",
+  "tier": 1,
+  "mp": 3,
+  "who": "M",
+  "school": "arcane",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "sleep",
+    "rounds": 2,
+    "ai": 14
+   }
+  ],
+  "radius": 1
+ },
+ "flame_burst": {
+  "name": "Flame Burst",
+  "tier": 2,
+  "mp": 6,
+  "who": "MS",
+  "school": "arcane",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "fire"
+   }
+  ],
+  "radius": 1
+ },
+ "lightning_arc": {
+  "name": "Lightning Arc",
+  "tier": 2,
+  "mp": 6,
+  "who": "M",
+  "school": "arcane",
+  "range": 6,
+  "shape": "line",
+  "targeting": "line",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "shock"
+   }
+  ],
+  "length": 5
+ },
+ "slow": {
+  "name": "Slow",
+  "tier": 2,
+  "mp": 6,
+  "who": "MS",
+  "school": "arcane",
+  "range": 6,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "slow",
+    "rounds": 3,
+    "ai": 12
+   }
+  ]
+ },
+ "fireball": {
+  "name": "Fireball",
+  "tier": 3,
+  "mp": 10,
+  "who": "M",
+  "school": "arcane",
+  "range": 6,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "fire"
+   }
+  ],
+  "radius": 2
+ },
+ "ice_lance": {
+  "name": "Ice Lance",
+  "tier": 3,
+  "mp": 10,
+  "who": "M",
+  "school": "arcane",
+  "range": 7,
+  "shape": "line",
+  "targeting": "line",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "cold",
+    "status": {
+     "id": "slow",
+     "rounds": 2
+    },
+    "chance": 25
+   }
+  ],
+  "length": 6
+ },
+ "haste": {
+  "name": "Haste",
+  "tier": 3,
+  "mp": 10,
+  "who": "MS",
+  "school": "arcane",
+  "range": 5,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "haste",
+    "rounds": 3,
+    "steps": 2,
+    "buff": true,
+    "ai": 35
+   }
+  ]
+ },
+ "silence": {
+  "name": "Silence",
+  "tier": 3,
+  "mp": 10,
+  "who": "M",
+  "school": "arcane",
+  "range": 6,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "silence",
+    "rounds": 3,
+    "ai": 12
+   }
+  ],
+  "radius": 1
+ },
+ "chain_lightning": {
+  "name": "Chain Lightning",
+  "tier": 4,
+  "mp": 15,
+  "who": "M",
+  "school": "arcane",
+  "range": 6,
+  "shape": "chain",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "shock"
+   }
+  ],
+  "radius": 3
+ },
+ "dispel": {
+  "name": "Dispel",
+  "tier": 4,
+  "mp": 15,
+  "who": "MS",
+  "school": "arcane",
+  "range": 6,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "dispel"
+   }
+  ],
+  "radius": 2
+ },
+ "gate_step": {
+  "name": "Gate Step",
+  "tier": 4,
+  "mp": 15,
+  "who": "MS",
+  "school": "arcane",
+  "stub": "teleport with ally carry"
+ },
+ "wall_of_fire": {
+  "name": "Wall of Fire",
+  "tier": 4,
+  "mp": 15,
+  "who": "M",
+  "school": "arcane",
+  "stub": "tile hazards"
+ },
+ "mend": {
+  "name": "Mend",
+  "tier": 1,
+  "mp": 3,
+  "who": "CP",
+  "school": "divine",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "heal"
+   }
+  ]
+ },
+ "light_of_faith": {
+  "name": "Light of Faith",
+  "tier": 1,
+  "mp": 3,
+  "who": "CP",
+  "school": "divine",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "holy",
+    "undeadMult": 2
+   }
+  ]
+ },
+ "bless": {
+  "name": "Bless",
+  "tier": 1,
+  "mp": 3,
+  "who": "CP",
+  "school": "divine",
+  "range": 4,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "bless",
+    "rounds": 3,
+    "toHit": 10,
+    "evasion": 5,
+    "buff": true,
+    "ai": 9
+   }
+  ]
+ },
+ "cure": {
+  "name": "Cure",
+  "tier": 2,
+  "mp": 6,
+  "who": "CP",
+  "school": "divine",
+  "range": 3,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "cure"
+   }
+  ]
+ },
+ "protect": {
+  "name": "Protect",
+  "tier": 2,
+  "mp": 6,
+  "who": "CP",
+  "school": "divine",
+  "range": 4,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "protect",
+    "rounds": 3,
+    "armor": 3,
+    "buff": true,
+    "ai": 9
+   }
+  ]
+ },
+ "smite_evil": {
+  "name": "Smite Evil",
+  "tier": 2,
+  "mp": 6,
+  "who": "CP",
+  "school": "divine",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "holy",
+    "evilMult": 2,
+    "status": {
+     "id": "blind",
+     "rounds": 2
+    },
+    "chance": 100
+   }
+  ]
+ },
+ "heal": {
+  "name": "Heal",
+  "tier": 3,
+  "mp": 10,
+  "who": "CP",
+  "school": "divine",
+  "range": 4,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "heal"
+   }
+  ]
+ },
+ "raise": {
+  "name": "Raise",
+  "tier": 3,
+  "mp": 10,
+  "who": "CP",
+  "school": "divine",
+  "range": 1,
+  "shape": "single",
+  "targeting": "downed",
+  "effects": [
+   {
+    "op": "revive",
+    "pct": 25
+   }
+  ]
+ },
+ "holy_ward": {
+  "name": "Holy Ward",
+  "tier": 3,
+  "mp": 10,
+  "who": "C",
+  "school": "divine",
+  "range": 4,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "holyward",
+    "rounds": 3,
+    "dr": 0.15,
+    "buff": true,
+    "ai": 9
+   }
+  ],
+  "radius": 1
+ },
+ "mass_mend": {
+  "name": "Mass Mend",
+  "tier": 4,
+  "mp": 15,
+  "who": "C",
+  "school": "divine",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "heal"
+   }
+  ],
+  "radius": 2
+ },
+ "holy_nova": {
+  "name": "Holy Nova",
+  "tier": 4,
+  "mp": 15,
+  "who": "CP",
+  "school": "divine",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "holy",
+    "ff": false,
+    "undeadMult": 2
+   },
+   {
+    "op": "heal",
+    "power": 0.3
+   }
+  ],
+  "radius": 2
+ },
+ "dispel_evil": {
+  "name": "Dispel Evil",
+  "tier": 4,
+  "mp": 15,
+  "who": "CP",
+  "school": "divine",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "holy",
+    "evilOnly": true,
+    "evilMult": 2,
+    "ff": false
+   }
+  ],
+  "radius": 1
+ },
+ "thorn": {
+  "name": "Thorn",
+  "tier": 1,
+  "mp": 3,
+  "who": "DR",
+  "school": "nature",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "piercing",
+    "status": {
+     "id": "bleed",
+     "rounds": 3
+    },
+    "chance": 30
+   }
+  ]
+ },
+ "healing_herbs": {
+  "name": "Healing Herbs",
+  "tier": 1,
+  "mp": 3,
+  "who": "DR",
+  "school": "nature",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "hot",
+    "rounds": 2,
+    "total": 1
+   }
+  ]
+ },
+ "calm": {
+  "name": "Calm",
+  "tier": 1,
+  "mp": 3,
+  "who": "DR",
+  "school": "nature",
+  "stub": "needs beast tags on enemies"
+ },
+ "stone_skin": {
+  "name": "Stone Skin",
+  "tier": 2,
+  "mp": 6,
+  "who": "D",
+  "school": "nature",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "stoneskin",
+    "rounds": 3,
+    "armor": 4,
+    "steps": -1,
+    "buff": true,
+    "ai": 8
+   }
+  ]
+ },
+ "vines": {
+  "name": "Vines",
+  "tier": 2,
+  "mp": 6,
+  "who": "DR",
+  "school": "nature",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "piercing",
+    "power": 0.4
+   },
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "root",
+    "rounds": 1,
+    "ai": 20
+   }
+  ],
+  "radius": 1
+ },
+ "cure_poison": {
+  "name": "Cure Poison",
+  "tier": 2,
+  "mp": 6,
+  "who": "DR",
+  "school": "nature",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "cure",
+    "ids": [
+     "poison",
+     "bleed"
+    ]
+   }
+  ]
+ },
+ "lightning_strike": {
+  "name": "Lightning Strike",
+  "tier": 3,
+  "mp": 10,
+  "who": "D",
+  "school": "nature",
+  "range": 7,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "shock"
+   }
+  ]
+ },
+ "poison_cloud": {
+  "name": "Poison Cloud",
+  "tier": 3,
+  "mp": 10,
+  "who": "D",
+  "school": "nature",
+  "range": 6,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "poison",
+    "rounds": 3,
+    "ai": 22
+   }
+  ],
+  "radius": 2
+ },
+ "entwine": {
+  "name": "Entwine",
+  "tier": 3,
+  "mp": 10,
+  "who": "DR",
+  "school": "nature",
+  "range": 5,
+  "shape": "line",
+  "targeting": "line",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "root",
+    "rounds": 2,
+    "ai": 20
+   }
+  ],
+  "length": 4
+ },
+ "summon_elemental": {
+  "name": "Summon Elemental",
+  "tier": 4,
+  "mp": 15,
+  "who": "D",
+  "school": "nature",
+  "stub": "summoned units"
+ },
+ "earthquake": {
+  "name": "Earthquake",
+  "tier": 4,
+  "mp": 15,
+  "who": "D",
+  "school": "nature",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "earth"
+   },
+   {
+    "op": "push",
+    "tiles": 1
+   }
+  ],
+  "radius": 3
+ },
+ "regenerate": {
+  "name": "Regenerate",
+  "tier": 4,
+  "mp": 15,
+  "who": "D",
+  "school": "nature",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "hot",
+    "rounds": 4,
+    "total": 1.4
+   }
+  ]
+ },
+ "lilt": {
+  "name": "Lilt",
+  "tier": 1,
+  "mp": 3,
+  "who": "B",
+  "school": "song",
+  "range": 5,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "heal"
+   }
+  ]
+ },
+ "harsh_note": {
+  "name": "Harsh Note",
+  "tier": 1,
+  "mp": 3,
+  "who": "B",
+  "school": "song",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "sonic",
+    "status": {
+     "id": "stun",
+     "rounds": 1
+    },
+    "chance": 25
+   }
+  ]
+ },
+ "calming_verse": {
+  "name": "Calming Verse",
+  "tier": 1,
+  "mp": 3,
+  "who": "B",
+  "school": "song",
+  "range": 4,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "cure",
+    "ids": [
+     "fear",
+     "sleep"
+    ]
+   }
+  ]
+ },
+ "march": {
+  "name": "March",
+  "tier": 2,
+  "mp": 6,
+  "who": "B",
+  "school": "song",
+  "range": 4,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "march",
+    "rounds": 3,
+    "steps": 1,
+    "buff": true,
+    "ai": 6
+   }
+  ],
+  "radius": 2
+ },
+ "dissonant_chord": {
+  "name": "Dissonant Chord",
+  "tier": 2,
+  "mp": 6,
+  "who": "B",
+  "school": "song",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "silence",
+    "rounds": 2,
+    "ai": 12
+   }
+  ],
+  "radius": 1
+ },
+ "sleepsong": {
+  "name": "Sleepsong",
+  "tier": 3,
+  "mp": 10,
+  "who": "B",
+  "school": "song",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "sleep",
+    "rounds": 2,
+    "ai": 14
+   }
+  ],
+  "radius": 2
+ },
+ "hymn_of_valor": {
+  "name": "Hymn of Valor",
+  "tier": 3,
+  "mp": 10,
+  "who": "B",
+  "school": "song",
+  "range": 4,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "hymn",
+    "rounds": 3,
+    "dmgPct": 10,
+    "toHit": 10,
+    "buff": true,
+    "ai": 10
+   }
+  ],
+  "radius": 2
+ },
+ "dirge_of_weakness": {
+  "name": "Dirge of Weakness",
+  "tier": 4,
+  "mp": 15,
+  "who": "B",
+  "school": "song",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "dirge",
+    "rounds": 3,
+    "dmgPct": -20,
+    "ai": 25
+   }
+  ],
+  "radius": 2
+ },
+ "siren_call": {
+  "name": "Siren Call",
+  "tier": 4,
+  "mp": 15,
+  "who": "B",
+  "school": "song",
+  "stub": "charm status"
+ },
+ "fire_edge": {
+  "name": "Fire Edge",
+  "tier": 1,
+  "mp": 3,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "fire",
+    "rounds": 3
+   }
+  ]
+ },
+ "frost_edge": {
+  "name": "Frost Edge",
+  "tier": 1,
+  "mp": 3,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "cold",
+    "rounds": 3
+   }
+  ]
+ },
+ "shock_edge": {
+  "name": "Shock Edge",
+  "tier": 2,
+  "mp": 6,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "shock",
+    "rounds": 3
+   }
+  ]
+ },
+ "holy_edge": {
+  "name": "Holy Edge",
+  "tier": 2,
+  "mp": 6,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "holy",
+    "rounds": 3
+   }
+  ]
+ },
+ "poison_edge": {
+  "name": "Poison Edge",
+  "tier": 2,
+  "mp": 6,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "poison",
+    "rounds": 3
+   }
+  ]
+ },
+ "shadow_edge": {
+  "name": "Shadow Edge",
+  "tier": 3,
+  "mp": 10,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "imbueSelf",
+    "element": "shadow",
+    "rounds": 3
+   }
+  ]
+ },
+ "warding_blade": {
+  "name": "Warding Blade",
+  "tier": 3,
+  "mp": 10,
+  "who": "S",
+  "school": "imbue",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "warding",
+    "rounds": 3,
+    "evasion": 15,
+    "buff": true,
+    "ai": 8
+   }
+  ]
+ },
+ "flame_strike": {
+  "name": "Flame Strike",
+  "tier": 3,
+  "mp": 10,
+  "who": "S",
+  "school": "imbue",
+  "stub": "release imbue as area"
+ },
+ "elemental_weapon": {
+  "name": "Elemental Weapon",
+  "tier": 4,
+  "mp": 15,
+  "who": "S",
+  "school": "imbue",
+  "stub": "two-element imbue"
+ },
+ "arcane_surge": {
+  "name": "Arcane Surge",
+  "tier": 4,
+  "mp": 15,
+  "who": "S",
+  "school": "arcane",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "surge",
+    "rounds": 3,
+    "steps": 2,
+    "spellPct": 25,
+    "buff": true,
+    "ai": 25
+   }
+  ]
+ },
+ "meteor": {
+  "name": "Meteor",
+  "tier": 5,
+  "mp": 22,
+  "who": "M",
+  "school": "arcane",
+  "range": 8,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "fire"
+   }
+  ],
+  "cast": 1,
+  "radius": 2
+ },
+ "blizzard": {
+  "name": "Blizzard",
+  "tier": 5,
+  "mp": 22,
+  "who": "M",
+  "school": "arcane",
+  "range": 7,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "cold"
+   },
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "slow",
+    "rounds": 2,
+    "ai": 8
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "disintegrate": {
+  "name": "Disintegrate",
+  "tier": 5,
+  "mp": 22,
+  "who": "M",
+  "school": "arcane",
+  "range": 5,
+  "shape": "single",
+  "targeting": "enemy",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "shadow",
+    "bossMult": 0.5
+   }
+  ],
+  "cast": 1
+ },
+ "time_warp": {
+  "name": "Time Warp",
+  "tier": 6,
+  "mp": 32,
+  "who": "M",
+  "school": "arcane",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "timewarp",
+    "rounds": 2,
+    "buff": true,
+    "ai": 30
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "cataclysm": {
+  "name": "Cataclysm",
+  "tier": 6,
+  "mp": 32,
+  "who": "M",
+  "school": "arcane",
+  "range": 8,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "neutral"
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "gravity_well": {
+  "name": "Gravity Well",
+  "tier": 6,
+  "mp": 32,
+  "who": "M",
+  "school": "arcane",
+  "range": 7,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "pullCenter",
+    "tiles": 3
+   },
+   {
+    "op": "damage",
+    "element": "neutral",
+    "power": 0.8
+   },
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "slow",
+    "rounds": 2,
+    "ai": 8
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "resurrect": {
+  "name": "Resurrect",
+  "tier": 5,
+  "mp": 22,
+  "who": "C",
+  "school": "divine",
+  "range": 1,
+  "shape": "single",
+  "targeting": "downed",
+  "effects": [
+   {
+    "op": "revive",
+    "pct": 50
+   }
+  ],
+  "cast": 1
+ },
+ "restore": {
+  "name": "Restore",
+  "tier": 5,
+  "mp": 22,
+  "who": "C",
+  "school": "divine",
+  "range": 1,
+  "shape": "single",
+  "targeting": "ally",
+  "effects": [
+   {
+    "op": "cure",
+    "all": true
+   }
+  ]
+ },
+ "sanctuary_field": {
+  "name": "Sanctuary Field",
+  "tier": 5,
+  "mp": 22,
+  "who": "C",
+  "school": "divine",
+  "range": 5,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "status",
+    "to": "allies",
+    "id": "sanctuary",
+    "rounds": 2,
+    "buff": true,
+    "ai": 14
+   }
+  ],
+  "cast": 1,
+  "radius": 2
+ },
+ "soul_call": {
+  "name": "Soul Call",
+  "tier": 6,
+  "mp": 32,
+  "who": "C",
+  "school": "divine",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "reviveAll",
+    "pct": 25,
+    "radius": 4
+   }
+  ],
+  "cast": 1,
+  "radius": 4
+ },
+ "divine_judgment": {
+  "name": "Divine Judgment",
+  "tier": 6,
+  "mp": 32,
+  "who": "C",
+  "school": "divine",
+  "range": 6,
+  "shape": "line",
+  "targeting": "line",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "holy",
+    "ff": false,
+    "undeadExecutePct": 30
+   }
+  ],
+  "cast": 1,
+  "length": 6
+ },
+ "mass_heal": {
+  "name": "Mass Heal",
+  "tier": 6,
+  "mp": 32,
+  "who": "C",
+  "school": "divine",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "heal",
+    "full": true
+   },
+   {
+    "op": "cure",
+    "all": true
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "wildfire": {
+  "name": "Wildfire",
+  "tier": 5,
+  "mp": 22,
+  "who": "D",
+  "school": "nature",
+  "range": 6,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "fire"
+   },
+   {
+    "op": "patch",
+    "kind": "fire",
+    "radius": 3,
+    "rounds": 3,
+    "dmgPct": 0.05,
+    "onlyTiles": "T"
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "tidal_wave": {
+  "name": "Tidal Wave",
+  "tier": 5,
+  "mp": 22,
+  "who": "D",
+  "school": "nature",
+  "range": 0,
+  "shape": "cone",
+  "targeting": "line",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "water"
+   },
+   {
+    "op": "push",
+    "tiles": 2
+   }
+  ],
+  "cast": 1,
+  "length": 5
+ },
+ "rebirth_tree": {
+  "name": "Rebirth Tree",
+  "tier": 5,
+  "mp": 22,
+  "who": "D",
+  "school": "nature",
+  "range": 1,
+  "shape": "single",
+  "targeting": "downed",
+  "effects": [
+   {
+    "op": "revive",
+    "pct": 40
+   }
+  ],
+  "cast": 1
+ },
+ "storm_of_ages": {
+  "name": "Storm of Ages",
+  "tier": 6,
+  "mp": 32,
+  "who": "D",
+  "school": "nature",
+  "range": 8,
+  "shape": "burst",
+  "targeting": "tile",
+  "effects": [
+   {
+    "op": "zoneTick",
+    "element": "shock",
+    "power": 0.5,
+    "rounds": 3
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "world_tree": {
+  "name": "World Tree",
+  "tier": 6,
+  "mp": 32,
+  "who": "D",
+  "school": "nature",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "hot",
+    "rounds": 3,
+    "total": 1.5
+   },
+   {
+    "op": "reviveOne",
+    "pct": 30,
+    "radius": 4
+   }
+  ],
+  "cast": 1,
+  "radius": 4
+ },
+ "beast_lord": {
+  "name": "Beast Lord",
+  "tier": 6,
+  "mp": 32,
+  "who": "D",
+  "school": "nature",
+  "range": 0,
+  "shape": "single",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "summon",
+    "keys": [
+     "wolf",
+     "bear",
+     "hawk"
+    ],
+    "count": 3
+   }
+  ],
+  "cast": 1
+ },
+ "ballad_of_revival": {
+  "name": "Ballad of Revival",
+  "tier": 5,
+  "mp": 22,
+  "who": "B",
+  "school": "song",
+  "range": 1,
+  "shape": "single",
+  "targeting": "downed",
+  "effects": [
+   {
+    "op": "revive",
+    "pct": 50
+   }
+  ],
+  "cast": 1
+ },
+ "thunderous_chorus": {
+  "name": "Thunderous Chorus",
+  "tier": 5,
+  "mp": 22,
+  "who": "B",
+  "school": "song",
+  "range": 0,
+  "shape": "selfArea",
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "damage",
+    "element": "sonic"
+   },
+   {
+    "op": "status",
+    "to": "enemies",
+    "id": "stun",
+    "rounds": 1,
+    "ai": 20
+   }
+  ],
+  "cast": 1,
+  "radius": 3
+ },
+ "blade_of_the_fallen": {
+  "name": "Blade of the Fallen",
+  "tier": 5,
+  "mp": 22,
+  "who": "S",
+  "school": "imbue",
+  "range": 1,
+  "shape": "single",
+  "targeting": "downed",
+  "effects": [
+   {
+    "op": "revive",
+    "pct": 50,
+    "costHpPct": 50
+   }
+  ],
+  "cast": 1
+ }
+}
