@@ -95,7 +95,8 @@ export const toUnit = (rec, opts = {}) => {
   if (hpB) { u.maxHp = Math.round(u.maxHp * (1 + hpB / 100)); u.hp = u.maxHp; }
   if (mpB && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + mpB / 100)); u.mp = u.maxMp; }
   u.bonusApplied = true;
-  if (rec.companion && COMP[rec.companion]) { Object.assign(u, structuredClone(COMP[rec.companion].unit ?? {})); u.companion = rec.companion; }
+  if (rec.companion && COMP[rec.companion]) { Object.assign(u, structuredClone(COMP[rec.companion].unit ?? {}), rec.upgraded ? structuredClone(COMP[rec.companion].upgradeUnit ?? {}) : {}); u.companion = rec.companion; }
+  u.woundCount = (rec.wounds ?? []).length;
   if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
   if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
   if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }
@@ -166,7 +167,9 @@ export function syncFromBattle(party, state, { fled = false } = {}) {
     r.mp = u.mp;
     if (u.fallen || m.fallen || (u.down && fled)) { r.fallen = true; r.hp = 0; }
     else { r.hp = u.down ? 1 : u.hp; r.fallen = false; }
+    if (u.woundCured) r.wounds = (m.wounds ?? []).slice(u.woundCured);
     if (u.woundNew && !r.fallen) {
+      m = { ...m, wounds: r.wounds ?? m.wounds };
       const w = [...(m.wounds ?? [])];
       if (w.length < 3) w.push(WOUND_ATTRS[(m.level + w.length + (u.hp | 0)) % WOUND_ATTRS.length]);
       r.wounds = w;

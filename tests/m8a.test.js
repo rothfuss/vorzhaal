@@ -17,7 +17,7 @@ for (const cls of ['mage', 'cleric', 'paladin']) {
     const all = ids(cls);
     assert.equal(all.length, 28);
     assert.deepEqual([1, 2, 3, 4].map((t) => all.filter((i) => SKILLS[i].tier === t).length), [8, 8, 7, 5]);
-    const OPS = new Set(['hit', 'hitAll', 'status', 'statusArea', 'heal', 'push', 'moveFar', 'charge', 'teleport', 'bladeDance', 'coup', 'concentrate', 'stabilize', 'imbue', 'song', 'sing', 'zone',
+    const OPS = new Set(['hit', 'hitAll', 'status', 'statusArea', 'heal', 'push', 'moveFar', 'charge', 'teleport', 'bladeDance', 'coup', 'concentrate', 'stabilize', 'reshape', 'martyr', 'siphon', 'plant', 'echo', 'moveTrap', 'palm', 'tempo', 'unleash', 'imbue', 'song', 'sing', 'zone',
       'shield', 'restoreMp', 'stopMove', 'grantSteps', 'bonusAction', 'cureSelf', 'strip', 'magic', 'teleportBehind', 'teleportAdj', 'hitArea', 'hitLine', 'transferHeal', 'summon', 'patch', 'terrain', 'pull', 'groundFx', 'imbueBurst', 'hitAndCast', 'dualCast', 'slay', 'reviveAll', 'interrupt']);
     for (const i of all) for (const e of SKILLS[i].effects ?? []) assert.ok(OPS.has(e.op), `${i}: ${e.op}`);
   });
@@ -153,10 +153,8 @@ test('Antimagic Ward cuts spell damage taken by 20%', () => {
   assert.ok(dmg(true) < dmg(false));
 });
 
-test('Mage stubs refuse: Reshape, Siphon, Delayed Blast, Spell Echo, Spell Mirror', () => {
-  for (const id of ['reshape', 'siphon', 'delayed_blast', 'spell_echo', 'spell_mirror']) assert.ok(SKILLS[id].stub, id);
-  const s = setup(H('mage'), [dummy('d')], { h: [5, 5], d: [8, 5] });
-  assert.match(rej(run(s, use('delayed_blast', { x: 8, y: 5 }))) ?? '', /not implemented/);
+test('Mage skills are live: Reshape, Siphon, Delayed Blast, Spell Echo, Spell Mirror', () => {
+  for (const id of ['reshape', 'siphon', 'delayed_blast', 'spell_echo', 'spell_mirror']) assert.ok(!SKILLS[id].stub, id); // built in M18
 });
 
 // ---- Cleric ----------------------------------------------------------------------------------------------
@@ -278,7 +276,7 @@ test("Heaven's Grace heals the lowest-HP ally each round; Avatar of Light double
 });
 
 test('Cleric stubs: Martyr refuses; Rite of Return and Soul Anchor are inert passives', () => {
-  assert.ok(SKILLS.martyr.stub);
+  assert.ok(!SKILLS.martyr.stub);
   for (const id of ['rite_of_return', 'soul_anchor', 'mace_training']) assert.ok(SKILLS[id].inert);
 });
 

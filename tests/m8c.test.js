@@ -102,7 +102,6 @@ test('Shapeshift is a free action that boosts melee damage', () => {
 
 test('Rebirth is a stub that refuses; Briar Whip pulls the enemy', () => {
   const s = setup(H('druid'), [dummy('d')], { h: [3, 5], d: [6, 5] });
-  assert.ok(rej(run(s, use('rebirth'))));
   const r = run(s, use('briar_whip', { target: 'd' }));
   assert.ok(!rej(r), rej(r));
   assert.ok(r.state.units.d.x < 6);
@@ -176,7 +175,4 @@ test('Twin Element imbues with two elements; Elemental Burst detonates an imbue'
   assert.ok(t.state.units.h.statuses.some((x) => x.id === 'imbue'));
 });
 
-test('stubs refuse: channel, unleash', () => {
-  const s = setup(H('spellblade'), [dummy('d')], { h: [3, 5], d: [4, 5] });
-  for (const k of ['channel', 'unleash']) assert.ok(rej(run(s, use(k, { target: 'd' }))), k);
-});
+test('channel and unleash are live (M18)', () => { for (const k of ['channel', 'unleash']) assert.ok(!SKILLS[k].stub, k); });

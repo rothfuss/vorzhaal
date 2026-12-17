@@ -824,10 +824,18 @@
   "tier": 2,
   "type": "active",
   "cd": 4,
-  "stub": "Needs hazard patches on tiles (M6).",
   "targeting": "tile",
   "range": 3,
-  "effects": [],
+  "effects": [
+   {
+    "op": "patch",
+    "kind": "caltrops",
+    "radius": 1,
+    "rounds": 4,
+    "dmgPct": 0.03,
+    "slow": 1
+   }
+  ],
   "class": "rogue"
  },
  "deft_defense": {
@@ -940,10 +948,13 @@
   "tier": 3,
   "type": "active",
   "cd": 3,
-  "stub": "Needs traps (M6).",
   "targeting": "tile",
   "range": 3,
-  "effects": [],
+  "effects": [
+   {
+    "op": "moveTrap"
+   }
+  ],
   "class": "rogue"
  },
  "mark_for_death": {
@@ -1117,8 +1128,14 @@
   "tier": 2,
   "type": "active",
   "class": "mage",
-  "stub": "Needs spell-shape choice in the cast command",
-  "_gen": true
+  "freeAction": true,
+  "cd": 3,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "reshape"
+   }
+  ]
  },
  "counterspell": {
   "name": "Counterspell",
@@ -1185,8 +1202,16 @@
   "tier": 2,
   "type": "active",
   "class": "mage",
-  "stub": "Needs enemy MP (enemy casters, M9)",
-  "_gen": true
+  "cd": 3,
+  "targeting": "enemy",
+  "range": 4,
+  "effects": [
+   {
+    "op": "siphon",
+    "cd": 2,
+    "mpPct": 25
+   }
+  ]
  },
  "elemental_study": {
   "name": "Elemental Study",
@@ -1205,8 +1230,15 @@
   "tier": 2,
   "type": "active",
   "class": "mage",
-  "stub": "Needs delayed effects (M4b)",
-  "_gen": true
+  "cd": 3,
+  "targeting": "tile",
+  "range": 6,
+  "effects": [
+   {
+    "op": "plant"
+   }
+  ],
+  "needsSpell": true
  },
  "elemental_attune": {
   "name": "Elemental Attune",
@@ -1290,8 +1322,15 @@
   "tier": 3,
   "type": "active",
   "class": "mage",
-  "stub": "Needs delayed effects (M4b)",
-  "_gen": true
+  "cd": 5,
+  "targeting": "tile",
+  "range": 6,
+  "effects": [
+   {
+    "op": "echo"
+   }
+  ],
+  "needsSpell": true
  },
  "antimagic_ward": {
   "name": "Antimagic Ward",
@@ -1384,8 +1423,17 @@
   "tier": 4,
   "type": "active",
   "class": "mage",
-  "stub": "Needs enemy spells (M9)",
-  "_gen": true
+  "once": true,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "mirror",
+    "rounds": 99,
+    "buff": true
+   }
+  ]
  },
  "turn_undead": {
   "name": "Turn Undead",
@@ -1655,8 +1703,14 @@
   "tier": 3,
   "type": "active",
   "class": "cleric",
-  "stub": "Needs Wounds (D29)",
-  "_gen": true
+  "cd": 6,
+  "targeting": "ally",
+  "range": 1,
+  "effects": [
+   {
+    "op": "martyr"
+   }
+  ]
  },
  "divine_intervention": {
   "name": "Divine Intervention",
@@ -2788,8 +2842,14 @@
   "tier": 1,
   "type": "active",
   "class": "bard",
-  "stub": "Needs initiative reordering within a round",
-  "_gen": true
+  "cd": 3,
+  "targeting": "ally",
+  "range": 6,
+  "effects": [
+   {
+    "op": "tempo"
+   }
+  ]
  },
  "anthem": {
   "name": "Anthem",
@@ -3126,8 +3186,17 @@
   "tier": 4,
   "type": "active",
   "class": "bard",
-  "stub": "Needs the Charm status",
-  "_gen": true
+  "once": true,
+  "targeting": "enemy",
+  "range": 5,
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "charm",
+    "rounds": 1
+   }
+  ]
  },
  "legend": {
   "name": "Legend",
@@ -3380,8 +3449,16 @@
   "tier": 3,
   "type": "active",
   "class": "monk",
-  "stub": "Needs delayed effects (M4b)",
-  "_gen": true
+  "once": true,
+  "targeting": "enemy",
+  "range": 1,
+  "effects": [
+   {
+    "op": "palm",
+    "rounds": 3,
+    "scale": 4
+   }
+  ]
  },
  "cloud_step": {
   "name": "Cloud Step",
@@ -3837,8 +3914,22 @@
   "tier": 3,
   "type": "active",
   "class": "druid",
-  "stub": "Needs the Fallen state (D28)",
-  "_gen": true
+  "once": true,
+  "targeting": "downed",
+  "range": 1,
+  "effects": [
+   {
+    "op": "magic",
+    "tier": 3,
+    "shape": "single",
+    "effects": [
+     {
+      "op": "revive",
+      "pct": 40
+     }
+    ]
+   }
+  ]
  },
  "shapeshift": {
   "name": "Shapeshift",
@@ -4317,8 +4408,17 @@
   "tier": 3,
   "type": "active",
   "class": "spellblade",
-  "stub": "Needs enemy spells (M9)",
-  "_gen": true
+  "cd": 5,
+  "targeting": "self",
+  "effects": [
+   {
+    "op": "status",
+    "to": "self",
+    "id": "channel",
+    "rounds": 3,
+    "buff": true
+   }
+  ]
  },
  "dual_cast": {
   "name": "Dual Cast",
@@ -4483,8 +4583,15 @@
   "tier": 4,
   "type": "active",
   "class": "spellblade",
-  "stub": "Needs spell storage in the weapon",
-  "_gen": true
+  "once": true,
+  "targeting": "enemy",
+  "range": 1,
+  "effects": [
+   {
+    "op": "unleash",
+    "scale": 1.2
+   }
+  ]
  },
  "eclipse_edge": {
   "name": "Eclipse Edge",

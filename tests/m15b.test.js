@@ -38,3 +38,14 @@ test('personal quests upgrade the four passives', () => {
   assert.equal(R.companionUnitFlags(m('isolde')).muse, 0.04);
   assert.equal(R.companionUnitFlags(m('aldric')).free.raise, 2);
 });
+
+test('upgraded companions carry their upgrade into battle units (toUnit)', async () => {
+  const { toUnit } = await import('../src/engine/party.js');
+  const g = fresh(); R.recruit(g, 'brannoch'); R.recruit(g, 'isolde'); R.recruit(g, 'kesh');
+  const find = (c) => [...g.party, ...g.reserve].find((m) => m.companion === c);
+  assert.equal(toUnit(find('brannoch')).stonewall, true);
+  for (const c of ['brannoch', 'isolde', 'kesh']) find(c).upgraded = true;
+  assert.equal(toUnit(find('brannoch')).stonewall, 0.3);
+  assert.equal(toUnit(find('isolde')).muse, 0.04);
+  assert.equal(toUnit(find('kesh')).startSummon, 'bear');
+});

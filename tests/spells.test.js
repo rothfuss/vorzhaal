@@ -354,10 +354,7 @@ test('Spellblade edge spells imbue the weapon; Arcane Surge adds Steps and spell
   assert.ok(r2.state.units.h.statuses.some((x) => x.id === 'surge' && x.spellPct === 25));
 });
 
-test('stub spells refuse to run', () => {
-  const s = setup(withSpells('mage', ['gate_step']), [dummy('d')], { h: [5, 5], d: [9, 5] });
-  assert.match(run(s, cast('gate_step', { x: 6, y: 5 })).events[0].reason, /not implemented/);
-});
+test('no spell is a stub any more', () => { for (const [id, k] of Object.entries(SPELLS)) assert.ok(!k.stub, id); });
 
 test('spell damage that downs a unit fires unitDowned and combat can end on a spell', () => {
   const weak = dummy('d'); weak.hp = 3;

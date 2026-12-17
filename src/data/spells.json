@@ -228,7 +228,15 @@
   "mp": 15,
   "who": "MS",
   "school": "arcane",
-  "stub": "teleport with ally carry"
+  "range": 6,
+  "targeting": "tile",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "gateStep",
+    "range": 6
+   }
+  ]
  },
  "wall_of_fire": {
   "name": "Wall of Fire",
@@ -236,7 +244,19 @@
   "mp": 15,
   "who": "M",
   "school": "arcane",
-  "stub": "tile hazards"
+  "range": 6,
+  "targeting": "line",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "patch",
+    "shape": "line",
+    "length": 3,
+    "kind": "firewall",
+    "rounds": 3,
+    "dmgPct": 0.08
+   }
+  ]
  },
  "mend": {
   "name": "Mend",
@@ -506,7 +526,18 @@
   "mp": 3,
   "who": "DR",
   "school": "nature",
-  "stub": "needs beast tags on enemies"
+  "range": 5,
+  "targeting": "enemy",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "sleep",
+    "rounds": 1,
+    "tag": "beast"
+   }
+  ]
  },
  "stone_skin": {
   "name": "Stone Skin",
@@ -636,7 +667,17 @@
   "mp": 15,
   "who": "D",
   "school": "nature",
-  "stub": "summoned units"
+  "range": 0,
+  "targeting": "self",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "summon",
+    "key": "elemental",
+    "count": 1,
+    "rounds": 4
+   }
+  ]
  },
  "earthquake": {
   "name": "Earthquake",
@@ -843,7 +884,17 @@
   "mp": 15,
   "who": "B",
   "school": "song",
-  "stub": "charm status"
+  "range": 5,
+  "targeting": "enemy",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "status",
+    "to": "target",
+    "id": "charm",
+    "rounds": 1
+   }
+  ]
  },
  "fire_edge": {
   "name": "Fire Edge",
@@ -974,7 +1025,16 @@
   "mp": 10,
   "who": "S",
   "school": "imbue",
-  "stub": "release imbue as area"
+  "range": 0,
+  "targeting": "self",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "imbueBurst",
+    "tier": 3,
+    "radius": 1
+   }
+  ]
  },
  "elemental_weapon": {
   "name": "Elemental Weapon",
@@ -982,7 +1042,15 @@
   "mp": 15,
   "who": "S",
   "school": "imbue",
-  "stub": "two-element imbue"
+  "range": 0,
+  "targeting": "self",
+  "shape": "single",
+  "effects": [
+   {
+    "op": "imbueTwin",
+    "rounds": 4
+   }
+  ]
  },
  "arcane_surge": {
   "name": "Arcane Surge",
@@ -1148,7 +1216,8 @@
   "targeting": "downed",
   "effects": [
    {
-    "fallen": true, "op": "revive",
+    "fallen": true,
+    "op": "revive",
     "pct": 50
    }
   ],
@@ -1203,7 +1272,8 @@
   "targeting": "self",
   "effects": [
    {
-    "fallen": true, "op": "reviveAll",
+    "fallen": true,
+    "op": "reviveAll",
     "pct": 25,
     "radius": 4
    }

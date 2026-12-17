@@ -62,7 +62,7 @@ export const occupiedSet = (s, except) =>
   new Set(Object.values(s.units).filter((u) => !u.down && u.id !== except).map((u) => `${u.x},${u.y}`));
 
 export function checkEnd(s) {
-  const alive = (side) => Object.values(s.units).some((u) => u.side === side && !u.down);
+  const alive = (side) => Object.values(s.units).some((u) => (u.charmedFrom ?? u.side) === side && !u.down); // a charmed unit still counts for its own side
   if (!alive('enemy')) return 'victory';
   if (!alive('party')) return 'defeat';
   return null;
@@ -128,6 +128,10 @@ export function applyStatus(s, rng, src, tgt, spec, events) {
   }
   if (tgt.casting && ['stun', 'sleep', 'silence'].includes(spec.id)) interruptCast(tgt, events, spec.id);
   if (spec.id === 'fear') spec = { toHit: -25, steps: -2, ...spec };
+  if (spec.id === 'charm') { // Charmed units fight for the caster's side until the status ends; bosses are immune
+    if (tgt.boss || tgt.side === src.side) { events.push({ type: 'statusResisted', unit: tgt.id, status: 'charm', why: tgt.boss ? 'boss' : 'ally' }); return false; }
+    tgt.charmedFrom ??= tgt.side; tgt.side = src.side;
+  }
   let rounds = spec.rounds;
   if (rounds && powerCtx.unit === src.id && powerCtx.dur && spec.buff !== false) rounds += powerCtx.dur;
   if (spec.id === 'stun') {
@@ -273,6 +277,18 @@ function beginTurn(s, events) {
   if (!u.down && hasStatus(u, 'burning')) dot(s, u, 0.04, 'burning', events);
   if (!u.down && hasStatus(u, 'bleed')) dot(s, u, 0.02 + 0.02 * u.lastMoved, 'bleed', events);
   if (!u.down) triggerPatches(ops, s, u, u.x, u.y, events, true);
+  // Planted spells (Delayed Blast, Spell Echo) go off at the start of the owner's next turn.
+  if (!u.down && s.delayed?.some((d) => d.kind === 'spell' && d.owner === u.id && d.round < s.round)) {
+    const due = s.delayed.filter((d) => d.kind === 'spell' && d.owner === u.id && d.round < s.round);
+    s.delayed = s.delayed.filter((d) => !due.includes(d));
+    for (const d of due) {
+      if (u.down) break;
+      if (d.power !== 1) addStatus(u, { id: 'power', mult: d.power, rounds: 1, src: u.id });
+      runSpell(ops, s, CURRNG, u, SPELLS[d.spell], { unit: u.id, spell: d.spell, x: d.x, y: d.y, target: d.target }, events);
+      removeStatus(u, 'power');
+      events.push({ type: 'spellReleased', unit: u.id, spell: d.spell });
+    }
+  }
   u.lastMoved = 0;
   s.stepsLeft = effSteps(u);
   if (hasStatus(u, 'root')) s.stepsLeft = 0;
@@ -305,6 +321,7 @@ function beginTurn(s, events) {
 function endTurnTick(u) {
   for (const st of u.statuses) if (!st.untilTurn) st.rounds -= 1;
   u.statuses = u.statuses.filter((st) => st.rounds > 0);
+  if (u.charmedFrom && !u.statuses.some((st) => st.id === 'charm')) { u.side = u.charmedFrom; delete u.charmedFrom; }
 }
 
 // ---- hit resolution -----------------------------------------------------------------------------
@@ -828,7 +845,11 @@ export function applyCommand(prev, cmd) {
     const k = SPELLS[cmd.spell];
     const why = canCast(s, u, cmd.spell, cmd);
     if (why) return fail(why);
-    const cost = mpCost(s, u, k);
+    let kUse = k, extra = 0;
+    if (cmd.shape && hasStatus(u, 'reshape') && ['burst', 'line', 'cone'].includes(k.shape) && ['burst', 'line', 'cone'].includes(cmd.shape) && cmd.shape !== k.shape) {
+      kUse = { ...k, shape: cmd.shape, radius: k.radius ?? 1, length: k.length ?? 4 }; extra = 1; removeStatus(u, 'reshape');
+    }
+    const cost = mpCost(s, u, k) + extra;
     const fk = freeKey(u, k); if (fk) (u.freeUsed ??= []).push(fk);
     spend(s);
     if (u.mp >= cost) u.mp -= cost;
@@ -844,7 +865,8 @@ export function applyCommand(prev, cmd) {
       return finish();
     }
     powerCtx.unit = u.id; powerCtx.mult = skillMods(u, cmd.spell).power; powerCtx.dur = skillMods(u, cmd.spell).dur;
-    runSpell(ops, s, rng, u, k, cmd, events);
+    runSpell(ops, s, rng, u, kUse, cmd, events);
+    if (k.effects.some((e) => e.op === 'damage') && ['enemy', 'tile'].includes(k.targeting)) u.stored = [...(u.stored ?? []), cmd.spell].slice(-3);
     creditUse(s, u, cmd.spell, cmd, events);
     if (pAny(u, 'resonance')) addStatus(u, { id: 'resonance', rounds: 2, dmgNext: 0.25, src: u.id });
     return finish();
@@ -890,6 +912,15 @@ export function applyCommand(prev, cmd) {
           if (s.round >= ENRAGE_ROUND) {
             if (s.round === ENRAGE_ROUND) events.push({ type: 'enrage', round: s.round });
             for (const x of Object.values(s.units)) if (x.side === 'enemy') x.enrage = 1 + 0.15 * (s.round - ENRAGE_ROUND + 1);
+          }
+          // Quivering Palm: delayed strikes land when due.
+          if (s.delayed?.some((d) => d.kind === 'palm' && s.round >= d.due)) {
+            const due = s.delayed.filter((d) => d.kind === 'palm' && s.round >= d.due);
+            s.delayed = s.delayed.filter((d) => !due.includes(d));
+            for (const d of due) {
+              const o = s.units[d.owner], t = s.units[d.target];
+              if (o && t && !o.down && !t.down) resolveHit(s, rng, o, t, events, { scale: d.scale, autoHit: true, dmgMult: t.boss ? 0.5 : 1, skill: 'quivering_palm' });
+            }
           }
           // D28: a Downed party member who is not revived within 3 rounds becomes Fallen.
           for (const x of Object.values(s.units)) if (x.side === 'party' && x.down && !x.fallen && !hasStatus(x, 'stabilized')) {

@@ -16,11 +16,9 @@ test('Rogue has exactly 28 skills, split 8/8/7/5 by tier', () => {
   assert.deepEqual([1, 2, 3, 4].map((t) => Object.values(SKILLS).filter((k) => k.class === 'rogue' && k.tier === t).length), [8, 8, 7, 5]);
 });
 
-test('stubs are flagged and refuse to run: Quick Hands, Caltrops, Deft Defense, Trap Master', () => {
-  for (const id of ['quick_hands', 'caltrops', 'deft_defense', 'trap_master']) assert.ok(SKILLS[id].stub, id);
-  const s = setup([dummy('d')], { h: [5, 5], d: [6, 5] });
-  assert.match(applyCommand(s, use('caltrops', { x: 6, y: 5 })).events[0].reason, /not implemented/);
-  assert.match(applyCommand(s, use('trap_master', { x: 6, y: 5 })).events[0].reason, /not implemented/);
+test('Quick Hands and Deft Defense stay stubs (items, zone of control); Caltrops and Trap Master are live', () => {
+  for (const id of ['quick_hands', 'deft_defense']) assert.ok(SKILLS[id].stub, id);
+  for (const id of ['caltrops', 'trap_master']) assert.ok(!SKILLS[id].stub, id);
 });
 
 test('Slip Strike: hit, then step to the far side of the target', () => {

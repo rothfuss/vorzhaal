@@ -2,6 +2,7 @@
 // Tiers 5 and 6 are cast-time spells (k.cast = 1): they resolve at the start of the caster's next turn (M4b, doc 55).
 import SPELLS_DATA from '../data/spells.json' with { type: 'json' };
 import { dist, hasStatus, unitsNear, pSum, pAny, skillMods, spellFx } from './skills.js';
+import { TILES } from './grid.js';
 
 import ENEMY_DATA from '../data/enemies.json' with { type: 'json' };
 
@@ -125,6 +126,12 @@ export function canCast(s, u, id, cmd) {
   const cost = mpCost(s, u, k);
   if (u.mp < cost && !(pAny(u, 'manaOverflow') && u.hp > (cost - u.mp) * 2)) return 'not enough MP';
   const tgt = cmd.target ? s.units[cmd.target] : null;
+  if (k.effects?.some((e) => e.op === 'imbueBurst') && !hasStatus(u, 'imbue')) return 'needs an imbue';
+  if (k.effects?.some((e) => e.op === 'gateStep')) {
+    const occupied = Object.values(s.units).some((x) => !x.down && x.id !== u.id && x.x === cmd.x && x.y === cmd.y);
+    const ch = s.rows[cmd.y]?.[cmd.x];
+    if (!ch || occupied || TILES[ch].cost === Infinity) return 'blocked tile';
+  }
   switch (k.targeting) {
     case 'enemy':
       if (!tgt || tgt.down || tgt.side === u.side) return 'invalid target';

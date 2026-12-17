@@ -59,6 +59,10 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
         });
         const strike = (t, e) => {
           if (t.down) return;
+          if (t.side !== u.side && hasStatus(t, 'mirror') && !e.reflected && t.id !== u.id) { // Spell Mirror: bounce the first hostile spell back
+            removeStatus(t, 'mirror'); events.push({ type: 'reflected', unit: t.id, from: u.id, spell: k.id });
+            return strike(u, { ...e, reflected: true });
+          }
           if (e.evilOnly && !evilOf(t)) return;
           const idx = k.shape === 'chain' ? foes.indexOf(t) : 0;
           let d = spellDamage(u, k, e, t, rng, { chainIndex: idx, power, terrain });

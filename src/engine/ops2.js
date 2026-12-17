@@ -264,8 +264,9 @@ export function runExtraOp(ctx, s, rng, u, k, e, cmd, events, st = {}) {
     }
     case 'imbueBurst': {
       const im = statusOf(u, 'imbue');
+      if (!im) return 'abort';
       const pk = { name: k.name, tier: e.tier ?? 2, shape: 'burst', radius: e.radius ?? 1, mp: 0, school: 'skill', effects: [{ op: 'damage', element: im.element, ff: false }] };
-      runSpell(ctx, s, rng, u, pk, { ...cmd, x: cmd.x, y: cmd.y }, events);
+      runSpell(ctx, s, rng, u, pk, { ...cmd, x: cmd.x ?? u.x, y: cmd.y ?? u.y }, events);
       removeStatus(u, 'imbue');
       return true;
     }
@@ -286,6 +287,78 @@ export function runExtraOp(ctx, s, rng, u, k, e, cmd, events, st = {}) {
       }
       return true;
     }
+    case 'moveTrap': { // Trap Master: pick up an adjacent trap and put it down within range
+      const tr = (s.patches ?? []).find((q) => (q.once || ['snare', 'caltrops', 'trap'].includes(q.kind)) && Math.abs(q.x - u.x) + Math.abs(q.y - u.y) <= 1);
+      if (!tr || cmd.x === undefined || !inGrid(g, cmd.x, cmd.y) || TILES[g.rows[cmd.y][cmd.x]].cost === Infinity) return 'abort';
+      tr.x = cmd.x; tr.y = cmd.y; events.push({ type: 'trapMoved', unit: u.id, x: cmd.x, y: cmd.y });
+      return true;
+    }
+    case 'siphon': { // enemy casters have no MP, so Siphon delays their abilities and refills ours
+      if (!tgt || tgt.down || !(tgt.abilities?.length)) return 'abort';
+      for (const a of tgt.abilities) tgt.cooldowns[a] = (tgt.cooldowns[a] ?? 0) + e.cd;
+      u.mp = Math.min(u.maxMp, u.mp + Math.round(u.maxMp * e.mpPct / 100));
+      events.push({ type: 'siphoned', unit: u.id, target: tgt.id });
+      return true;
+    }
+    case 'plant': case 'echo': { // Delayed Blast / Spell Echo: cast stored for the owner's next turn
+      const sp = SPELLS[cmd.spell];
+      if (!sp || !u.spells?.includes(cmd.spell)) return 'abort';
+      if (e.op === 'plant' && (sp.targeting !== 'tile' || cmd.x === undefined || Math.abs(cmd.x - u.x) + Math.abs(cmd.y - u.y) > sp.range)) return 'abort';
+      if (e.op === 'echo' && sp.cast) return 'abort';
+      const cost = mpCost(s, u, sp); if (u.mp < cost) return 'abort';
+      u.mp -= cost;
+      events.push({ type: 'spellCast', unit: u.id, spell: cmd.spell, mp: cost, target: cmd.target, x: cmd.x, y: cmd.y });
+      if (e.op === 'echo') runSpell(ctx, s, rng, u, sp, { ...cmd, unit: u.id }, events);
+      (s.delayed ??= []).push({ kind: 'spell', owner: u.id, spell: cmd.spell, x: cmd.x, y: cmd.y, target: cmd.target, round: s.round, power: e.op === 'echo' ? 0.5 : 1 });
+      events.push({ type: 'spellPlanted', unit: u.id, spell: cmd.spell, x: cmd.x, y: cmd.y });
+      return true;
+    }
+    case 'palm': { // Quivering Palm: a delayed strike lands after 3 rounds
+      if (!tgt || tgt.down) return 'abort';
+      (s.delayed ??= []).push({ kind: 'palm', owner: u.id, target: tgt.id, due: s.round + (e.rounds ?? 3), scale: e.scale ?? 4 });
+      events.push({ type: 'palmPlanted', unit: u.id, target: tgt.id });
+      return true;
+    }
+    case 'martyr': { // Martyr: take an ally's Wound, heal them fully
+      if (!tgt || tgt.down || tgt.id === u.id || !(tgt.woundCount > 0)) return 'abort';
+      tgt.hp = tgt.maxHp; tgt.woundCount -= 1; tgt.woundCured = (tgt.woundCured ?? 0) + 1; u.woundNew = true;
+      events.push({ type: 'martyr', unit: u.id, target: tgt.id });
+      return true;
+    }
+    case 'tempo': { // one ally who has not yet acted moves up to act right after us
+      if (!tgt || tgt.down || tgt.id === u.id) return 'abort';
+      const ia = s.order.indexOf(u.id), it = s.order.indexOf(tgt.id);
+      if (it <= ia) return 'abort';
+      s.order.splice(it, 1); s.order.splice(ia + 1, 0, tgt.id);
+      events.push({ type: 'tempo', unit: u.id, target: tgt.id });
+      return true;
+    }
+    case 'gateStep': { // teleport up to 6 tiles, carrying one adjacent ally
+      if (cmd.x === undefined || !inGrid(g, cmd.x, cmd.y) || Math.abs(cmd.x - u.x) + Math.abs(cmd.y - u.y) > (e.range ?? 6)) return 'abort';
+      const occupied = Object.values(s.units).some((x) => !x.down && x.id !== u.id && x.x === cmd.x && x.y === cmd.y);
+      if (occupied || TILES[g.rows[cmd.y][cmd.x]].cost === Infinity) return 'abort';
+      const ally = Object.values(s.units).filter((x) => x.side === u.side && !x.down && x.id !== u.id && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) === 1).sort((a, b) => a.id.localeCompare(b.id))[0];
+      events.push({ type: 'moved', unit: u.id, from: { x: u.x, y: u.y }, to: { x: cmd.x, y: cmd.y }, cost: 0, teleport: true });
+      u.x = cmd.x; u.y = cmd.y;
+      if (ally) { const spot = nearestFree(s, g, u, u); if (spot) { events.push({ type: 'moved', unit: ally.id, from: { x: ally.x, y: ally.y }, to: spot, cost: 0, teleport: true }); ally.x = spot.x; ally.y = spot.y; } }
+      return true;
+    }
+    case 'unleash': { // Unleash: weapon strike plus the last three damage spells you cast, released together
+      if (!tgt || tgt.down) return 'abort';
+      ctx.resolveHit(s, rng, u, tgt, events, { scale: e.scale ?? 1, skill: cmd.skill });
+      for (const id of (u.stored ?? []).slice(-3)) {
+        if (tgt.down) break;
+        const sp = SPELLS[id]; if (!sp) continue;
+        runSpell(ctx, s, rng, u, { ...sp, mp: 0, cast: 0 }, { unit: u.id, spell: id, target: tgt.id, x: tgt.x, y: tgt.y }, events);
+      }
+      u.stored = [];
+      return true;
+    }
+    case 'imbueTwin': {
+      ctx.applyStatus(s, rng, u, u, { id: 'imbue', element: cmd.element ?? 'fire', element2: cmd.element2 ?? 'shock', bonusPct: 0.3, rounds: e.rounds ?? 4 }, events);
+      return true;
+    }
+    case 'reshape': addStatus(u, { id: 'reshape', rounds: 2, buff: true, src: u.id }); return true;
     default: return false;
   }
 }
