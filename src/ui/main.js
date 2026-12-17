@@ -341,13 +341,13 @@ function gearUi() {
   const line = (txt, btns = []) => { const d = document.createElement('div'); d.textContent = txt + ' '; for (const [l, fn, dis] of btns) { const b = document.createElement('button'); b.textContent = l; b.disabled = !!dis; b.onclick = fn; d.append(b); } g.append(d); };
   const refresh2 = () => { campUi(); gearUi(); };
   for (const m of game.party) {
-    line(`${m.name}: ` + ['weapon', 'body', 'offhand', 'trinket'].map((s) => `${s} ${m.equip?.[s]?.name ?? '-'}`).join(' | '),
-      ['weapon', 'body', 'offhand', 'trinket'].filter((s) => m.equip?.[s]).map((s) => [`x ${s}`, () => { V.unequip(game, m.id, s); refresh2(); }]));
+    line(`${m.name}: ` + I.SLOTS.map((s) => `${s} ${m.equip?.[s]?.name ?? '-'}`).join(' | '),
+      I.SLOTS.filter((s) => m.equip?.[s]).map((s) => [`x ${s}`, () => { V.unequip(game, m.id, s); refresh2(); }]));
   }
-  line(`Stash (${(game.inventory ?? []).length}/${V.INV_CAP}):`);
+  line(`Stash (${(game.inventory ?? []).length}/${V.INV_CAP}):`, [['sort', () => { V.sortStash(game); refresh2(); }]]);
   for (const it of game.inventory ?? []) {
     line(`  ${it.name} [${it.rarity}] ${it.value}g`, [
-      ...game.party.map((m) => { const bad = I.equipCheck(m.equip, it, m.cls); return [m.name.slice(0, 3), () => { const r = V.equipItem(game, m.id, it.id); if (!r.ok) log(r.reason); refresh2(); }, bad]; }),
+      ...game.party.map((m) => { const bad = I.equipCheck(m.equip, it, m.cls); return [m.name.slice(0, 3) + (bad ? '' : ` (${V.compareText(V.compare(game, m.id, it.id))})`), () => { const r = V.equipItem(game, m.id, it.id); if (!r.ok) log(r.reason); refresh2(); }, bad]; }),
       ...(shopTown ? [[`sell ${I.sellPrice(it)}g`, () => { V.sellItem(game, it.id); refresh2(); worldDraw(); }]] : []),
     ]);
   }

@@ -14,7 +14,7 @@ for (let i = 0; i < N; i++) {
     const t = A.walkTo(g, id); fights += t.wins;
     if (!t.arrived) { ok = false; why = `walk to ${id}${t.lost ? ' (lost)' : ''}`; break; }
     const c = A.clearSite(g, id); fights += c.wins;
-    if (!c.ok) { ok = false; why = `${id}: ${c.reason}`; break; }
+    if (!c.ok) { ok = false; why = `${id}: ${c.reason} at fight ${c.step}`; break; }
   }
   const lv = g.party.map((m) => m.level).join(',');
   console.log(`run ${i + 1}: ${ok ? 'CLEARED' : 'FAILED ' + why}  fights ${fights}  levels ${lv}  gold ${g.world.gold}  steps ${g.world.steps}`);

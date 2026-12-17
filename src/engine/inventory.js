@@ -1,5 +1,6 @@
 // Party inventory, equipping, selling, shops and loot drops (M13). Items are plain JSON so they save with the game.
 import { createRng } from './rng.js';
+import { toUnit } from './party.js';
 import { generate, rollRarity, equipCheck, slotOf, sellPrice, stock, SLOTS } from './items.js';
 
 export const INV_CAP = 60;
@@ -60,4 +61,20 @@ export function rollDrops(game, enc, rng, { cleared = false } = {}) {
   if (enc.kind === 'boss') { give(rollRarity(rng, { min: 'fine', boss: true })); give(rollRarity(rng, { min: 'fine', boss: true })); }
   if (cleared) give(rollRarity(rng, { min: 'fine' }));
   return out;
+}
+
+// Stat comparison (doc 65): what would change if this member equipped the item? Differences of the numbers a player cares about.
+export function compare(game, memberId, itemId) {
+  const m = member(game, memberId), it = inv(game).find((x) => x.id === itemId);
+  if (!m || !it) return null;
+  const slot = slotOf(it), now = toUnit(m), next = toUnit({ ...m, equip: { ...(m.equip ?? {}), [slot]: it } });
+  const d = (k) => Math.round(((next[k] ?? 0) - (now[k] ?? 0)) * 100) / 100;
+  return { slot, damage: d('weaponBase'), armor: d('armorReduction'), shield: d('shield'), steps: d('steps'), range: d('range'), crit: d('critBonus'), resist: d('statusResistBonus'), luck: d('luck'), leech: d('leechPct') };
+}
+export const compareText = (c) => c ? Object.entries(c).filter(([k, v]) => k !== 'slot' && v).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(', ') || 'no change' : '';
+// Party stash order: by slot, then best first (tier, then value).
+export function sortStash(game) {
+  const order = (it) => SLOTS.indexOf(slotOf(it));
+  game.inventory = inv(game).slice().sort((a, b) => order(a) - order(b) || b.tier - a.tier || b.value - a.value || a.name.localeCompare(b.name));
+  return game.inventory;
 }

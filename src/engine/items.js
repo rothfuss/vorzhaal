@@ -3,25 +3,25 @@ import { createRng } from './rng.js';
 import { stepsFor } from './units.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 
-export const SLOTS = ['weapon', 'body', 'offhand', 'trinket'];
+export const SLOTS = ['weapon', 'body', 'offhand', 'head', 'hands', 'feet', 'trinket', 'ring'];
 export const TWO_HANDED = new Set(['great', 'staff', 'bow', 'crossbow', 'spear']);
 export const MATERIALS = {
   wood: { tier: 1, value: 0.8, name: 'Wooden' }, copper: { tier: 1, value: 1, name: 'Copper' }, iron: { tier: 2, value: 2, name: 'Iron' },
   steel: { tier: 3, value: 4, name: 'Steel' }, silver: { tier: 3, value: 5, name: 'Silver', undead: 0.25 }, mithril: { tier: 4, value: 8, name: 'Mithril', light: true },
   dragonbone: { tier: 5, value: 13, name: 'Dragonbone' }, starmetal: { tier: 6, value: 22, name: 'Starmetal' },
 };
-export const BASE_VALUE = { dagger: 20, sword: 40, axe: 45, mace: 40, spear: 40, great: 80, staff: 30, bow: 50, crossbow: 70, sling: 15, unarmed: 0, cloth: 20, leather: 40, chain: 80, plate: 160, shield: 40, charm: 60 };
-const NAMES = { dagger: 'Dagger', sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', great: 'Greatsword', staff: 'Staff', bow: 'Bow', crossbow: 'Crossbow', sling: 'Sling', cloth: 'Robe', leather: 'Leather Armor', chain: 'Chain Mail', plate: 'Plate Armor', shield: 'Shield', charm: 'Charm' };
+export const BASE_VALUE = { dagger: 20, sword: 40, axe: 45, mace: 40, spear: 40, great: 80, staff: 30, bow: 50, crossbow: 70, sling: 15, unarmed: 0, cloth: 20, leather: 40, chain: 80, plate: 160, shield: 40, charm: 60, helm: 40, gloves: 30, boots: 30, ring: 60 };
+const NAMES = { dagger: 'Dagger', sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', great: 'Greatsword', staff: 'Staff', bow: 'Bow', crossbow: 'Crossbow', sling: 'Sling', cloth: 'Robe', leather: 'Leather Armor', chain: 'Chain Mail', plate: 'Plate Armor', shield: 'Shield', charm: 'Charm', helm: 'Helm', gloves: 'Gloves', boots: 'Boots', ring: 'Ring' };
 export const PROPS = {
-  keen: { name: 'Keen', slots: ['weapon', 'trinket'] }, flaming: { name: 'Flaming', slots: ['weapon'] }, frosted: { name: 'Frosted', slots: ['weapon'] },
-  venomous: { name: 'Venomous', slots: ['weapon'] }, blessed: { name: 'Blessed', slots: ['weapon'] }, vampiric: { name: 'Vampiric', slots: ['weapon', 'trinket'] },
-  swift: { name: 'Swift', slots: ['weapon', 'body', 'trinket'] }, sturdy: { name: 'Sturdy', slots: ['body', 'offhand', 'trinket'] },
-  warded: { name: 'Warded', slots: ['body', 'offhand', 'trinket'] }, lucky: { name: 'Lucky', slots: ['body', 'trinket'] },
+  keen: { name: 'Keen', slots: ['weapon', 'trinket', 'ring', 'hands'] }, flaming: { name: 'Flaming', slots: ['weapon'] }, frosted: { name: 'Frosted', slots: ['weapon'] },
+  venomous: { name: 'Venomous', slots: ['weapon'] }, blessed: { name: 'Blessed', slots: ['weapon'] }, vampiric: { name: 'Vampiric', slots: ['weapon', 'trinket', 'ring'] },
+  swift: { name: 'Swift', slots: ['weapon', 'body', 'trinket', 'ring', 'feet'] }, sturdy: { name: 'Sturdy', slots: ['body', 'offhand', 'trinket', 'ring', 'head', 'hands', 'feet'] },
+  warded: { name: 'Warded', slots: ['body', 'offhand', 'trinket', 'ring', 'head'] }, lucky: { name: 'Lucky', slots: ['body', 'trinket', 'ring', 'head', 'feet'] },
 };
 export const RARITY = ['common', 'fine', 'rare', 'unique'];
 const WEAPONS = ['dagger', 'sword', 'axe', 'mace', 'spear', 'great', 'staff', 'bow', 'crossbow', 'sling'];
 const ARMORS = ['cloth', 'leather', 'chain', 'plate'];
-const SLOT_OF = (base) => WEAPONS.includes(base) || base === 'unarmed' ? 'weapon' : ARMORS.includes(base) ? 'body' : base === 'shield' ? 'offhand' : 'trinket';
+const SLOT_OF = (base) => WEAPONS.includes(base) || base === 'unarmed' ? 'weapon' : ARMORS.includes(base) ? 'body' : base === 'shield' ? 'offhand' : { helm: 'head', gloves: 'hands', boots: 'feet', ring: 'ring' }[base] ?? 'trinket';
 export const slotOf = (item) => SLOT_OF(item.base);
 
 export const itemValue = (it) => Math.round(BASE_VALUE[it.base] * MATERIALS[it.material].value * (1 + 0.6 * it.props.length));
@@ -39,10 +39,10 @@ export function rollRarity(rng, { min = 'common', boss = false } = {}) {
 }
 // Build one item. `unique` rolls as Rare (hand-made uniques are not authored yet).
 export function generate(rng, { level = 1, slot, base, rarity = 'common', id } = {}) {
-  slot ??= rng.pick(['weapon', 'weapon', 'body', 'body', 'offhand', 'trinket']);
-  base ??= slot === 'weapon' ? rng.pick(WEAPONS) : slot === 'body' ? rng.pick(ARMORS) : slot === 'offhand' ? 'shield' : 'charm';
+  slot ??= rng.pick(['weapon', 'weapon', 'body', 'body', 'offhand', 'trinket', 'head', 'hands', 'feet', 'ring']);
+  base ??= slot === 'weapon' ? rng.pick(WEAPONS) : slot === 'body' ? rng.pick(ARMORS) : slot === 'offhand' ? 'shield' : { head: 'helm', hands: 'gloves', feet: 'boots', ring: 'ring' }[slot] ?? 'charm';
   const material = rng.pick(materialsFor(level));
-  let n = { common: 0, fine: 1, rare: 2, unique: 2 }[rarity]; if (slot === 'trinket') n = Math.max(1, n);
+  let n = { common: 0, fine: 1, rare: 2, unique: 2 }[rarity]; if (slot === 'trinket' || slot === 'ring') n = Math.max(1, n);
   const pool = Object.keys(PROPS).filter((p) => PROPS[p].slots.includes(slot)), props = [];
   while (props.length < n && pool.length) { const p = pool.splice(rng.int(0, pool.length - 1), 1)[0]; props.push(p); }
   const it = { id: id ?? `i${rng.int(100000, 999999)}`, base, slot, material, props, rarity, tier: MATERIALS[material].tier };
@@ -82,10 +82,10 @@ export function equipCheck(equip = {}, item, cls) {
 export function applyEquip(u, equip, level, tierOfLevel) {
   if (!equip) return u;
   const lt = tierOfLevel(level), out = { ...u };
-  const w = equip.weapon, b = equip.body, sh = equip.offhand, tr = equip.trinket;
+  const w = equip.weapon, b = equip.body, sh = equip.offhand, hd = equip.head, hn = equip.hands, ft = equip.feet;
   let speedMod = u.speedMod, crit = 0, leech = 0, poison = 0, luck = 0, resist = 0, extraArmor = 0;
   let wElem = null, undead = 0;
-  for (const it of [w, b, sh, tr].filter(Boolean)) for (const p of it.props) {
+  for (const it of SLOTS.map((k) => equip[k]).filter(Boolean)) for (const p of it.props) {
     if (p === 'keen') crit += 6; if (p === 'vampiric') leech += 0.1; if (p === 'swift') speedMod += 2; if (p === 'sturdy') extraArmor += 2;
     if (p === 'warded') resist += 15; if (p === 'lucky') luck += 10;
     if (it === w) { if (p === 'flaming') wElem = { element: 'fire', pct: 0.2 }; if (p === 'frosted') wElem = { element: 'cold', pct: 0.2 }; if (p === 'blessed') wElem = { element: 'holy', pct: 0.2 }; if (p === 'venomous') poison += 25; }
@@ -103,6 +103,10 @@ export function applyEquip(u, equip, level, tierOfLevel) {
     out.steps = stepsFor(u.dex, pen);
   }
   if (sh) out.shield = Math.max(u.shield, [2, 3, 4, 5, 6, 6][Math.max(sh.tier - 1, lt)] + (sh.props.includes('sturdy') ? 0 : 0));
+  // Head, hands and feet (doc 65): small flat bonuses that grow at material tier 4+ (and never below the level's tier).
+  if (hd) extraArmor += Math.max(hd.tier, lt + 1) >= 4 ? 2 : 1;
+  if (hn) crit += Math.max(hn.tier, lt + 1) >= 4 ? 5 : 3;
+  if (ft) speedMod += Math.max(ft.tier, lt + 1) >= 4 ? 2 : 1;
   out.armorReduction += extraArmor;
   out.speedMod = speedMod;
   out.critBonus = crit; out.leechPct = leech; out.poisonChance = poison; out.statusResistBonus = resist; out.luck = luck;
@@ -115,7 +119,7 @@ const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 // Deterministic stock per town (infinite supply; buying never depletes it).
 export function stock(townId, level, extraFine = 0) {
   const r = createRng(hash(townId)), out = [];
-  const plan = [['weapon', 'sword'], ['weapon', 'axe'], ['weapon', 'bow'], ['weapon', 'staff'], ['weapon', 'dagger'], ['body', 'leather'], ['body', 'chain'], ['body', 'cloth'], ['offhand', 'shield']];
+  const plan = [['weapon', 'sword'], ['weapon', 'axe'], ['weapon', 'bow'], ['weapon', 'staff'], ['weapon', 'dagger'], ['body', 'leather'], ['body', 'chain'], ['body', 'cloth'], ['head', 'helm'], ['hands', 'gloves'], ['feet', 'boots'], ['offhand', 'shield']];
   plan.forEach(([slot, base], i) => out.push(generate(r, { level, slot, base, rarity: i >= plan.length - extraFine ? 'fine' : 'common', id: `s_${townId}_${i}` })));
   return out;
 }

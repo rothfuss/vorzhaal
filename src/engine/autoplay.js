@@ -126,7 +126,7 @@ export function clearSite(game, id) {
     const e = W.enterSite(game, id);
     if (!e.ok) return { ok: false, reason: e.reason, wins };
     const s = fight(game, e.encounter, guard + 7);
-    if (s.over !== 'victory') return { ok: false, reason: 'lost', wins, lost: true };
+    if (s.over !== 'victory') return { ok: false, reason: 'lost', wins, lost: true, step: game.world.siteStep };
     const r = W.afterBattle(game, e.encounter, s); wins++; autoShop(game); autoGear(game);
     if (r.events.some((x) => x.type === 'siteCleared')) return { ok: true, wins };
   }

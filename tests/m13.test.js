@@ -19,7 +19,7 @@ test('generation: rarity odds, property counts, slot-valid properties, material 
   for (let i = 0; i < 300; i++) {
     const rar = ['common', 'fine', 'rare'][i % 3], it = I.generate(r, { level: 5, rarity: rar });
     const want = { common: 0, fine: 1, rare: 2 }[rar];
-    assert.equal(it.props.length, it.slot === 'trinket' ? Math.max(1, want) : want);
+    assert.equal(it.props.length, (it.slot === 'trinket' || it.slot === 'ring') ? Math.max(1, want) : want);
     for (const p of it.props) assert.ok(I.PROPS[p].slots.includes(it.slot), `${p} on ${it.slot}`);
     assert.equal(new Set(it.props).size, it.props.length);
   }
@@ -96,7 +96,7 @@ test('weapon properties work in combat: elemental damage vs a weak target, poiso
 test('shops: stock is deterministic and infinite, buying spends gold, inventory cap holds', () => {
   const s = W.siteInfo('oakenford');
   const a = V.townStock(s, 'oakenford'), b = V.townStock(s, 'oakenford');
-  assert.deepEqual(a, b); assert.equal(a.length, 9); assert.ok(a.slice(-2).every((x) => x.props.length === 1));
+  assert.deepEqual(a, b); assert.equal(a.length, 12); assert.ok(a.slice(-2).every((x) => x.props.length === 1));
   assert.equal(V.townStock(W.siteInfo('dawnwatch'), 'dawnwatch').length, 0);
   const g = fresh(); g.world.gold = 1000;
   const r = V.buyItem(g, a, 0); assert.ok(r.ok); assert.equal(g.world.gold, 1000 - a[0].value);
