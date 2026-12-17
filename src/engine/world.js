@@ -3,6 +3,7 @@
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
+import { personalQuests, banterLine } from './roster.js';
 import { rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
@@ -73,6 +74,8 @@ export function step(game, dir) {
     w.sinceFight = 0; save();
     return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny), { zone: zone.id }) }];
   }
+  // Banter: a companion occasionally speaks while you walk (not too often).
+  if ((w.steps - (w.lastBanter ?? -999)) >= 80 && r.chance(3)) { const b = banterLine(game, r); if (b) { w.lastBanter = w.steps; ev.push({ type: 'banter', ...b }); } }
   save();
   return ev;
 }
@@ -95,7 +98,7 @@ export function siteEncounter(w, id) {
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
 
 export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level }));
-export const battleUnits = (game, enc) => [...game.party.map((m, i) => toUnit(m, { glyph: m.name[0].toUpperCase() })), ...foesFor(enc)];
+export const battleUnits = (game, enc) => [...game.party.map((m, i) => ({ ...toUnit(m, { glyph: m.name[0].toUpperCase() }), ...(i === 0 ? { leader: true } : {}) })), ...foesFor(enc)];
 export const encounterGold = (enc) => enc.foes.reduce((a, f) => a + Math.round(2 + f.level * 1.5), 0);
 
 // Called after a won battle. Applies XP (finishBattle), gold, roamer removal and site progress. Returns {game, events}.
@@ -224,5 +227,8 @@ export function buyPotion(game, memberId, skill, size) {
 export function turnInQuests(game, id) {
   const w = ensureWorld(game), out = [];
   for (const q of SITES[id]?.quests ?? []) if (!w.flags[q.flag] && w.flags[q.needs]) { w.flags[q.flag] = true; w.gold += q.gold; out.push({ id: q.id, gold: q.gold }); }
+  const g = { value: w.gold };
+  for (const p of personalQuests(game, { flags: w.flags, gold: g, inTown: SITES[id]?.type === 'town' })) out.push({ id: p.companion + ' quest', gold: 0, personal: p.text });
+  w.gold = g.value;
   return out;
 }

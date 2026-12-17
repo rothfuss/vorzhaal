@@ -11,7 +11,20 @@
   "unit": {
    "stonewall": true
   },
-  "dialogue": "brannoch"
+  "dialogue": "brannoch",
+  "personal": {
+   "id": "hammer",
+   "needs": "gravelmaw.dead",
+   "text": "Brannoch finds his family hammer in Gravelmaw's hoard. Stonewall now blocks 30%."
+  },
+  "upgradeUnit": {
+   "stonewall": 0.3
+  },
+  "banter": [
+   "Brannoch: \"Magic. Bah. A good hammer never misfired.\"",
+   "Brannoch: \"Keep your guard up, and give me room to swing.\"",
+   "Brannoch: \"My grandfather walked these roads with a pack twice this heavy.\""
+  ]
  },
  "sera": {
   "name": "Sera Lightfoot",
@@ -24,7 +37,19 @@
   "quest": "Clear a debt owed to a thieves guild (not in this slice).",
   "unit": {},
   "luck": 15,
-  "dialogue": "sera"
+  "dialogue": "sera",
+  "personal": {
+   "id": "debt",
+   "gold": 300,
+   "town": true,
+   "text": "Sera pays off the Guild with 300 of your gold and sleeps easy. Lucky Find is now +25%."
+  },
+  "upgradeLuck": 25,
+  "banter": [
+   "Sera: \"If anyone sees a loose coin, it is mine by right of sight.\"",
+   "Sera: \"Quiet feet, quiet purse, quiet life. Mostly.\"",
+   "Sera: \"I smell a chest nearby. Or that is the cheese.\""
+  ]
  },
  "elowen": {
   "name": "Elowen",

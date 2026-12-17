@@ -138,6 +138,15 @@ export function planTurn(s) {
     if (free.skill === 'imbue') u.statuses = [...u.statuses, { id: 'imbue' }];
     else { u.cooldowns = { ...u.cooldowns, [free.skill]: 9 }; u.onceUsed = [...u.onceUsed, free.skill]; }
   }
+  // The Leader's Rally: raise a Downed ally (level 30), else clear debuffs from the worst-afflicted ally.
+  if (u.leader && !u.down && (u.rallies ?? 0) < (u.level >= 10 ? 2 : 1)) {
+    const mates = Object.values(s.units).filter((x) => x.side === u.side);
+    const dn = u.level >= 30 ? mates.find((x) => x.down && !x.fallen) : null;
+    const sick = mates.filter((x) => !x.down && ['stun', 'sleep', 'blind', 'fear', 'root', 'silence', 'slow'].some((k) => hasStatus(x, k))).sort((a, b) => a.id.localeCompare(b.id))[0];
+    if (dn) cmds.push({ type: 'rally', unit: id, target: dn.id, mode: 'revive' });
+    else if (sick) cmds.push({ type: 'rally', unit: id, target: sick.id, mode: 'cleanse' });
+    if (dn || sick) u.rallies = (u.rallies ?? 0) + 1;
+  }
   const caster = u.spells?.length > 0 || u.abilities?.length > 0;
   const dmap = dangerMap(s, u.side), danger = new Set(dmap.keys());
   const act = () => {

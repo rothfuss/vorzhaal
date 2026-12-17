@@ -129,6 +129,12 @@ function onClick(e) {
   if (state.over || u.side !== 'party') return;
   const foe = Object.values(state.units).find((x) => x.side === 'enemy' && !x.down && x.x === t.x && x.y === t.y);
   const ally = Object.values(state.units).find((x) => x.side === 'party' && !x.down && x.x === t.x && x.y === t.y);
+  if (pending?.rally) {
+    const tgt = pending.rally === 'revive' ? Object.values(state.units).find((x) => x.side === 'party' && x.down && x.x === t.x && x.y === t.y) : ally;
+    const mode = pending.rally; pending = null;
+    if (!tgt) return refresh();
+    return run({ type: 'rally', unit: u.id, target: tgt.id, mode });
+  }
   if (pending?.spell) {
     const k = SPELLS[pending.spell], cmd = { type: 'cast', unit: u.id, spell: pending.spell };
     const downed = Object.values(state.units).find((x) => x.side === 'party' && x.down && x.x === t.x && x.y === t.y);
@@ -159,6 +165,15 @@ function log(s) { const l = $('log'); l.textContent += s + '\n'; l.scrollTop = l
 function skillBar(u) {
   const bar = $('skills'); bar.innerHTML = '';
   if (u.side !== 'party' || state.over) return;
+  if (u.leader) {
+    const left = (u.level >= 10 ? 2 : 1) - (u.rallies ?? 0);
+    for (const [mode, label, ok] of [['extra', 'Rally: extra action', true], ['cleanse', u.level >= 20 ? 'Rally: Banner (cleanse)' : 'Rally: cleanse', true], ['revive', 'Rally: Last Call', u.level >= 30]]) {
+      if (!ok) continue;
+      const b = document.createElement('button'); b.textContent = `${label} (${Math.max(0, left)})`; b.disabled = left <= 0;
+      b.onclick = () => { pending = { rally: mode }; log(`Click an ally for Rally (${mode}).`); refresh(); };
+      bar.appendChild(b);
+    }
+  }
   for (const id of u.skills) {
     const k = SKILLS[id];
     if (k.type === 'passive' || k.type === 'reaction') continue;
@@ -405,7 +420,7 @@ function afterFight() {
 function townMenu(id) {
   const s = W.siteInfo(id); log(s.text);
   const items = [];
-  const done = W.turnInQuests(game, id); done.forEach((q) => log(`Quest ${q.id} complete! +${q.gold} gold.`));
+  const done = W.turnInQuests(game, id); done.forEach((q) => log(q.personal ? q.personal : `Quest ${q.id} complete! +${q.gold} gold.`));
   items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
   if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
   shopTown = s.shopLevel ? id : (s.type === 'town' ? id : null); gearUi(); rosterUi();
@@ -434,6 +449,7 @@ function worldKey(e) {
   e.preventDefault(); $('wmenu').innerHTML = ''; shopTown = null;
   for (const ev of W.step(game, d)) {
     if (ev.type === 'gate') log(ev.text);
+    if (ev.type === 'banter') log(ev.text);
     if (ev.type === 'enter') {
       if (ev.kind === 'town') townMenu(ev.place);
       else { const s = W.siteInfo(ev.place); menu([[`Enter ${s.name}`, () => { const r = W.enterSite(game, ev.place); if (!r.ok) return log(r.reason); startEncounter(r.encounter); }], ['Not now', () => { $('wmenu').innerHTML = ''; }]]); log(`${s.name}.`); }

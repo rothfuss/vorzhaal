@@ -278,6 +278,7 @@ function beginTurn(s, events) {
   if (hasStatus(u, 'root')) s.stepsLeft = 0;
   s.bonusAction = hasStatus(u, 'haste') && s.round % 2 === 0;
   if (hasStatus(u, 'timewarp')) { s.bonusAction = true; removeStatus(u, 'timewarp'); }
+  if (u.rallyExtra) { s.bonusAction = true; u.rallyExtra = false; }
   if (u.boss) s.bonusAction = true; // bosses act twice per turn (doc 13 section 5, D69)
   if (hasStatus(u, 'stun')) { s.acted = true; s.bonusAction = false; s.stepsLeft = Math.min(1, s.stepsLeft); }
   if (hasStatus(u, 'sleep')) { s.acted = true; s.bonusAction = false; s.stepsLeft = 0; }
@@ -355,6 +356,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   const flank = melee && flanked(tgt, atk, allies);
   let mod = (o.toHit ?? 0) + sumStatus(atk, 'toHit');
   if (hasStatus(atk, 'blind')) mod -= 40;
+  if (atk.side === 'party' && Object.values(s.units).some((x) => x.leader && x.down)) mod -= 5; // the Leader is down: morale hit
   for (const t of atk.statuses.filter((x) => x.id === 'taunt')) if (t.src !== tgt.id) mod -= t.penalty ?? 20;
   if (!melee) {
     if (hasStatus(tgt, 'prey')) mod += 10;
@@ -423,7 +425,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (duelOnAtk && duelOnAtk.src === victim.id) dr += 0.3;
   if (victim.hp / victim.maxHp < 0.25) dr += pSum(victim, 'lowHpDr');
   if (!melee && !o.noReact && hasSkill(victim, 'deflect') && !s.reactUsed.includes(victim.id + ':deflect')) { s.reactUsed.push(victim.id + ':deflect'); dr += 0.5; }
-  if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += 0.2; // Brannoch's Stonewall
+  if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += typeof victim.stonewall === 'number' ? victim.stonewall : 0.2; // Brannoch's Stonewall
   dr = Math.min(dr, 0.6); // D23 cap
 
   const enr = atk.enrage ?? 1;
@@ -845,6 +847,28 @@ export function applyCommand(prev, cmd) {
     runSpell(ops, s, rng, u, k, cmd, events);
     creditUse(s, u, cmd.spell, cmd, events);
     if (pAny(u, 'resonance')) addStatus(u, { id: 'resonance', rounds: 2, dmgNext: 0.25, src: u.id });
+    return finish();
+  }
+
+  // The Leader's Rally (doc 20, D72): free, once per battle (twice from level 10). Modes: 'extra' (ally gets a bonus action next turn),
+  // 'cleanse' (remove every debuff, heal 10%; Banner from level 20 also covers allies within 2 tiles), 'revive' (level 30: raise a Downed ally at 10%).
+  if (cmd.type === 'rally') {
+    if (!u.leader || u.down) return fail('only the Leader can rally');
+    if ((u.rallies ?? 0) >= (u.level >= 10 ? 2 : 1)) return fail('no Rally left');
+    const t = s.units[cmd.target];
+    if (!t || t.side !== u.side) return fail('invalid target');
+    const cleanse = (x) => { x.statuses = x.statuses.filter((st) => st.buff); x.hp = Math.min(x.maxHp, x.hp + Math.round(x.maxHp * 0.1)); };
+    if (cmd.mode === 'extra') { if (t.down) return fail('invalid target'); t.rallyExtra = true; }
+    else if (cmd.mode === 'cleanse') {
+      if (t.down) return fail('invalid target');
+      cleanse(t);
+      if (u.level >= 20) for (const x of Object.values(s.units)) if (x.side === u.side && !x.down && x.id !== t.id && dist(x, t) <= 2) cleanse(x);
+    } else if (cmd.mode === 'revive') {
+      if (u.level < 30 || !t.down || t.fallen) return fail('cannot revive');
+      t.down = false; t.downRounds = 0; t.hp = Math.max(1, Math.round(t.maxHp * 0.1)); t.statuses = [];
+    } else return fail('unknown Rally');
+    u.rallies = (u.rallies ?? 0) + 1;
+    events.push({ type: 'rally', unit: u.id, target: t.id, mode: cmd.mode });
     return finish();
   }
 

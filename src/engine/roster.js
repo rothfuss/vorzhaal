@@ -48,5 +48,27 @@ export function toReserve(game, id) {
   if (reserve(game).length + game.party.length > ROSTER_MAX) return { ok: false, reason: 'roster full' };
   reserve(game).push(game.party.splice(i, 1)[0]); return { ok: true };
 }
-export const companionUnitFlags = (rec) => (rec.companion ? COMP[rec.companion]?.unit ?? {} : {});
-export const companionLuck = (rec) => (rec.companion ? COMP[rec.companion]?.luck ?? 0 : 0);
+export const companionUnitFlags = (rec) => (rec.companion ? { ...(COMP[rec.companion]?.unit ?? {}), ...(rec.upgraded ? COMP[rec.companion]?.upgradeUnit ?? {} : {}) } : {});
+export const companionLuck = (rec) => (rec.companion ? (rec.upgraded && COMP[rec.companion]?.upgradeLuck) || COMP[rec.companion]?.luck || 0 : 0);
+
+// Personal quests (doc 20, doc 66): each recruited companion has one small goal in the slice; finishing it upgrades their passive.
+// `ctx` = { flags, gold, inTown }. Returns [{companion, text, gold}] for each quest completed now; spends gold itself.
+export function personalQuests(game, ctx) {
+  const done = [];
+  for (const m of [...game.party, ...reserve(game)]) {
+    const q = m.companion && COMP[m.companion]?.personal;
+    if (!q || m.upgraded) continue;
+    if (q.needs && !ctx.flags[q.needs]) continue;
+    if (q.town && !ctx.inTown) continue;
+    if (q.gold && ctx.gold.value < q.gold) continue;
+    if (q.gold) ctx.gold.value -= q.gold;
+    m.upgraded = true; done.push({ companion: m.companion, text: q.text, gold: q.gold ?? 0 });
+  }
+  return done;
+}
+// Banter: a random line from a recruited, standing active companion.
+export function banterLine(game, rng) {
+  const pool = game.party.filter((m) => m.companion && !m.fallen && COMP[m.companion]?.banter?.length);
+  if (!pool.length) return null;
+  const m = rng.pick(pool); return { companion: m.companion, text: rng.pick(COMP[m.companion].banter) };
+}
