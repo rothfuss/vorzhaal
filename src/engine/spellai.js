@@ -48,7 +48,7 @@ function value(s, u, k, cmd) {
         break;
       }
       case 'hot': for (const t of friends) v += Math.min(t.maxHp - t.hp, healAmount(u, k) * (e.total ?? 1) * 0.7) * (statusOf(t, 'regen') ? 0 : 1); break;
-      case 'revive': { const t = s.units[cmd.target]; v += 60 + t.maxHp * 0.25; break; }
+      case 'revive': { const t = s.units[cmd.target]; v += 60 + t.maxHp * 0.25 + (t.downRounds ?? 0) * 40; break; }
       case 'cure': for (const t of friends) { const ids = e.ids ?? HARMFUL; if (t.statuses.some((st) => ids.includes(st.id))) v += 22; } break;
       case 'dispel': for (const t of foes) v += 15 * t.statuses.filter((st) => st.buff).length; break;
       case 'push': v += foes.length * 2; break;

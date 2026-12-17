@@ -18,6 +18,7 @@ export function spellDamage(u, k, e, t, rng, { chainIndex = 0, power = 1, terrai
     d *= (1 + Math.max(0, u.castStat - 10) / 100) * (1 + (sum(u, 'spellPct') + pSum(u, 'spellPct') + (e.element ? pSum(u, e.element + 'Dmg') : 0)) / 100) * (1 + sum(u, 'dmgPct') / 100) * power;
   }
   if (powerCtx.unit === u.id) d *= powerCtx.mult;
+  if (u.enrage) d *= u.enrage;
   const at = statusOf(u, 'attune');
   if (at && e.element) d *= at.element === e.element ? 1.25 : 0.75;
   if (e.element === 'holy' && hasStatus(u, 'avatar')) d *= 2;

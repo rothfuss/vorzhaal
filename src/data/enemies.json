@@ -1334,17 +1334,17 @@
         {
           "op": "spawn",
           "enemy": "dragon_scion",
-          "count": 2
+          "count": 1
         }
       ],
       "scale": 0,
       "tier": 0,
       "mp": 0,
       "school": "enemy",
-      "cd": 6,
+      "cd": 8,
       "ai": {
         "rule": "summon",
-        "maxAllies": 4
+        "maxAllies": 2
       }
     },
     "ice_breath": {
@@ -3064,7 +3064,7 @@
           ]
         }
       ],
-      "dmgMult": 2.2
+      "dmgMult": 1.8
     },
     "hollow_archivist": {
       "name": "The Hollow Archivist",
@@ -3311,7 +3311,7 @@
           ]
         }
       ],
-      "dmgMult": 1.7
+      "dmgMult": 0.8
     },
     "cindermaw": {
       "name": "Cindermaw Warden-Knight",
@@ -3427,7 +3427,7 @@
     "vorzhaal": {
       "name": "Vorzhaal the Wyrm Sovereign",
       "level": 30,
-      "hpMult": 10,
+      "hpMult": 8,
       "glyph": "W",
       "tags": [
         "dragon"
@@ -3523,7 +3523,7 @@
           ]
         }
       ],
-      "dmgMult": 1.4
+      "dmgMult": 0.8
     }
   }
 }

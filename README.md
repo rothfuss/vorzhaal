@@ -35,3 +35,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M12: persistent HP, Wounds, Fallen, inn, temple, herbs (doc 60).
 - M13: equipment, loot and shops (doc 61).
 - M14: companions, roster and dialogue (doc 62).
+- M14b: boss fixes, enrage at round 30 (docs/63).

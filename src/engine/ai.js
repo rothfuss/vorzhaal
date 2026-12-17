@@ -161,13 +161,14 @@ export function planTurn(s) {
     const steps = hasStatus(u, 'root') ? 0 : s.stepsLeft;
     const reach = reachable(g, { x: u.x, y: u.y }, steps, occ);
     const target = nearest(u);
-    const want = caster ? Math.max(5, effectiveRange(u)) : effectiveRange(u);
+    const kite = u.spells?.length > 0 || (u.abilities?.length > 0 && effectiveRange(u) > 1);
+    const want = kite ? Math.max(5, effectiveRange(u)) : effectiveRange(u);
     let best = null;
     for (const k of reach.keys()) {
       if (stand.has(k)) continue;
       const [x, y] = k.split(',').map(Number);
       const d = dist({ x, y }, target);
-      const score = (d <= want ? 0 : d) * 10 + reach.get(k) + ((u.ai === 'archer' || caster) && d < 3 ? 50 : 0) + (danger.has(k) ? 500 : 0);
+      const score = (d <= want ? 0 : d) * 10 + reach.get(k) + ((u.ai === 'archer' || kite) && d < 3 ? 50 : 0) + (danger.has(k) ? 500 : 0);
       if (!best || score < best.score) best = { x, y, score };
     }
     if (best && (best.x !== u.x || best.y !== u.y)) {

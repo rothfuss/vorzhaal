@@ -16,6 +16,7 @@ import { grant } from './bestiary.js';
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TIER_SHIELD = [2, 3, 4, 5, 6, 6];
 
+export const ENRAGE_ROUND = 30;
 export function createCombat({ tiles, units, seed = 1 }) {
   const grid = parseGrid(tiles);
   const rng = createRng(seed);
@@ -425,7 +426,8 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += 0.2; // Brannoch's Stonewall
   dr = Math.min(dr, 0.6); // D23 cap
 
-  let dmg = damage({ base: atk.weaponBase * (o.scale ?? 1), stat: atk.str, mastery: atk.mastery, flank,
+  const enr = atk.enrage ?? 1;
+  let dmg = damage({ base: atk.weaponBase * (o.scale ?? 1) * enr, stat: atk.str, mastery: atk.mastery, flank,
     flankMult: flankMultFor(atk), crit, armor, power: o.power ?? 1 });
   dmg = Math.max(1, Math.round(dmg * dmgMult));
   let extra = o.flat ?? 0;
@@ -859,6 +861,11 @@ export function applyCommand(prev, cmd) {
           for (const z of s.zones) z.rounds -= 1;
           s.zones = s.zones.filter((z) => z.rounds > 0);
           expireSummons(s, events);
+          // Enrage (D70): fights that drag past round 30 get +15% enemy damage per extra round, so stalls and kiting always end.
+          if (s.round >= ENRAGE_ROUND) {
+            if (s.round === ENRAGE_ROUND) events.push({ type: 'enrage', round: s.round });
+            for (const x of Object.values(s.units)) if (x.side === 'enemy') x.enrage = 1 + 0.15 * (s.round - ENRAGE_ROUND + 1);
+          }
           // D28: a Downed party member who is not revived within 3 rounds becomes Fallen.
           for (const x of Object.values(s.units)) if (x.side === 'party' && x.down && !x.fallen && !hasStatus(x, 'stabilized')) {
             x.downRounds = (x.downRounds ?? 0) + 1;
