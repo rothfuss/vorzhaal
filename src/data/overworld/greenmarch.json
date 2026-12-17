@@ -359,5 +359,61 @@
     3
    ]
   }
+ ],
+ "chests": [
+  {
+   "id": "c1",
+   "at": [
+    4,
+    4
+   ],
+   "rarity": "fine",
+   "gold": 20
+  },
+  {
+   "id": "c2",
+   "at": [
+    14,
+    5
+   ],
+   "rarity": "fine",
+   "gold": 30
+  },
+  {
+   "id": "c3",
+   "at": [
+    20,
+    16
+   ],
+   "rarity": "rare",
+   "gold": 40
+  },
+  {
+   "id": "c4",
+   "at": [
+    7,
+    14
+   ],
+   "rarity": "fine",
+   "gold": 50
+  },
+  {
+   "id": "c5",
+   "at": [
+    12,
+    19
+   ],
+   "rarity": "fine",
+   "gold": 60
+  },
+  {
+   "id": "c6",
+   "at": [
+    26,
+    20
+   ],
+   "rarity": "rare",
+   "gold": 70
+  }
  ]
 }

@@ -4,7 +4,8 @@ import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import { personalQuests, banterLine } from './roster.js';
-import { rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
+import { generate } from './items.js';
+import { addItem, rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
@@ -50,6 +51,13 @@ export function step(game, dir) {
   w.x = nx; w.y = ny; w.steps++; w.sinceFight++;
   if (w.steps % 2 === 0) regen(game);
   ev.push({ type: 'moved', x: nx, y: ny });
+  const chest = (MAP.chests ?? []).find((c) => c.at[0] === nx && c.at[1] === ny && !w.flags['chest.' + c.id]);
+  if (chest) {
+    const { r: cr, save: cs } = R(w); w.flags['chest.' + chest.id] = true;
+    const it = generate(cr, { level: Math.max(1, avgLevel(game)), rarity: chest.rarity }); cs();
+    const kept = addItem(game, it); w.gold += chest.gold;
+    ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null });
+  }
   const place = placeAt(nx, ny);
   if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
   const { r, save } = R(w);
@@ -231,4 +239,11 @@ export function turnInQuests(game, id) {
   for (const p of personalQuests(game, { flags: w.flags, gold: g, inTown: SITES[id]?.type === 'town' })) out.push({ id: p.companion + ' quest', gold: 0, personal: p.text });
   w.gold = g.value;
   return out;
+}
+
+// Hidden chests (doc 67): invisible unless an active, standing Sera has finished her quest; then any unopened chest within 4 tiles shows.
+export function visibleChests(game) {
+  const w = ensureWorld(game);
+  if (!game.party.some((m) => m.companion === 'sera' && m.upgraded && !m.fallen)) return [];
+  return (MAP.chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= 4);
 }

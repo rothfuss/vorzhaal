@@ -1,0 +1,2 @@
+# 67 · Hidden chests (M15)
+Six chests (`chests` in `greenmarch.json`) are invisible on the map. Stepping on one opens it: gold plus a Fine (Rare for two of them) item at the party's average level; opened state is saved in `world.flags['chest.<id>']`. When an active, standing Sera has finished her debt quest, unopened chests within 4 tiles are drawn as gold boxes (`visibleChests`). Chests never trigger encounters on their own tile.

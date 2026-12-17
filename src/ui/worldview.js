@@ -1,5 +1,5 @@
 // Overworld rendering (M11). 24px tiles, a 22 x 22 viewport centered on the party.
-import { OVERWORLD as M, SITE_DATA } from '../engine/world.js';
+import { OVERWORLD as M, SITE_DATA, visibleChests } from '../engine/world.js';
 const T = 24, VIEW = 22;
 const COL = { '.': '#4a7a35', f: '#2a5a22', h: '#8a7a45', m: '#6e6e72', w: '#2255a0', r: '#b09a62', T: '#e0c070', D: '#7a3030', G: '#a06030' };
 export function drawWorld(ctx, game) {
@@ -18,6 +18,7 @@ export function drawWorld(ctx, game) {
       ctx.font = '9px monospace'; ctx.fillStyle = '#000'; ctx.fillText(SITE_DATA[p.id]?.name?.slice(0, 11) ?? '', Math.max(0, x * T - 14), y * T + 22);
     }
   }
+  for (const c of visibleChests(game)) { const x = c.at[0] - ox, y = c.at[1] - oy; if (x >= 0 && y >= 0 && x < VIEW && y < VIEW) { ctx.fillStyle = '#e8c040'; ctx.fillRect(x * T + 6, y * T + 8, 12, 9); ctx.strokeStyle = '#000'; ctx.strokeRect(x * T + 6, y * T + 8, 12, 9); } }
   for (const r of w.roamers.filter((q) => q.alive)) {
     const x = r.x - ox, y = r.y - oy;
     if (x >= 0 && y >= 0 && x < VIEW && y < VIEW) { ctx.fillStyle = '#c33'; ctx.fillRect(x * T + 5, y * T + 5, 14, 14); ctx.fillStyle = '#fff'; ctx.font = '11px monospace'; ctx.fillText('!', x * T + 10, y * T + 16); }

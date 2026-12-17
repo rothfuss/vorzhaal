@@ -39,3 +39,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M14c: Stabilize, Resurrect on the Fallen, revive items (docs/64).
 - M13b: eight gear slots, stat comparison, stash sort (docs/65).
 - M14d: Leader Rally, personal quests, banter (docs/66).
+- M15: hidden chests, Sera reveal (docs/67).
