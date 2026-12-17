@@ -54,8 +54,12 @@ export function spellFx(u, id) {
       else fx[k] = v;
     }
   }
+  const cap = capstoneOf(u, id);
+  if (cap?.fx) Object.assign(fx, cap.fx);
   return fx;
 }
+// Level-20 capstone (doc 26, 27): a single authored form on top of the picks. Skill levels past 15 need a Breakthrough, so this only exists for those.
+export const capstoneOf = (u, id) => ((u.skillLv?.[id] ?? 1) >= 20 ? EVOL.capstones?.[id] ?? null : null);
 export function skillMods(u, id) {
   const lv = u.skillLv?.[id] ?? 1, k = SKILLS[id] ?? {};
   const m = { lv, power: 1 + 0.04 * (Math.min(lv, 15) - 1) + (lv > 15 ? 0.25 * (lv - 15) : 0), cd: 0, range: 0, dur: 0, mp: lv >= 8 ? -1 : 0 };
@@ -65,6 +69,8 @@ export function skillMods(u, id) {
     if (!o) continue;
     for (const key of ['power', 'cd', 'range', 'dur', 'mp']) m[key] += o.mods[key];
   }
+  const cap = capstoneOf(u, id);
+  if (cap?.mods) for (const key of ['power', 'cd', 'range', 'dur', 'mp']) m[key] += cap.mods[key] ?? 0;
   return m;
 }
 // Effective cooldown N for a skill after level and form reductions (never below 1 when it had one).

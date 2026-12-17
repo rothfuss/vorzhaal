@@ -40,7 +40,7 @@ export function enemyBehind(s, u, t) {
 }
 
 export function runSpell(ctx, s, rng, u, k, cmd, events) {
-  const fx = u.forms?.[k.id]?.length ? spellFx(u, k.id) : {};
+  const fx = u.forms?.[k.id]?.length || (u.skillLv?.[k.id] ?? 1) >= 20 ? spellFx(u, k.id) : {};
   const area = affected(s, u, k, cmd);
   const power = ctx.consumePower(u);
   const foes = area.filter((t) => t.side !== u.side && !t.down);
@@ -77,18 +77,19 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
           if (fx.extraStatus && t.hp > 0) ctx.applyStatus(s, rng, u, t, { ...fx.extraStatus }, events);
           ctx.damageEnd(s, rng, u, t, events);
         };
-        const multi = k.shape === 'single' && k.targeting === 'enemy' && (fx.darts || fx.lance || fx.volley || fx.heavy || fx.pierce);
+        const multi = k.shape === 'single' && k.targeting === 'enemy' && (fx.darts || fx.lance || fx.volley || fx.heavy || fx.pierce || fx.starfall || fx.briar);
         if (!multi) { victims.forEach((t) => strike(t, e)); break; }
         // Evolved single-target damage spells: several darts, piercing, a lance, a volley (doc 26).
         const first = victims[0];
         if (!first) break;
         const inReach = (x) => !x.down && x.side !== u.side && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= k.range + (u.skillLv || u.forms ? skillMods(u, k.id).range : 0);
-        const darts = fx.lance ? [2.2] : fx.volley ? Array(fx.volley).fill(0.5) : (fx.darts ?? [1]);
+        const darts = fx.starfall ? Array(10).fill(0.5) : fx.lance ? [2.2] : fx.volley ? Array(fx.volley).fill(0.5) : (fx.darts ?? [1]);
         const pool = Object.values(s.units).filter(inReach).sort((a, b) => (a === first ? -1 : b === first ? 1 : 0) || (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)) || a.id.localeCompare(b.id));
         const alt = fx.split && cmd.target2 && inReach(s.units[cmd.target2] ?? {}) ? s.units[cmd.target2] : null;
         darts.forEach((p, i) => {
           let t = first;
-          if (fx.volley) t = pool[rng.int(0, pool.length - 1)] ?? first;
+          if (fx.starfall) t = pool[i % pool.length] ?? first;
+          else if (fx.volley) t = pool[rng.int(0, pool.length - 1)] ?? first;
           else if (fx.spread) t = pool[i % Math.min(fx.spread, pool.length)] ?? first;
           else if (alt && i % 2 === 1) t = alt;
           const ee = { ...e, power: (e.power ?? 1) * p * (fx.heavy ?? 1) };
@@ -96,6 +97,8 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
           strike(t, ee);
           if (fx.pierce) { const b = enemyBehind(s, u, t); if (b) strike(b, { ...ee, status: undefined }); }
         });
+        // Briar Lance: the thorns also tear every enemy next to the target and root them.
+        if (fx.briar) for (const o of pool.filter((x) => x !== first && Math.abs(x.x - first.x) + Math.abs(x.y - first.y) <= 1)) { strike(o, { ...e, power: (e.power ?? 1) * 0.6 }); ctx.applyStatus(s, rng, u, o, { id: 'root', rounds: 2 }, events); }
         break;
       }
       case 'heal': {
@@ -108,11 +111,26 @@ export function runSpell(ctx, s, rng, u, k, cmd, events) {
           break;
         }
         const live = (x) => !x.down && x.side === u.side;
+        if (fx.aria) { // Aria of Ages: everyone heals 30%, is cleansed and hasted for a round.
+          for (const t of Object.values(s.units).filter(live)) {
+            ctx.applyHeal(s, u, t, Math.round(t.maxHp * 0.3), src, events);
+            for (const st of t.statuses.filter((q) => HARMFUL.includes(q.id))) { removeStatus(t, st.id); events.push({ type: 'statusCured', unit: t.id, status: st.id }); }
+            ctx.applyStatus(s, rng, u, t, { id: 'haste', rounds: 1, buff: true }, events);
+          }
+          break;
+        }
         const near = (c, r) => Object.values(s.units).filter((x) => live(x) && Math.abs(x.x - c.x) + Math.abs(x.y - c.y) <= r);
         const regen = (t, total, rounds) => { addStatus(t, { id: 'regen', hot: Math.max(1, Math.round(total / rounds)), rounds, buff: true, src: u.id }); events.push({ type: 'statusApplied', unit: t.id, status: 'regen', rounds }); };
         if (fx.renewal && main) { for (const t of near(main, fx.renewal.radius)) regen(t, base, fx.renewal.rounds); break; }
         for (const t of friends) {
-          ctx.applyHeal(s, u, t, e.full ? t.maxHp : base, src, events);
+          ctx.applyHeal(s, u, t, e.full || fx.restore ? t.maxHp : base, src, events);
+          if (fx.restore) { // Divine Restoration: cleanse everything, then chain to the two most hurt allies nearby.
+            for (const st of t.statuses.filter((q) => HARMFUL.includes(q.id))) { removeStatus(t, st.id); events.push({ type: 'statusCured', unit: t.id, status: st.id }); }
+            for (const o of near(t, 3).filter((x) => x.id !== t.id).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.id.localeCompare(b.id)).slice(0, 2)) {
+              ctx.applyHeal(s, u, o, o.maxHp, src, events);
+              for (const st of o.statuses.filter((q) => HARMFUL.includes(q.id))) removeStatus(o, st.id);
+            }
+          }
           if (fx.cure) for (const st of t.statuses.filter((q) => fx.cure.includes(q.id))) { removeStatus(t, st.id); events.push({ type: 'statusCured', unit: t.id, status: st.id }); }
           if (fx.cureOne) { const st = t.statuses.find((q) => HARMFUL.includes(q.id)); if (st) { removeStatus(t, st.id); events.push({ type: 'statusCured', unit: t.id, status: st.id }); } }
           if (fx.shield) { addStatus(t, { id: 'absorb', absorb: fx.shield.base + fx.shield.perLevel * u.level, rounds: 3, buff: true, src: u.id }); events.push({ type: 'statusApplied', unit: t.id, status: 'absorb', rounds: 3 }); }

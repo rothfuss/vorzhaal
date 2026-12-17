@@ -377,5 +377,112 @@
     }
    ]
   }
+ },
+ "capstones": {
+  "magic_missile": {
+   "name": "Starfall",
+   "fx": {
+    "starfall": true
+   },
+   "mods": {
+    "mp": -3
+   }
+  },
+  "heal": {
+   "name": "Divine Restoration",
+   "fx": {
+    "restore": true
+   }
+  },
+  "thorn": {
+   "name": "Briar Lance",
+   "fx": {
+    "briar": true
+   }
+  },
+  "lilt": {
+   "name": "Aria of Ages",
+   "fx": {
+    "aria": true
+   }
+  },
+  "fire_edge": {
+   "name": "Sunblade",
+   "fx": {
+    "imbueRounds": 99,
+    "imbueBonus": 0.3,
+    "reach": true
+   }
+  },
+  "guard": {
+   "name": "Immortal Bulwark",
+   "mods": {
+    "power": 0.5,
+    "dur": 1
+   }
+  },
+  "backstab": {
+   "name": "Death's Kiss",
+   "mods": {
+    "power": 0.6
+   }
+  },
+  "concentrate": {
+   "name": "Zen Mind",
+   "mods": {
+    "power": 0.5,
+    "cd": -1,
+    "dur": 1
+   }
+  },
+  "ward": {
+   "name": "Bulwark Eternal",
+   "mods": {
+    "dur": 3,
+    "power": 0.3
+   }
+  },
+  "smite": {
+   "name": "Titan's Blow",
+   "mods": {
+    "power": 0.8,
+    "range": 1
+   }
+  },
+  "longshot": {
+   "name": "Phantom",
+   "mods": {
+    "power": 0.5,
+    "range": 3,
+    "cd": -1
+   }
+  },
+  "song_of_rest": {
+   "name": "Saint's Hands",
+   "mods": {
+    "power": 0.6,
+    "mp": -2
+   }
+  },
+  "flurry": {
+   "name": "Viper's Kiss",
+   "mods": {
+    "power": 0.6
+   }
+  },
+  "entangle": {
+   "name": "Master Shaper",
+   "mods": {
+    "range": 3,
+    "dur": 2
+   }
+  },
+  "imbue": {
+   "name": "Archmage's Surge",
+   "mods": {
+    "power": 0.5,
+    "dur": 2
+   }
+  }
  }
 }
