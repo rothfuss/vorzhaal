@@ -14,8 +14,8 @@ test('Warrior has exactly 28 skills, split 8/8/7/5 by tier', () => {
   assert.deepEqual(tiers, [8, 8, 7, 5]);
 });
 
-test('stubs are flagged and refuse to run: Weapon Drill, Hold the Line', () => {
-  for (const id of ['weapon_drill', 'hold_the_line']) assert.ok(SKILLS[id].stub, id);
+test('stubs are flagged and refuse to run: Hold the Line', () => {
+  for (const id of ['hold_the_line']) assert.ok(SKILLS[id].stub, id);
 });
 
 test('Shield Bash: stuns on hit; no back-to-back stun', () => {

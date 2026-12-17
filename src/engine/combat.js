@@ -122,8 +122,9 @@ export function applyStatus(s, rng, src, tgt, spec, events) {
   if (immune(tgt, spec.id)) return false;
   const imm = [...pList(tgt, 'immune'), ...tgt.statuses.flatMap((x) => x.immune ?? [])];
   if (imm.includes(spec.id) || (src.id !== tgt.id && auraImmune(tgt, spec.id))) { events.push({ type: 'statusResisted', unit: tgt.id, status: spec.id, why: 'immune' }); return false; }
+  if (spec.id === 'fear' && src.id !== tgt.id && Object.values(s.units).some((b) => !b.down && b.side === tgt.side && pAny(b, 'courageAura') && dist(b, tgt) <= 2)) { events.push({ type: 'statusResisted', unit: tgt.id, status: 'fear', why: 'courage' }); return false; }
   if (src.id !== tgt.id && HARMFUL.includes(spec.id)) {
-    const sr = pSum(tgt, 'statusResist') + (tgt.statusResistBonus ?? 0) + (spec.id === 'slow' ? pSum(tgt, 'pushSlowResist') : 0);
+    const sr = pSum(tgt, 'statusResist') + (['fear', 'curse'].includes(spec.id) ? pSum(tgt, 'fearResist') : 0) + (tgt.statusResistBonus ?? 0) + (spec.id === 'slow' ? pSum(tgt, 'pushSlowResist') : 0);
     if (sr && rng.chance(sr)) { events.push({ type: 'statusResisted', unit: tgt.id, status: spec.id, why: 'resist' }); return false; }
   }
   if (tgt.casting && ['stun', 'sleep', 'silence'].includes(spec.id)) interruptCast(tgt, events, spec.id);
@@ -160,6 +161,10 @@ function creditUse(s, u, id, cmd, events) {
   if (events.some((e) => e.type === 'unitDowned' && s.units[e.unit]?.side !== u.side)) xp *= 2;
   const tgt = s.units[cmd.target];
   if (tgt && tgt.side !== u.side) { const gap = u.level - tgt.level; xp *= gap >= 10 ? 0.25 : gap >= 5 ? 0.5 : 1; }
+  const kind = SPELLS[id] ? SPELLS[id].school : u.weapon;
+  const boost = pList(u, 'xpKind').includes(kind) ? pSum(u, 'xpPct') : 0;
+  const party = Object.values(s.units).filter((b) => b.side === u.side && !b.down).reduce((a, b) => a + pSum(b, 'partyXpPct'), 0);
+  xp *= 1 + (boost + party) / 100;
   const m = (s.useXp[u.id] ??= {});
   m[id] = (m[id] ?? 0) + xp;
 }
@@ -432,6 +437,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (tgt.tags.includes('beast') || hasStatus(tgt, 'prey')) dmgMult *= 1 + pSum(atk, 'huntDmg') / 100;
   if (!tgt.actedOnce) dmgMult *= 1 + pSum(atk, 'ambushDmg') / 100;
   if (o.evilMult && evilOf(tgt)) dmgMult *= o.evilMult;
+  if (evilOf(tgt)) dmgMult *= 1 + pSum(atk, 'evilPct') / 100;
   const reso = melee && statusOf(atk, 'resonance');
   if (reso) { dmgMult *= 1 + reso.dmgNext; removeStatus(atk, 'resonance'); }
   const duelOnVictim = statusOf(victim, 'duel');
@@ -859,7 +865,7 @@ export function applyCommand(prev, cmd) {
     if (oc) hurt(s, u, Math.max(1, Math.round(cost * 0.2)), 'overchannel', events);
     events.push({ type: 'spellCast', unit: u.id, spell: cmd.spell, mp: cost, target: cmd.target, x: cmd.x, y: cmd.y });
     if (u.down) return finish();
-    if (k.cast) {
+    if (k.cast && !pAny(u, 'castFaster')) {
       u.casting = { spell: cmd.spell, cmd: { target: cmd.target, x: cmd.x, y: cmd.y, element: cmd.element }, round: s.round };
       events.push({ type: 'castStarted', unit: u.id, spell: cmd.spell, target: cmd.target, x: cmd.x, y: cmd.y });
       return finish();

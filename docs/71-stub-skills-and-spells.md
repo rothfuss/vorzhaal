@@ -25,3 +25,13 @@ Gate Step (teleport; rejects blocked tiles), Wall of Fire, Calm, Summon Elementa
 ## Still stubbed
 - `weapon_drill`, `quick_hands` → task #59.
 - `hold_the_line`, `deft_defense` → task #70 (zone of control).
+
+## Inert passives made live (task #59, part 1)
+Passive keys read through `pSum`/`pAny`/`pList`:
+- **XP boosters** (`xpPct` + `xpKind`): Spell Study (spell schools), Lyric Memory (song), Mace Training, Rapier Wit, Staff Training, Blade Study, Weapon Drill (weapons). +25% use XP when the skill's school (spells) or the wielded weapon (skills) matches. Legend: +10% use XP for every living party member.
+- **Arcane Focus**: tier 5-6 spells cast instantly.
+- **Rite of Return**: Fallen revives come back with +30% HP. **Soul Anchor**: no Wound on revive. (Resurrect has no reagent in this game, so the doc 17 reagent rule is dropped.)
+- **Steadfast**: +10% resistance to Fear and Curse. **Aura of Courage**: allies within 2 tiles cannot be Feared.
+- **Sense Evil**: +10% damage to undead and demons. **Sure Foot**: `ignoreRough` (mud and shallow water cost 1).
+- **Iron Hands**: +5% unarmed damage (no resistance-type model exists). **Light Casting**: tier 1-2 spells cost 1 less MP.
+- **Track / Hawk Scout / Hundred Eyes**: scouting lowers overworld random encounters by 10% / 15% / 40% (summed over the party; `partyPassive`). **Herbalist**: herbs heal 50% more.

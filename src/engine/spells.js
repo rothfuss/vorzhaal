@@ -107,6 +107,7 @@ export function mpCost(s, u, k) {
   if (hasStatus(u, 'ascension')) return 0;
   if (freeKey(u, k)) return 0;
   let c = k.mp;
+  if (k.tier <= 2 && c > 1) c = Math.max(1, c - pSum(u, 'lowTierMp'));
   if (hasStatus(u, 'halfmp')) c = Math.ceil(c / 2);
   if (k.effects?.some((e) => e.op === 'revive')) c = Math.round(c * (1 + pSum(u, 'raiseMpPct') / 100));
   if (isHeal(k) && pSum(u, 'triage') && !s.reactUsed.includes(u.id + ':triage')) c = Math.max(1, c - pSum(u, 'triage'));

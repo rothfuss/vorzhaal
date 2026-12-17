@@ -133,7 +133,7 @@ test('Shadow of the Wild: invisible, and allies within 2 get cover evasion', () 
 });
 
 test('Ranger stubs/inert: Track, Sure Foot, Hawk Scout, Hundred Eyes inert', () => {
-  for (const id of ['track', 'sure_foot', 'hawk_scout', 'hundred_eyes']) assert.ok(SKILLS[id].inert, id);
+  for (const id of ['track', 'sure_foot', 'hawk_scout', 'hundred_eyes']) assert.ok(!SKILLS[id].inert, id);
 });
 
 // ---- Bard ----------------------------------------------------------------------------------------------
@@ -250,7 +250,7 @@ test('Crescendo/Symphony double song effects; Encore adds the previous song; Mim
 
 test('Bard stubs: Tempo, Voice of Command; Lyric Memory, Rapier Wit, Legend are inert', () => {
   for (const id of ['tempo', 'voice_of_command']) assert.ok(!SKILLS[id].stub);
-  for (const id of ['lyric_memory', 'rapier_wit', 'legend']) assert.ok(SKILLS[id].inert);
+  for (const id of ['lyric_memory', 'rapier_wit', 'legend']) assert.ok(!SKILLS[id].inert);
 });
 
 // ---- Monk ----------------------------------------------------------------------------------------------
@@ -385,5 +385,5 @@ test('Inner Peace resists statuses; Balance resists push; Perfect Balance is imm
 
 test('Monk stubs: Quivering Palm; Iron Hands inert', () => {
   assert.ok(!SKILLS.quivering_palm.stub);
-  assert.ok(SKILLS.iron_hands.inert);
+  assert.ok(!SKILLS.iron_hands.inert);
 });

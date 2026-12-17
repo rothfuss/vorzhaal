@@ -209,8 +209,21 @@
   "name": "Weapon Drill",
   "tier": 1,
   "type": "passive",
-  "stub": "Needs weapon mastery XP (M7b).",
-  "passive": {},
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "sword",
+    "axe",
+    "mace",
+    "spear",
+    "great",
+    "dagger",
+    "bow",
+    "crossbow",
+    "staff",
+    "unarmed"
+   ]
+  },
   "class": "warrior"
  },
  "shove": {
@@ -1034,8 +1047,9 @@
   "tier": 1,
   "type": "passive",
   "class": "mage",
-  "passive": {},
-  "inert": "Cast-time spells (tier 5-6) are not built yet",
+  "passive": {
+   "castFaster": true
+  },
   "_gen": true
  },
  "mana_well": {
@@ -1053,8 +1067,15 @@
   "tier": 1,
   "type": "passive",
   "class": "mage",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "arcane",
+    "divine",
+    "nature",
+    "imbue"
+   ]
+  },
   "_gen": true
  },
  "mage_armor": {
@@ -1473,8 +1494,14 @@
   "tier": 1,
   "type": "passive",
   "class": "cleric",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "mace",
+    "hammer",
+    "unarmed"
+   ]
+  },
   "_gen": true
  },
  "devotion": {
@@ -1732,8 +1759,9 @@
   "tier": 3,
   "type": "passive",
   "class": "cleric",
-  "passive": {},
-  "inert": "Resurrect reagent rule (Fallen not built)",
+  "passive": {
+   "fallenHp": 30
+  },
   "_gen": true
  },
  "aegis": {
@@ -1824,8 +1852,9 @@
   "tier": 4,
   "type": "passive",
   "class": "cleric",
-  "passive": {},
-  "inert": "Wound removal (Wounds not built)",
+  "passive": {
+   "noWound": true
+  },
   "_gen": true
  },
  "radiant_aegis": {
@@ -1932,8 +1961,9 @@
   "tier": 1,
   "type": "passive",
   "class": "paladin",
-  "passive": {},
-  "inert": "Fear and Curse resistance (Fear not built)",
+  "passive": {
+   "fearResist": 10
+  },
   "_gen": true
  },
  "sense_evil": {
@@ -1941,8 +1971,9 @@
   "tier": 1,
   "type": "passive",
   "class": "paladin",
-  "passive": {},
-  "inert": "Information only (UI)",
+  "passive": {
+   "evilPct": 10
+  },
   "_gen": true
  },
  "shield_training": {
@@ -2004,8 +2035,9 @@
   "tier": 2,
   "type": "passive",
   "class": "paladin",
-  "passive": {},
-  "inert": "Fear not built",
+  "passive": {
+   "courageAura": 2
+  },
   "_gen": true
  },
  "cleanse": {
@@ -2363,8 +2395,9 @@
   "tier": 1,
   "type": "passive",
   "class": "ranger",
-  "passive": {},
-  "inert": "Reveal hidden enemies (no hidden enemies yet)",
+  "passive": {
+   "encounterPct": -10
+  },
   "_gen": true
  },
  "aimed_shot": {
@@ -2395,8 +2428,9 @@
   "tier": 1,
   "type": "passive",
   "class": "ranger",
-  "passive": {},
-  "inert": "Mud and shallow-water slowing (no mud tile)",
+  "passive": {
+   "ignoreRough": true
+  },
   "_gen": true
  },
  "steady_hand": {
@@ -2545,8 +2579,9 @@
   "tier": 2,
   "type": "passive",
   "class": "ranger",
-  "passive": {},
-  "inert": "Reveal the battlefield (no fog yet)",
+  "passive": {
+   "encounterPct": -15
+  },
   "_gen": true
  },
  "camouflage": {
@@ -2739,8 +2774,9 @@
   "tier": 4,
   "type": "passive",
   "class": "ranger",
-  "passive": {},
-  "inert": "Ambush prevention (overworld encounters)",
+  "passive": {
+   "encounterPct": -40
+  },
   "_gen": true
  },
  "dissonance": {
@@ -2769,8 +2805,12 @@
   "tier": 1,
   "type": "passive",
   "class": "bard",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "song"
+   ]
+  },
   "_gen": true
  },
  "counter_melody": {
@@ -2807,8 +2847,13 @@
   "tier": 1,
   "type": "passive",
   "class": "bard",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "dagger",
+    "sword"
+   ]
+  },
   "_gen": true
  },
  "soothing_note": {
@@ -3203,8 +3248,9 @@
   "tier": 4,
   "type": "passive",
   "class": "bard",
-  "passive": {},
-  "inert": "Party skill-rank bonus (M7b)",
+  "passive": {
+   "partyXpPct": 10
+  },
   "_gen": true
  },
  "deflect": {
@@ -3283,8 +3329,9 @@
   "tier": 1,
   "type": "passive",
   "class": "monk",
-  "passive": {},
-  "inert": "Damage types for resistances (unarmed counts as physical)",
+  "passive": {
+   "unarmedPct": 5
+  },
   "_gen": true
  },
  "pressure_point": {
@@ -3619,8 +3666,9 @@
   "tier": 1,
   "type": "passive",
   "class": "druid",
-  "passive": {},
-  "inert": "Healing herbs and potions (items, M6)",
+  "passive": {
+   "herbPct": 50
+  },
   "_gen": true
  },
  "calm_beast": {
@@ -3682,8 +3730,12 @@
   "tier": 1,
   "type": "passive",
   "class": "druid",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "staff"
+   ]
+  },
   "_gen": true
  },
  "verdant_touch": {
@@ -4190,8 +4242,9 @@
   "tier": 1,
   "type": "passive",
   "class": "spellblade",
-  "passive": {},
-  "inert": "Armor spellcasting penalty is not modelled",
+  "passive": {
+   "lowTierMp": 1
+  },
   "_gen": true
  },
  "blade_study": {
@@ -4199,8 +4252,13 @@
   "tier": 1,
   "type": "passive",
   "class": "spellblade",
-  "passive": {},
-  "inert": "Skill-rank speed (M7b)",
+  "passive": {
+   "xpPct": 25,
+   "xpKind": [
+    "sword",
+    "imbue"
+   ]
+  },
   "_gen": true
  },
  "arcane_reserve": {

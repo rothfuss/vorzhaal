@@ -277,7 +277,7 @@ test("Heaven's Grace heals the lowest-HP ally each round; Avatar of Light double
 
 test('Cleric stubs: Martyr refuses; Rite of Return and Soul Anchor are inert passives', () => {
   assert.ok(!SKILLS.martyr.stub);
-  for (const id of ['rite_of_return', 'soul_anchor', 'mace_training']) assert.ok(SKILLS[id].inert);
+  for (const id of ['rite_of_return', 'soul_anchor', 'mace_training']) assert.ok(!SKILLS[id].inert);
 });
 
 // ---- Paladin ----------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 // Everything is pure data in -> events out, so the loop is testable headless. The UI turns an `encounter` event into a combat.
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
+import { SKILLS } from './skills.js';
 import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import { personalQuests, banterLine } from './roster.js';
 import { generate } from './items.js';
@@ -49,6 +50,10 @@ function travel(game, to) {
   for (const r of REGIONS[to.region].roamers ?? []) if (!w.roamers.some((q) => q.id === r.id)) w.roamers.push({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true, region: to.region });
   return [{ type: 'region', region: to.region, name: REGIONS[to.region].name, x: w.x, y: w.y }];
 }
+// Sum a passive's numeric value over the active party's skill records (overworld effects: scouting, herbs).
+export function partyPassive(game, key) {
+  return (game.party ?? []).filter((m) => !m.fallen).reduce((a, m) => a + (m.skills ?? []).reduce((b, id) => b + (SKILLS[id]?.passive?.[key] ?? 0), 0), 0);
+}
 export function step(game, dir) {
   const w = ensureWorld(game), d = DIRS[dir], ev = [], MP = regionOf(w);
   if (!d || w.site) return [{ type: 'blocked', why: 'busy' }];
@@ -88,7 +93,7 @@ export function step(game, dir) {
   }
   // Random encounters (not on the first steps after a fight, not on towns).
   const zone = zoneAt(nx, ny, MP), rate = MP.rates[t] ?? 5;
-  if (zone && w.sinceFight > 3 && r.chance(rate)) {
+  if (zone && w.sinceFight > 3 && r.chance(Math.max(0, rate * (1 + partyPassive(game, 'encounterPct') / 100)))) {
     const row = pickRow(r, zone.table), L = r.int(row.level[0], row.level[1]);
     w.sinceFight = 0; save();
     return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny, MP), { zone: zone.id }) }];
@@ -201,7 +206,8 @@ export function useHerb(game, memberId) {
   const w = ensureWorld(game), m = game.party.find((q) => q.id === memberId);
   if (!(w.herbs > 0)) return { ok: false, reason: 'no herbs' };
   if (!m || m.fallen) return { ok: false, reason: 'cannot heal' };
-  w.herbs--; game.party = game.party.map((q) => q.id === memberId ? healRec(q, HERB_HEAL) : q);
+  w.herbs--; const herb = HERB_HEAL * (1 + partyPassive(game, 'herbPct') / 100);
+  game.party = game.party.map((q) => q.id === memberId ? healRec(q, herb) : q);
   return { ok: true };
 }
 // Revive items (D71): Soul Candle raises a Fallen member at 50% HP with a Wound; Phoenix Feather does the same
