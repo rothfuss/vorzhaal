@@ -441,10 +441,11 @@ function townMenu(id) {
 }
 function shopMenu(id) {
   const stock = V.townStock(W.siteInfo(id), id);
-  menu([...stock.map((it, i) => [`${it.name} ${it.value}g`, () => { const r = V.buyItem(game, stock, i); log(r.ok ? `Bought ${it.name}.` : r.reason); worldDraw(); }]), ['Back', () => townMenu(id)]]);
+  menu([...stock.map((it, i) => [`${it.name} ${V.priceOf(game, it)}g`, () => { const r = V.buyItem(game, stock, i); log(r.ok ? `Bought ${it.name}.` : r.reason); worldDraw(); }]), ['Back', () => townMenu(id)]]);
 }
 function worldKey(e) {
   if (mode !== 'world' || !game?.world) return;
+  if (e.key === 'c') { const r = W.camp(game); if (!r.ok) return log(r.reason); log(`You make camp and rest.${r.herbs ? ` Foraged ${r.herbs} herb${r.herbs > 1 ? 's' : ''}.` : ''}`); if (r.encounter) { log('Ambushed in the night!'); startEncounter(r.encounter); return; } worldDraw(); return; }
   const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
   if (!d) return;
   e.preventDefault(); $('wmenu').innerHTML = ''; shopTown = null;
@@ -452,7 +453,7 @@ function worldKey(e) {
     if (ev.type === 'gate') log(ev.text);
     if (ev.type === 'banter') log(ev.text);
     if (ev.type === 'region') log(`You cross into ${ev.name}.`);
-    if (ev.type === 'chest') log(`A hidden chest! +${ev.gold} gold${ev.item ? ', ' + ev.item.name : ' (stash full)'}.`);
+    if (ev.type === 'chest') log(`A hidden chest! +${ev.gold} gold${ev.item ? ', ' + ev.item.name : ' (stash full)'}.${ev.lockpick && !ev.lockpick.success ? ' A trap in the lock stings someone.' : ''}`);
     if (ev.type === 'enter') {
       if (ev.kind === 'town') townMenu(ev.place);
       else { const s = W.siteInfo(ev.place); menu([[`Enter ${s.name}`, () => { const r = W.enterSite(game, ev.place); if (!r.ok) return log(r.reason); startEncounter(r.encounter); }], ['Not now', () => { $('wmenu').innerHTML = ''; }]]); log(`${s.name}.`); }

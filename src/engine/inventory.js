@@ -1,4 +1,5 @@
 // Party inventory, equipping, selling, shops and loot drops (M13). Items are plain JSON so they save with the game.
+import { persuadeDiscount } from './field.js';
 import { createRng } from './rng.js';
 import { toUnit } from './party.js';
 import { generate, rollRarity, equipCheck, slotOf, sellPrice, stock, SLOTS } from './items.js';
@@ -41,12 +42,15 @@ export function sellItem(game, itemId) {
   game.world.gold += sellPrice(it);
   return { ok: true, gold: sellPrice(it) };
 }
+// Price after the best Persuade discount (doc 28).
+export const priceOf = (game, it) => Math.round(it.value * (1 - persuadeDiscount(game) / 100));
 export function buyItem(game, townStock, index) {
   const it = townStock[index]; if (!it) return { ok: false, reason: 'not for sale' };
-  if (game.world.gold < it.value) return { ok: false, reason: 'not enough gold' };
+  const price = priceOf(game, it);
+  if (game.world.gold < price) return { ok: false, reason: 'not enough gold' };
   if (inv(game).length >= INV_CAP) return { ok: false, reason: 'inventory full' };
-  game.world.gold -= it.value; addItem(game, it);
-  return { ok: true, item: it };
+  game.world.gold -= price; addItem(game, it);
+  return { ok: true, item: it, price };
 }
 export const townStock = (site, id) => (site?.shopLevel ? stock(id, site.shopLevel, site.fine ?? 0) : []);
 

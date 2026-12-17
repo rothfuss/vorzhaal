@@ -87,6 +87,8 @@ export function buySkill(rec, id) {
 
 // ---- Records to battle units ----------------------------------------------------------------------------
 // Persistent condition (M12, doc 60): rec.hp / rec.mp (null = full), rec.fallen, rec.wounds (list of attribute keys).
+// One racial passive each (doc 28 section 3), at their level-1 strength. Granted to the battle unit, not bought.
+export const RACE_SKILL = { human: 'quick_study', elf: 'keen_sight', dwarf: 'stonebound', halfling: 'slip_past', wildkin: 'sure_footed' };
 export const toUnit = (rec, opts = {}) => {
   const u = buildCharacter({ id: rec.id, name: rec.name, cls: rec.cls, level: rec.level, skills: rec.skills, weapon: rec.weapon, armor: rec.armor, wounds: rec.wounds, ...opts });
   if (rec.equip) Object.assign(u, applyEquip(u, rec.equip, rec.level, tierOf));
@@ -96,7 +98,9 @@ export const toUnit = (rec, opts = {}) => {
   if (mpB && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + mpB / 100)); u.mp = u.maxMp; }
   u.bonusApplied = true;
   if (rec.companion && COMP[rec.companion]) { Object.assign(u, structuredClone(COMP[rec.companion].unit ?? {}), rec.upgraded ? structuredClone(COMP[rec.companion].upgradeUnit ?? {}) : {}); u.companion = rec.companion; }
+  if (RACE_SKILL[rec.race] && !u.skills.includes(RACE_SKILL[rec.race])) u.skills = [...u.skills, RACE_SKILL[rec.race]];
   u.woundCount = (rec.wounds ?? []).length;
+  u.mastery = masteryLevel(rec.mastery?.[u.weapon]);
   if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
   if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
   if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }
@@ -104,6 +108,9 @@ export const toUnit = (rec, opts = {}) => {
   if (Object.keys(rec.forms ?? {}).length) u.forms = structuredClone(rec.forms);
   return u;
 };
+
+// Weapon mastery (doc 28 section 5): rec.mastery[family] = XP, level 1-15 on the skill curve. Level feeds u.mastery (+1 to-hit, +1% damage per level).
+export function masteryLevel(xp = 0) { let lv = 1; while (lv < 15 && xp >= skillNeed(lv)) { xp -= skillNeed(lv); lv++; } return lv; }
 
 // ---- M7b: skill levels, use XP, evolutions, Breakthrough (doc 25, doc 54) ------------------------------------
 // XP to go from skill level N to N+1 (doc 25 section 2); past 15 it costs 1.5x more per level.
@@ -195,7 +202,10 @@ export function finishBattle(party, state) {
   const events = [...base.events];
   const out = base.party.map((m) => {
     let r = m;
-    for (const [id, xp] of Object.entries(state.useXp?.[m.id] ?? {})) { const g = addSkillXp(r, id, xp); r = g.rec; events.push(...g.events); }
+    for (const [id, xp] of Object.entries(state.useXp?.[m.id] ?? {})) {
+      if (id.startsWith('mastery:')) { r = { ...r, mastery: { ...(r.mastery ?? {}), [id.slice(8)]: (r.mastery?.[id.slice(8)] ?? 0) + Math.round(xp) } }; continue; }
+      const g = addSkillXp(r, id, xp); r = g.rec; events.push(...g.events);
+    }
     if (!fallen.includes(m.id)) for (const id of m.skills) if (SKILLS[id]?.type === 'passive') { const g = addSkillXp(r, id, 3); r = g.rec; events.push(...g.events); }
     return r;
   });

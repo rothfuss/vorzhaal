@@ -732,7 +732,7 @@
   "name": "Quick Hands",
   "tier": 1,
   "type": "passive",
-  "stub": "Needs the item system (M4/M6).",
+  "stub": "No in-battle item use by design (herbs and relics are used on the map).",
   "passive": {},
   "class": "rogue"
  },
@@ -4661,5 +4661,74 @@
   },
   "note": "Light and shadow riders approximated as +15% imbue damage",
   "_gen": true
+ },
+ "quick_study": {
+  "name": "Quick Study",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "xpPct": 10,
+   "xpKind": [
+    "sword",
+    "axe",
+    "mace",
+    "hammer",
+    "spear",
+    "great",
+    "dagger",
+    "bow",
+    "crossbow",
+    "staff",
+    "unarmed",
+    "arcane",
+    "divine",
+    "nature",
+    "song",
+    "imbue"
+   ]
+  },
+  "race": true
+ },
+ "keen_sight": {
+  "name": "Keen Sight",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "rangedHit": 3
+  },
+  "race": true
+ },
+ "stonebound": {
+  "name": "Stonebound",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "racialDr": 3
+  },
+  "race": true
+ },
+ "slip_past": {
+  "name": "Slip Past",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "evasion": 2
+  },
+  "race": true
+ },
+ "sure_footed": {
+  "name": "Sure-Footed",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "ignoreRough": true,
+   "statusResist": 5
+  },
+  "race": true
  }
 }

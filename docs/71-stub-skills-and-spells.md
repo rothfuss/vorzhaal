@@ -35,3 +35,15 @@ Passive keys read through `pSum`/`pAny`/`pList`:
 - **Sense Evil**: +10% damage to undead and demons. **Sure Foot**: `ignoreRough` (mud and shallow water cost 1).
 - **Iron Hands**: +5% unarmed damage (no resistance-type model exists). **Light Casting**: tier 1-2 spells cost 1 less MP.
 - **Track / Hawk Scout / Hundred Eyes**: scouting lowers overworld random encounters by 10% / 15% / 40% (summed over the party; `partyPassive`). **Herbalist**: herbs heal 50% more.
+
+## Weapon mastery, field skills, camping, race skills (task #59, part 2)
+Autonomous defaults, scoped down from doc 28:
+- **Weapon mastery**: `rec.mastery[weapon]` = XP (2 per party hit, boosted by Weapon Drill and the XP-booster passives). Level 1-15 on the skill-XP curve (`masteryLevel`), fed into the existing `u.mastery` (+1 to-hit, +1% damage per level). The per-family evolutions at levels 5/10/15 are not built; the per-level bonuses are.
+- **Field skills** (`src/engine/field.js`): Search, Lockpick, Persuade, Forage, stored in `rec.field`. The best living member makes the check; `chance = clamp(40 + 4 x level - difficulty, 5, 95)`; class head starts (rogue Lockpick +4, ranger Search/Forage +4, bard Persuade +4, druid Forage +4). Stats are not on records, so level stands in for the stat term.
+  - Chests run a Lockpick check (`chest.lock`, default 8). A failure springs a trap (10% max HP to the picker) and the chest still opens.
+  - Persuade: 5% off shop prices per 5 levels, max 15% (`priceOf`).
+  - Search lowers camp ambush odds. Forage finds herbs when camping.
+- **Camping**: key `c` on the overworld (not in towns or sites). Restores HP/MP; Wounds stay. Ambush `15 - 0.5 x Search + terrain + 5 per consecutive camp`, clamped 3-40%.
+- **Race skills**: one passive per race granted in `toUnit` (`RACE_SKILL`): Human Quick Study (+10% use XP), Elf Keen Sight (+3 ranged to-hit), Dwarf Stonebound (+3% damage reduction), Halfling Slip Past (+2 evasion), Wildkin Sure-Footed (ignore rough terrain, 5% status resist). Fixed level-1 strength; no race-skill levelling.
+- **Quick Hands** stays a stub by design: there is no item use in battle.
+- Field-skill and race evolutions at 5/10/15 are not built.

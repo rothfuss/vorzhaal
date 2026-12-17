@@ -383,6 +383,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (!melee) {
     if (hasStatus(tgt, 'prey')) mod += 10;
     if (atk.prevMoved === 0) mod += pSum(atk, 'steadyToHit');
+    mod += pSum(atk, 'rangedHit');
   }
   const weakened = hasStatus(tgt, 'stun') || hasStatus(tgt, 'slow') || hasStatus(tgt, 'sleep');
   if (weakened) mod += pSum(atk, 'oppToHit');
@@ -449,6 +450,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (victim.hp / victim.maxHp < 0.25) dr += pSum(victim, 'lowHpDr');
   if (!melee && !o.noReact && hasSkill(victim, 'deflect') && !s.reactUsed.includes(victim.id + ':deflect')) { s.reactUsed.push(victim.id + ':deflect'); dr += 0.5; }
   if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += typeof victim.stonewall === 'number' ? victim.stonewall : 0.2; // Brannoch's Stonewall
+  dr += pSum(victim, 'racialDr') / 100;
   dr = Math.min(dr, 0.6); // D23 cap
 
   const enr = atk.enrage ?? 1;
@@ -477,6 +479,10 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   victim.hp = Math.max(0, victim.hp - total);
   removeStatus(victim, 'sleep');
   if (guarded) events.push({ type: 'guarded', unit: guarded.id, target: tgt.id, blocked: block });
+  if (atk.side === 'party' && !atk.charmedFrom) {
+    const mx = (s.useXp[atk.id] ??= {}), key = 'mastery:' + atk.weapon;
+    mx[key] = (mx[key] ?? 0) + 2 * (1 + (pList(atk, 'xpKind').includes(atk.weapon) ? pSum(atk, 'xpPct') / 100 : 0));
+  }
   events.push({ type: 'attackHit', unit: atk.id, target: victim.id, damage: total, crit, flank, hit, roll, extra, skill: o.skill });
   if (o.leech && total > 0) applyHeal(s, atk, atk, Math.round(total * o.leech), o.skill, events);
   if (atk.leechPct && total > 0 && !o.noReact) applyHeal(s, atk, atk, Math.max(1, Math.round(total * atk.leechPct)), 'vampiric', events);

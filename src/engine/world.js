@@ -3,6 +3,7 @@
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { SKILLS } from './skills.js';
+import { fieldTry, fieldLevel, bestField } from './field.js';
 import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import { personalQuests, banterLine } from './roster.js';
 import { generate } from './items.js';
@@ -72,7 +73,10 @@ export function step(game, dir) {
     const { r: cr, save: cs } = R(w); w.flags['chest.' + chest.id] = true;
     const it = generate(cr, { level: Math.max(1, avgLevel(game)), rarity: chest.rarity }); cs();
     const kept = addItem(game, it); w.gold += chest.gold;
-    ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null });
+    // Lockpick check (doc 28): a failure springs the lock's trap (10% max HP to the picker) but the chest still opens.
+    const pick = fieldTry(game, 'lockpick', chest.lock ?? 8, cr);
+    if (!pick.success && pick.by) game.party = game.party.map((m) => (m.id === pick.by ? { ...m, hp: Math.max(1, (m.hp ?? maxHpOf(m)) - Math.round(maxHpOf(m) * 0.1)) } : m));
+    ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null, lockpick: pick });
   }
   const place = placeAt(nx, ny, MP);
   if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
@@ -177,6 +181,30 @@ export function rest(game, id) {
   game.party = game.party.map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
   game.reserve = (game.reserve ?? []).map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
   return { ok: true, cost };
+}
+// Camping (doc 28 section 2): anywhere in the open. Restores HP and MP (Wounds stay), may be ambushed
+// (15% - 0.5 x best Search level + terrain, 3-40%, +5% per consecutive camp without moving), and Forage may find herbs.
+const CAMP_TERRAIN = { '.': 5, T: 0, '~': 10, ',': 10, '^': 10 };
+export function camp(game) {
+  const w = ensureWorld(game), MP = regionOf(w);
+  if (w.site || placeAt(w.x, w.y, MP)) return { ok: false, reason: 'cannot camp in a town or site' };
+  const t = tileAt(w.x, w.y, MP);
+  w.campsHere = w.campX === w.x && w.campY === w.y ? (w.campsHere ?? 0) + 1 : 0; w.campX = w.x; w.campY = w.y;
+  game.party = game.party.map((m) => ({ ...healRec(m, 'full') }));
+  const { r, save } = R(w);
+  const search = bestField(game, 'search').level;
+  const ambush = r.chance(Math.max(3, Math.min(40, 15 - 0.5 * search + (CAMP_TERRAIN[t] ?? 0) + 5 * w.campsHere)));
+  const fg = fieldTry(game, 'forage', 8, r);
+  let herbs = 0;
+  if (fg.success) { herbs = r.int(1, 1 + Math.floor(fieldLevel(bestField(game, 'forage').rec, 'forage') / 5)); w.herbs = (w.herbs ?? 0) + herbs; }
+  save();
+  const out = { ok: true, ambush, herbs };
+  const zone = zoneAt(w.x, w.y, MP);
+  if (ambush && zone) {
+    const row = pickRow(r, zone.table), L = r.int(row.level[0], row.level[1]); save();
+    out.encounter = makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(w.x, w.y, MP), { zone: zone.id, ambush: true });
+  }
+  return out;
 }
 // Temple (doc 01 3.9, doc 16): raises a Fallen member at half HP with one Wound (max 3), 100 gold x level.
 export const templeCost = (rec) => 100 * rec.level;

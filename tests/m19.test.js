@@ -60,3 +60,21 @@ test('Scouting passives lower the overworld encounter rate; Herbalist boosts her
   assert.equal(partyPassive(g, 'encounterPct'), -50);
   assert.equal(partyPassive(g, 'herbPct'), 50);
 });
+
+test('weapon mastery: hits earn weapon XP, finishBattle banks it, and toUnit turns it into a level', async () => {
+  const { masteryLevel, toUnit, newCharacter } = await import('../src/engine/party.js');
+  assert.equal(masteryLevel(0), 1);
+  assert.ok(masteryLevel(2000) > masteryLevel(50));
+  assert.equal(masteryLevel(1e9), 15);
+  const rec = { ...newCharacter({ id: 'h', name: 'Hero', cls: 'warrior' }), mastery: { sword: 2000 } };
+  const u = toUnit({ ...rec, weapon: 'sword' });
+  assert.equal(u.mastery, masteryLevel(2000));
+  const h = hero('warrior', 'h', { level: 5, skills: [] });
+  const s = setup(h, [dummy('d')], { h: [4, 5], d: [5, 5] });
+  let xp = 0;
+  for (let i = 0; i < 10; i++) {
+    const r = applyCommand({ ...s, acted: false }, { type: 'attack', unit: 'h', target: 'd' });
+    xp = Math.max(xp, r.state.useXp?.h?.['mastery:' + s.units.h.weapon] ?? 0);
+  }
+  assert.ok(xp >= 2);
+});
