@@ -431,6 +431,7 @@ function townMenu(id) {
   for (const m of game.party) for (const [k, n] of [['feather', 'Phoenix Feather'], ['candle', 'Soul Candle'], ['tear', "Angel's Tear"]]) {
     if ((game.world.relics?.[k] ?? 0) > 0 && (k === 'tear' ? !m.fallen && (m.wounds ?? []).length : m.fallen)) items.push([`Use ${n} on ${m.name}`, () => { const r = W.useRelic(game, k, m.id); log(r.ok ? `${n} used on ${m.name}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   }
+  if (s.type === 'town') for (const q of R.pendingGoldQuests(game)) items.push([`${q.name}: settle their old debt (${q.gold}g)`, () => { const r = R.payPersonalQuest(game, q.id); log(r.ok ? r.text : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   if (s.temple) for (const m of game.party) {
     if (m.fallen) items.push([`Temple: raise ${m.name} (${W.templeCost(m)}g)`, () => { const r = W.templeRevive(game, id, m.id); log(r.ok ? `${m.name} returns, wounded.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
     else if ((m.wounds ?? []).length) items.push([`Temple: restore ${m.name} (${50 * m.level}g)`, () => { const r = W.templeRestore(game, id, m.id); log(r.ok ? `${m.name} is restored.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);

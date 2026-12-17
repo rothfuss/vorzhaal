@@ -60,11 +60,20 @@ export function personalQuests(game, ctx) {
     if (!q || m.upgraded) continue;
     if (q.needs && !ctx.flags[q.needs]) continue;
     if (q.town && !ctx.inTown) continue;
-    if (q.gold && ctx.gold.value < q.gold) continue;
-    if (q.gold) ctx.gold.value -= q.gold;
+    if (q.gold) continue; // gold quests are paid by choice (payPersonalQuest)
     m.upgraded = true; done.push({ companion: m.companion, text: q.text, gold: q.gold ?? 0 });
   }
   return done;
+}
+// Gold-based personal quests are never taken automatically: the town menu offers them.
+export function pendingGoldQuests(game) {
+  return [...game.party, ...reserve(game)].filter((m) => m.companion && !m.upgraded && COMP[m.companion]?.personal?.gold).map((m) => ({ id: m.companion, name: m.name, gold: COMP[m.companion].personal.gold }));
+}
+export function payPersonalQuest(game, id) {
+  const m = [...game.party, ...reserve(game)].find((x) => x.companion === id), q = COMP[id]?.personal;
+  if (!m || !q?.gold || m.upgraded) return { ok: false, reason: 'nothing to pay' };
+  if (game.world.gold < q.gold) return { ok: false, reason: 'not enough gold' };
+  game.world.gold -= q.gold; m.upgraded = true; return { ok: true, text: q.text };
 }
 // Banter: a random line from a recruited, standing active companion.
 export function banterLine(game, rng) {

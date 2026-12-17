@@ -43,7 +43,9 @@ test('personal quests upgrade passives; banter speaks', () => {
   const g = A.newParty(); g.world = W.newWorld(1); g.world.gold = 500;
   R.recruit(g, 'sera'); R.recruit(g, 'brannoch');
   const done = W.turnInQuests(g, 'oakenford');
-  assert.ok(done.some((q) => q.personal && /Lucky Find/.test(q.personal)), JSON.stringify(done));
+  assert.equal(done.length, 0, 'gold quests are not automatic');
+  assert.equal(R.pendingGoldQuests(g).length >= 1, true);
+  const paid = R.payPersonalQuest(g, 'sera'); assert.ok(paid.ok && /Lucky Find/.test(paid.text));
   assert.equal(g.world.gold, 200);
   const all = () => [...g.party, ...(g.reserve ?? [])], sera = all().find((m) => m.companion === 'sera'), bran = all().find((m) => m.companion === 'brannoch');
   assert.equal(R.companionLuck(sera), 25); assert.equal(R.companionUnitFlags(bran).stonewall, true);

@@ -10,7 +10,7 @@ If the Leader is Downed, every party attack takes -5 to hit. Party AI Leaders ra
 ## Personal quests
 Each slice companion has one small goal; finishing it (checked on entering a town) upgrades their passive.
 - Brannoch: defeat Gravelmaw and he recovers his family hammer; Stonewall blocks 30% (was 20%).
-- Sera: she pays off her Guild debt from 300 of your gold in a town; Lucky Find +25% (was +15%).
+- Sera: you choose "settle their old debt (300g)" in any town menu (never automatic, playtest fix); Lucky Find +25% (was +15%).
 Not built: the other four companions (no home in the slice), Sera's hidden-chest reveal (no hidden chests exist yet).
 
 ## Banter

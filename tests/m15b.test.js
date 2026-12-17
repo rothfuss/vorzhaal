@@ -28,7 +28,8 @@ test('four more companions live in towns and recruit through dialogue once their
 test('personal quests upgrade the four passives', () => {
   const g = fresh(); for (const c of Object.keys(TOWN)) R.recruit(g, c);
   Object.assign(g.world.flags, { 'chest.c1': true, 'chest.c2': true, 'mossgrave.cleared': true });
-  const done = W.turnInQuests(g, 'oakenford'); assert.equal(done.filter((q) => q.personal).length, 4, JSON.stringify(done));
+  const done = W.turnInQuests(g, 'oakenford'); assert.equal(done.filter((q) => q.personal).length, 3, JSON.stringify(done));
+  assert.ok(R.payPersonalQuest(g, 'isolde').ok);
   const m = (c) => [...g.party, ...g.reserve].find((x) => x.companion === c);
   const used = ['spell', 'spell'], k = { mp: 5, effects: [] };
   assert.equal(freeKey({ free: R.companionUnitFlags(m('elowen')).free, freeUsed: ['spell'] }, k), 'spell');
