@@ -45,3 +45,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M17: Veyrun Delta region (docs/70).
 - M18: stub skills and spells made live (docs/71).
 - M19: passives, weapon mastery, field skills, camping, race perks (docs/71).
+- M20: Breakthrough stones, trainer trials, shop stone (docs/72).

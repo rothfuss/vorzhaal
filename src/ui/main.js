@@ -302,6 +302,7 @@ function battleOver() {
       if (e.type === 'loot') e.items.forEach((it) => log(`Loot: ${it.name} [${it.rarity}]`));
       if (e.type === 'siteProgress') log(`${W.siteInfo(e.site).name}: room ${e.step} of ${e.of} cleared.`);
       if (e.type === 'siteCleared') log(`${W.siteInfo(e.site).name} cleared! +${e.gold} gold${e.grant ? ' and ' + e.grant : ''}.`);
+      if (e.type === 'stone') log(`You receive the ${W.STONES[e.family].name}!`);
     });
   } else { r = finishBattle(game.party, state); game.party = r.party; }
   log(`Victory! ${r.share} XP each.`);
@@ -316,7 +317,7 @@ function battleOver() {
 function campUi() {
   if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
   const st = Object.fromEntries(W.status(game).map((x) => [x.id, x]));
-  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0} · Candles ${game.world.relics?.candle ?? 0} · Feathers ${game.world.relics?.feather ?? 0} · Tears ${game.world.relics?.tear ?? 0}` : '');
+  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0} · Candles ${game.world.relics?.candle ?? 0} · Feathers ${game.world.relics?.feather ?? 0} · Tears ${game.world.relics?.tear ?? 0} · Stones ${Object.values(game.world.stones ?? {}).reduce((a, b) => a + b, 0)}` : '');
   $('shop').innerHTML = '';
   game.party.forEach((m) => {
     for (const p of pendingEvolutions(m)) for (const o of p.options) {
@@ -431,6 +432,9 @@ function townMenu(id) {
   for (const m of game.party) for (const [k, n] of [['feather', 'Phoenix Feather'], ['candle', 'Soul Candle'], ['tear', "Angel's Tear"]]) {
     if ((game.world.relics?.[k] ?? 0) > 0 && (k === 'tear' ? !m.fallen && (m.wounds ?? []).length : m.fallen)) items.push([`Use ${n} on ${m.name}`, () => { const r = W.useRelic(game, k, m.id); log(r.ok ? `${n} used on ${m.name}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   }
+  if (s.type === 'town') for (const t of W.trainersIn(id)) items.push([`Trial: ${t.name} (${W.STONES[t.family].name})`, () => { const r = W.startTrial(game, t.id); if (!r.ok) return log(r.reason); startEncounter(r.encounter); }]);
+  if (s.shop) for (const f of Object.keys(W.STONES)) items.push([`Buy ${W.STONES[f].name} (${W.STONE_PRICE}g, one per region)`, () => { const r = W.buyStone(game, f); log(r.ok ? `Bought ${W.STONES[f].name}.` : r.reason); campUi(); worldDraw(); }]);
+  for (const [f, n] of Object.entries(game.world.stones ?? {})) if (n > 0) for (const m of game.party) for (const sk of W.STONES[f].skills) if ((m.skillLv?.[sk] ?? 1) >= 15 && !(m.breakthrough ?? []).includes(sk)) items.push([`Use ${W.STONES[f].name}: ${m.name}'s ${SKILLS[sk]?.name ?? sk}`, () => { const r = W.useStone(game, f, m.id, sk); log(r.ok ? `${m.name}'s ${SKILLS[sk]?.name ?? sk} breaks through its limit!` : r.reason); campUi(); worldDraw(); }]);
   if (s.type === 'town') for (const q of R.pendingGoldQuests(game)) items.push([`${q.name}: settle their old debt (${q.gold}g)`, () => { const r = R.payPersonalQuest(game, q.id); log(r.ok ? r.text : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   if (s.temple) for (const m of game.party) {
     if (m.fallen) items.push([`Temple: raise ${m.name} (${W.templeCost(m)}g)`, () => { const r = W.templeRevive(game, id, m.id); log(r.ok ? `${m.name} returns, wounded.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);

@@ -3,8 +3,9 @@
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { SKILLS } from './skills.js';
+import TRAINERS from '../data/trainers.json' with { type: 'json' };
 import { fieldTry, fieldLevel, bestField } from './field.js';
-import { gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
+import { grantBreakthrough, gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
 import { personalQuests, banterLine } from './roster.js';
 import { generate } from './items.js';
 import { addItem, rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
@@ -125,6 +126,35 @@ export function siteEncounter(w, id) {
 }
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
 
+// ---- Breakthroughs (doc 29): stones, trainer trials, one stone per region in the shop ----------------------
+export const STONE_PRICE = 1500;
+const addStone = (w, family) => { w.stones = { ...(w.stones ?? {}), [family]: (w.stones?.[family] ?? 0) + 1 }; };
+export const STONES = TRAINERS.stones;
+export const trainersIn = (town) => Object.entries(TRAINERS.trainers).filter(([, t]) => t.town === town).map(([id, t]) => ({ id, ...t, done: false }));
+export function startTrial(game, id) {
+  const w = ensureWorld(game), t = TRAINERS.trainers[id];
+  if (!t) return { ok: false, reason: 'no such trainer' };
+  if (w.flags['trial.' + id]) return { ok: false, reason: `${t.name} has nothing more to teach you.` };
+  const L = avgLevel(game) + 1;
+  return { ok: true, encounter: makeEncounter('trial', t.foes.map((f) => [f, L]), MAP.maps['.'], { trial: id, canFlee: false }) };
+}
+export function buyStone(game, family) {
+  const w = ensureWorld(game), key = 'stoneShop.' + (w.region ?? 'greenmarch');
+  if (!TRAINERS.stones[family]) return { ok: false, reason: 'unknown stone' };
+  if (w.flags[key]) return { ok: false, reason: 'The merchant has sold the only stone this region.' };
+  if (w.gold < STONE_PRICE) return { ok: false, reason: 'not enough gold' };
+  w.gold -= STONE_PRICE; w.flags[key] = true; addStone(w, family); return { ok: true };
+}
+// Spend a stone on one skill of its family that the member has at level 15.
+export function useStone(game, family, memberId, skill) {
+  const w = ensureWorld(game), st = TRAINERS.stones[family], m = game.party.find((q) => q.id === memberId);
+  if (!st || !(w.stones?.[family] > 0)) return { ok: false, reason: 'no such stone' };
+  if (!m || !st.skills.includes(skill)) return { ok: false, reason: `${st.name} does not work for that skill` };
+  const g = grantBreakthrough(m, skill);
+  if (!g.ok) return g;
+  w.stones[family]--; game.party = game.party.map((q) => (q.id === memberId ? g.rec : q));
+  return { ok: true };
+}
 export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level }));
 export const battleUnits = (game, enc) => [...game.party.map((m, i) => ({ ...toUnit(m, { glyph: m.name[0].toUpperCase() }), ...(i === 0 ? { leader: true } : {}) })), ...foesFor(enc)];
 export const encounterGold = (enc) => enc.foes.reduce((a, f) => a + Math.round(2 + f.level * 1.5), 0);
@@ -148,6 +178,15 @@ export function afterBattle(game, enc, state) {
       w.gold += s.gold; w.site = null; w.siteStep = 0;
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
+  }
+  if (enc.trial) {
+    const tr = TRAINERS.trainers[enc.trial];
+    if (tr && !w.flags['trial.' + enc.trial]) { w.flags['trial.' + enc.trial] = true; addStone(w, tr.family); events.push({ type: 'stone', family: tr.family, why: 'trial' }); }
+  }
+  if (enc.kind === 'boss' && enc.site && !w.flags['stone.' + enc.site]) {
+    w.flags['stone.' + enc.site] = true;
+    const fams = Object.keys(TRAINERS.stones), fam = fams[[...enc.site].reduce((a, c) => a + c.charCodeAt(0), 0) % fams.length];
+    addStone(w, fam); events.push({ type: 'stone', family: fam, why: 'boss' });
   }
   if (enc.kind === 'boss') { w.relics = { ...(w.relics ?? {}), feather: (w.relics?.feather ?? 0) + 1 }; events.push({ type: 'relic', kind: 'feather' }); }
   const lootRng = R(w);
