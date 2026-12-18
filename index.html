@@ -12,9 +12,16 @@
  .chip.party{background:#26456b}.chip.enemy{background:#6b2626}.chip.active{border-color:#ffd24d}
  #log{white-space:pre-wrap;height:200px;overflow:auto;background:#0d0b09;padding:6px;border:1px solid #3a2e20}
 #party{font:12px monospace;margin:6px 0}#party .cur{color:#ffd24a}#party .dn{color:#c44;text-decoration:line-through}#spells button{background:#2a3d6a}
+#title{position:fixed;inset:0;background:#0d0b09ee;display:flex;align-items:center;justify-content:center;z-index:10}
+#tbox{text-align:center;max-width:420px;padding:24px}#tbox h1{letter-spacing:.3em;color:#ffd24d;margin:0 0 8px}#tbox button{display:block;width:100%;margin:8px 0;padding:12px;font-size:16px}
+#dpad{display:none;text-align:center;margin:6px 0}#dpad button{min-width:54px;min-height:44px}
+#tnote{color:#9a8a6a;font-size:12px}
+@media (max-width:760px){#dpad{display:block}body{padding:6px}#wrap{flex-direction:column;gap:8px}canvas{width:100%;height:auto;max-width:528px;touch-action:manipulation}#side{min-width:0;width:100%}#log{height:140px}button,select{padding:10px 12px}}
 </style></head>
 <body>
-<h3>Vorzhaal (prototype)</h3>
+<div id="title"><div id="tbox"><h1>VORZHAAL</h1><p>A party RPG of the old school.<br>Six heroes. One sealed deep. Five wardens' relics.</p>
+ <button id="tnew">New Game</button><button id="tcont">Continue</button><button id="tbox2">Battle Sandbox</button><p id="tnote"></p></div></div>
+<h3>Vorzhaal</h3>
 <div id="wrap">
  <canvas id="c" width="528" height="528"></canvas>
  <div id="side">
@@ -31,7 +38,8 @@
   <input type="file" id="cfile" accept="application/json" style="display:none"><div id="cinfo"></div><details><summary>Roster (reserve and companions)</summary><div id="roster"></div></details>
   <details><summary>Party gear and inventory</summary><div id="gear"></div></details>
   <details><summary>Skill shop and evolutions</summary><div id="shop"></div></details></div>
-  <div id="world"><b>Overworld</b> <button id="cworld">Explore</button> <span id="wgold"></span><div id="wmenu"></div></div>
+  <div id="world"><b>Overworld</b> <button id="cworld">Explore</button> <span id="wgold"></span><div id="wmenu"></div>
+  <div id="dpad"><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button><br><button data-k="c">Camp</button><button data-k="j">Journal</button><button data-k="h">Horn</button></div></div>
   <div id="log"></div>
   <p>Overworld: arrow keys / WASD. Click a yellow tile to move; click a red-outlined enemy to attack; click a skill button, then a target or tile. Enemies act automatically. Press End turn when done.</p>
  </div>

@@ -347,9 +347,9 @@ function campUi() {
     }
   });
 }
-function campStart() {
+async function campStart() {
   game = newGame(PARTY.map((c, i) => newCharacter({ id: 'p' + i, name: c[0].toUpperCase() + c.slice(1), cls: c, seed: 100 + i })));
-  campUi(); load(); JR.prologue().forEach((l) => log(l));
+  campUi(); await load(); JR.prologue().forEach((l) => log(l));
 }
 $('cnew').onclick = campStart;
 const autosave = () => { try { if (game && store()) saveToStorage(store(), 'auto', game); } catch { /* storage full or blocked: ignore */ } };
@@ -412,7 +412,7 @@ function talk(cid, node) {
 function worldDraw() { if (game?.world) { campUi(); gearUi(); rosterUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
 function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
-  if (!game) campStart();
+  if (!game) { campStart().then(enterWorld); return; }
   W.ensureWorld(game); mode = 'world'; enc = null; $('wmenu').innerHTML = ''; $('status').textContent = 'Overworld. Walk with the arrow keys.'; worldDraw();
 }
 async function startEncounter(e) {
@@ -432,7 +432,7 @@ function afterFight() {
   campUi();
 }
 function townMenu(id) {
-  const s = W.siteInfo(id); log(s.text);
+  const s = W.siteInfo(id); log(s.shipwright && game.world.flags['ship.repaired'] ? 'A grey port village. The Dawnrider rides at anchor, her new sails full of wind.' : s.text);
   const items = [];
   const done = W.turnInQuests(game, id); done.forEach((q) => log(q.personal ? q.personal : `Quest ${q.id} complete! +${q.gold} gold.`));
   items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
@@ -513,3 +513,15 @@ function worldKey(e) {
 document.addEventListener('keydown', worldKey);
 $('cworld').onclick = enterWorld;
 start().then(campUi);
+
+// ---- Title screen --------------------------------------------------------------------------------------------
+{
+  const hasSave = () => { try { return !!(store() && (loadFromStorage(store(), 1).ok || loadFromStorage(store(), 'auto').ok)); } catch { return false; } };
+  const hide = () => { $('title').style.display = 'none'; };
+  $('tcont').disabled = !hasSave();
+  $('tnote').textContent = hasSave() ? '' : 'No saved game found in this browser.';
+  $('tnew').onclick = async () => { hide(); await campStart(); enterWorld(); };
+  $('tcont').onclick = async () => { hide(); $('cload').click(); await new Promise((r) => setTimeout(r, 300)); if (game) enterWorld(); };
+  $('tbox2').onclick = hide;
+}
+document.querySelectorAll('#dpad button').forEach((b) => { b.onclick = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: b.dataset.k })); });

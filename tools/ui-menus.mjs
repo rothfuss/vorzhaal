@@ -8,8 +8,7 @@ const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console',
 await p.goto('http://localhost:8080/index.html'); await p.waitForTimeout(600);
 await p.evaluate((t) => localStorage.setItem('rpg.save.1', t), save);
 await p.reload(); await p.waitForTimeout(600);
-await p.click('#cload'); await p.waitForTimeout(300);
-await p.click('#cworld'); await p.waitForTimeout(300);
+await p.click('#tcont'); await p.waitForTimeout(500);
 const menuTexts = async () => (await p.$$eval('#wmenu button', (bs) => bs.map((x) => x.textContent)));
 for (const [a, back] of [['ArrowLeft', 'ArrowRight'], ['ArrowRight', 'ArrowLeft'], ['ArrowUp', 'ArrowDown'], ['ArrowDown', 'ArrowUp']]) {
   await p.keyboard.press(a); await p.waitForTimeout(150); await p.keyboard.press(back); await p.waitForTimeout(250);
