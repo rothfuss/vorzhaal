@@ -30,7 +30,10 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const BLOCK = new Set(['m', 'w']);
 export const tileAt = (x, y, m = MAP) => m.rows[y]?.[x];
 export const placeAt = (x, y, m = MAP) => m.places.find((p) => p.at[0] === x && p.at[1] === y);
-export const POTION_PRICE = { minor: 40, greater: 160 };
+// Training sinks (doc 29 section 5). Shop level gates the bigger items.
+export const POTION_PRICE = { minor: 150, greater: 600, grand: 2500 };
+export const POTION_SHOP_LEVEL = { minor: 1, greater: 10, grand: 20 };
+export const TOME_PRICE = 400, MANUAL_PRICE = 100, TOME_XP = 300, MANUAL_XP = 200;
 export const HERB_PRICE = 15, HERB_HEAL = 0.4, ATTRS = ['str', 'dex', 'int', 'wis', 'vit'];
 
 export function newWorld(seed = 1) {
@@ -424,6 +427,22 @@ export function buyPotion(game, memberId, skill, size) {
   const g = useSkillPotion(m, skill, size);
   w.gold -= price; game.party = game.party.map((q) => q.id === memberId ? g.rec : q);
   return { ok: true, events: g.events };
+}
+// Training Tome: +300 weapon-mastery XP for the weapon the member wields. Field Manual: +200 XP to a field skill.
+export function buyTome(game, memberId) {
+  const w = ensureWorld(game), m = game.party.find((q) => q.id === memberId);
+  if (!m) return { ok: false, reason: 'no such member' };
+  if (w.gold < TOME_PRICE) return { ok: false, reason: 'not enough gold' };
+  const wp = toUnit(m).weapon;
+  w.gold -= TOME_PRICE; game.party = game.party.map((q) => (q.id === memberId ? { ...q, mastery: { ...(q.mastery ?? {}), [wp]: (q.mastery?.[wp] ?? 0) + TOME_XP } } : q));
+  return { ok: true, weapon: wp };
+}
+export function buyManual(game, memberId, skill) {
+  const w = ensureWorld(game), m = game.party.find((q) => q.id === memberId);
+  if (!m || !['search', 'lockpick', 'persuade', 'forage'].includes(skill)) return { ok: false, reason: 'unknown field skill' };
+  if (w.gold < MANUAL_PRICE) return { ok: false, reason: 'not enough gold' };
+  w.gold -= MANUAL_PRICE; game.party = game.party.map((q) => (q.id === memberId ? { ...q, field: { ...(q.field ?? {}), [skill]: (q.field?.[skill] ?? 0) + MANUAL_XP } } : q));
+  return { ok: true };
 }
 export function turnInQuests(game, id) {
   const w = ensureWorld(game), out = [];

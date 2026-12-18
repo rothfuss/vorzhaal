@@ -425,7 +425,7 @@ function townMenu(id) {
   const items = [];
   const done = W.turnInQuests(game, id); done.forEach((q) => log(q.personal ? q.personal : `Quest ${q.id} complete! +${q.gold} gold.`));
   items.push([W.innCost(game, id) ? `Rest at the inn (${W.innCost(game, id)}g) and save` : 'Rest (free) and save', () => { const r = W.rest(game, id); if (!r.ok) return log(r.reason); if (store()) saveToStorage(store(), 1, game); log('You rest: HP, MP and wounds restored. Game saved to slot 1.'); campUi(); worldDraw(); }]);
-  if (s.shop) for (const m of game.party.slice(0, 6)) { const sk = m.skills[0]; if (sk) items.push([`${m.name}: skill potion (${W.POTION_PRICE.minor}g)`, () => { const r = W.buyPotion(game, m.id, sk, 'minor'); log(r.ok ? `${m.name} studies ${SKILLS[sk]?.name ?? sk}.` : r.reason); campUi(); worldDraw(); }]);}
+  if (s.shop) items.push(['Training: potions, tomes, manuals', () => trainingMenu(id)]);
   shopTown = s.shopLevel ? id : (s.type === 'town' ? id : null); gearUi(); rosterUi();
   for (const cid of D.talkTargets(game, id)) items.push([`Talk to ${R.COMPANIONS[cid].name}`, () => talk(cid)]);
   if (s.shopLevel) items.push(['Browse the gear shop', () => shopMenu(id)]);
@@ -456,6 +456,16 @@ function townMenu(id) {
   }
   items.push(['Leave', () => { $('wmenu').innerHTML = ''; }]);
   menu(items);
+}
+function trainingMenu(id) {
+  const lvl = W.siteInfo(id).shopLevel ?? 1;
+  menu([...game.party.slice(0, 6).map((m) => [m.name, () => {
+    const o = [];
+    for (const sz of ['minor', 'greater', 'grand']) if (lvl >= W.POTION_SHOP_LEVEL[sz] && m.skills[0]) o.push([`${sz} potion for ${SKILLS[m.skills[0]]?.name ?? m.skills[0]} (${W.POTION_PRICE[sz]}g)`, () => { const r = W.buyPotion(game, m.id, m.skills[0], sz); log(r.ok ? `${m.name} studies.` : r.reason); campUi(); worldDraw(); }]);
+    if (lvl >= 8) o.push([`Training Tome (${W.TOME_PRICE}g)`, () => { const r = W.buyTome(game, m.id); log(r.ok ? `${m.name} drills with the ${r.weapon}.` : r.reason); campUi(); worldDraw(); }]);
+    for (const f of ['search', 'lockpick', 'persuade', 'forage']) o.push([`Field Manual: ${f} (${W.MANUAL_PRICE}g)`, () => { const r = W.buyManual(game, m.id, f); log(r.ok ? `${m.name} studies the manual.` : r.reason); campUi(); worldDraw(); }]);
+    o.push(['Back', () => trainingMenu(id)]); menu(o);
+  }]), ['Back', () => townMenu(id)]]);
 }
 function shopMenu(id) {
   const stock = V.townStock(W.siteInfo(id), id);

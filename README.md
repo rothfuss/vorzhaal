@@ -51,3 +51,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M23: Cinderholds, Skyreach, Ashenmoor regions (docs/75).
 - M24: ship and four islands (docs/76).
 - M25: Hollow Deep, relics vs Vorzhaal, ending (docs/77).
+- M26: balance and economy pass, training sinks (docs/78).
