@@ -4,6 +4,7 @@ import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { SKILLS } from './skills.js';
 import PROMO from '../data/promotions.json' with { type: 'json' };
+import WARDEN from '../data/relics.json' with { type: 'json' };
 import TRAINERS from '../data/trainers.json' with { type: 'json' };
 import { fieldTry, fieldLevel, bestField } from './field.js';
 import { grantBreakthrough, gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
@@ -81,6 +82,7 @@ export function step(game, dir) {
     ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null, lockpick: pick });
   }
   const place = placeAt(nx, ny, MP);
+  if (place && SITES[place.id]?.type === 'town' && !(w.visited ?? []).includes(place.id)) w.visited = [...(w.visited ?? []), place.id];
   if (place) { ev.push({ type: 'enter', place: place.id, kind: SITES[place.id]?.type }); w.sinceFight = 0; for (const r of w.roamers) if (!r.alive) r.alive = true; return ev; }
   const { r, save } = R(w);
   // Roamers: chase within 3 tiles, otherwise wander near home.
@@ -99,7 +101,7 @@ export function step(game, dir) {
   }
   // Random encounters (not on the first steps after a fight, not on towns).
   const zone = zoneAt(nx, ny, MP), rate = MP.rates[t] ?? 5;
-  if (zone && w.sinceFight > 3 && r.chance(Math.max(0, rate * (1 + partyPassive(game, 'encounterPct') / 100)))) {
+  if (zone && w.sinceFight > 3 && r.chance(Math.max(0, rate * (1 + partyPassive(game, 'encounterPct') / 100) * ((w.region ?? 'greenmarch') === 'veyrun' && hasWarden(game, 'chalice') ? 0.75 : 1)))) {
     const row = pickRow(r, zone.table), L = r.int(row.level[0], row.level[1]);
     w.sinceFight = 0; save();
     return [...ev, { type: 'encounter', encounter: makeEncounter('random', row.enemies.map((id) => [id, L]), mapFor(nx, ny, MP), { zone: zone.id }) }];
@@ -247,7 +249,7 @@ export function rest(game, id) {
   if (s?.type !== 'town') return { ok: false, reason: 'no inn here' };
   const cost = innCost(game, id);
   if (w.gold < cost) return { ok: false, reason: 'not enough gold' };
-  w.gold -= cost; w.lastInn = id;
+  w.gold -= cost; w.lastInn = id; w.hornUsed = false;
   game.party = game.party.map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
   game.reserve = (game.reserve ?? []).map((m) => ({ ...healRec(m, 'full'), wounds: m.fallen ? m.wounds : [] }));
   return { ok: true, cost };
@@ -259,6 +261,7 @@ export function camp(game) {
   const w = ensureWorld(game), MP = regionOf(w);
   if (w.site || placeAt(w.x, w.y, MP)) return { ok: false, reason: 'cannot camp in a town or site' };
   const t = tileAt(w.x, w.y, MP);
+  w.hornUsed = false;
   w.campsHere = w.campX === w.x && w.campY === w.y ? (w.campsHere ?? 0) + 1 : 0; w.campX = w.x; w.campY = w.y;
   game.party = game.party.map((m) => ({ ...healRec(m, 'full') }));
   const { r, save } = R(w);
@@ -357,8 +360,28 @@ export function turnInQuests(game, id) {
 }
 
 // Hidden chests (doc 67): invisible unless an active, standing Sera has finished her quest; then any unopened chest within 4 tiles shows.
+// The five Warden relics (doc 41/44), earned by beating each Wyrm General. Overworld perks are small and flavorful.
+export const WARDEN_RELICS = WARDEN;
+export const hasWarden = (game, id) => !!ensureWorld(game).flags[WARDEN[id]?.flag];
+export const wardensHeld = (game) => Object.keys(WARDEN).filter((id) => hasWarden(game, id));
 export function visibleChests(game) {
   const w = ensureWorld(game);
-  if (!game.party.some((m) => m.companion === 'sera' && m.upgraded && !m.fallen)) return [];
-  return (regionOf(w).chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= 4);
+  const sera = game.party.some((m) => m.companion === 'sera' && m.upgraded && !m.fallen);
+  const reach = Math.max(sera ? 4 : 0, hasWarden(game, 'lantern') ? 3 : 0, hasWarden(game, 'aegis') && (w.region ?? 'greenmarch') === 'greenmarch' ? 8 : 0);
+  if (!reach) return [];
+  return (regionOf(w).chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= reach);
 }
+// Stormcaller's Horn: fast travel to any visited town, once per rest (inn or camp).
+export function fastTravel(game, townId) {
+  const w = ensureWorld(game), s = SITES[townId];
+  if (!hasWarden(game, 'horn')) return { ok: false, reason: 'You have no way to travel by wind.' };
+  if (w.hornUsed) return { ok: false, reason: 'The Horn has sounded already; rest first.' };
+  if (w.site) return { ok: false, reason: 'Not from inside a site.' };
+  if (s?.type !== 'town' || !(w.visited ?? []).includes(townId)) return { ok: false, reason: 'You have not been there.' };
+  for (const [rid, reg] of Object.entries(REGIONS)) {
+    const p = reg.places.find((q) => q.id === townId);
+    if (p) { w.region = rid; w.x = p.at[0]; w.y = p.at[1]; w.sinceFight = 0; w.hornUsed = true; return { ok: true, region: rid }; }
+  }
+  return { ok: false, reason: 'unknown town' };
+}
+export const visitedTowns = (game) => (ensureWorld(game).visited ?? []).filter((id) => SITES[id]?.type === 'town');

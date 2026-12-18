@@ -1,0 +1,7 @@
+{
+ "aegis": { "name": "Aegis of Roots", "flag": "gravelmaw.dead", "perk": "Rootsense: unopened hidden chests within 8 tiles show on the map." },
+ "chalice": { "name": "Tideglass Chalice", "flag": "maelthra.dead", "perk": "Calm waters: 25% fewer random encounters in marsh and delta." },
+ "emberbrand": { "name": "Emberbrand", "flag": "ignarax.dead", "perk": "Lights dark rooms permanently inside dungeons." },
+ "horn": { "name": "Stormcaller's Horn", "flag": "skathrel.dead", "perk": "Summon wind: fast-travel to any visited town once per rest." },
+ "lantern": { "name": "Veilbound Lantern", "flag": "nyxiel.dead", "perk": "See the unseen: hidden chests within 3 tiles show on the map." }
+}

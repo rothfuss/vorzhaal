@@ -318,7 +318,7 @@ function battleOver() {
 function campUi() {
   if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
   const st = Object.fromEntries(W.status(game).map((x) => [x.id, x]));
-  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0} · Candles ${game.world.relics?.candle ?? 0} · Feathers ${game.world.relics?.feather ?? 0} · Tears ${game.world.relics?.tear ?? 0} · Stones ${Object.values(game.world.stones ?? {}).reduce((a, b) => a + b, 0)}` : '');
+  $('cinfo').innerHTML = game.party.map((m) => { const x = st[m.id]; return `${m.name} L${m.level} ${x.fallen ? '<span style="color:#c44">FALLEN</span>' : `HP ${x.hp}/${x.maxHp}`}${x.maxMp ? ` MP ${x.mp}/${x.maxMp}` : ''}${x.wounds ? ` <span style="color:#d90">wounds ${x.wounds}</span>` : ''} xp ${m.xp}/${xpToNext(m.level)} sp ${m.sp}`; }).join('<br>') + (game.world ? `<br>Herbs ${game.world.herbs ?? 0} · Candles ${game.world.relics?.candle ?? 0} · Feathers ${game.world.relics?.feather ?? 0} · Tears ${game.world.relics?.tear ?? 0} · Wardens ${W.wardensHeld(game).length}/5 · Stones ${Object.values(game.world.stones ?? {}).reduce((a, b) => a + b, 0)}` : '');
   $('shop').innerHTML = '';
   game.party.forEach((m) => {
     for (const p of pendingEvolutions(m)) for (const o of p.options) {
@@ -455,6 +455,7 @@ function shopMenu(id) {
 }
 function worldKey(e) {
   if (mode !== 'world' || !game?.world) return;
+  if (e.key === 'h' && game?.world) { const towns = W.visitedTowns(game); if (!W.hasWarden(game, 'horn')) return log('You hold no Horn.'); menu([...towns.map((t) => [`Wind to ${W.siteInfo(t).name}`, () => { const r = W.fastTravel(game, t); log(r.ok ? 'The wind carries you.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]), ['Cancel', () => { $('wmenu').innerHTML = ''; }]]); return; }
   if (e.key === 'c') { const r = W.camp(game); if (!r.ok) return log(r.reason); log(`You make camp and rest.${r.herbs ? ` Foraged ${r.herbs} herb${r.herbs > 1 ? 's' : ''}.` : ''}`); if (r.encounter) { log('Ambushed in the night!'); startEncounter(r.encounter); return; } worldDraw(); return; }
   const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
   if (!d) return;
