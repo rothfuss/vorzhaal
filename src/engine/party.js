@@ -108,6 +108,12 @@ export const toUnit = (rec, opts = {}) => {
   if (RACE_SKILL[rec.race] && !u.skills.includes(RACE_SKILL[rec.race])) u.skills = [...u.skills, RACE_SKILL[rec.race]];
   u.woundCount = (rec.wounds ?? []).length;
   u.mastery = masteryLevel(rec.mastery?.[u.weapon]);
+  // Evolutions of weapon mastery (levels 5/10/15 of the wielded family) and of the racial skill (character levels 5/10/15).
+  for (const lv of [5, 10, 15]) {
+    if (u.mastery >= lv && SKILLS[`wm_${u.weapon}_${lv}`] && !u.skills.includes(`wm_${u.weapon}_${lv}`)) u.skills = [...u.skills, `wm_${u.weapon}_${lv}`];
+    const rk = RACE_SKILL[rec.race] && `${RACE_SKILL[rec.race]}_${lv}`;
+    if (rk && rec.level >= lv && SKILLS[rk] && !u.skills.includes(rk)) u.skills = [...u.skills, rk];
+  }
   if (rec.hp != null) u.hp = Math.max(0, Math.min(u.maxHp, rec.hp));
   if (rec.mp != null) u.mp = Math.max(0, Math.min(u.maxMp, rec.mp));
   if (rec.fallen) { u.down = true; u.fallen = true; u.hp = 0; }

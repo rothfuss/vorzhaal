@@ -95,7 +95,7 @@ export function step(game, dir) {
     const kept = addItem(game, it); w.gold += chest.gold;
     // Lockpick check (doc 28): a failure springs the lock's trap (10% max HP to the picker) but the chest still opens.
     const pick = fieldTry(game, 'lockpick', chest.lock ?? 8, cr);
-    if (!pick.success && pick.by) game.party = game.party.map((m) => (m.id === pick.by ? { ...m, hp: Math.max(1, (m.hp ?? maxHpOf(m)) - Math.round(maxHpOf(m) * 0.1)) } : m));
+    if (!pick.success && pick.by && fieldLevel(game.party.find((m) => m.id === pick.by), 'lockpick') < 5) game.party = game.party.map((m) => (m.id === pick.by ? { ...m, hp: Math.max(1, (m.hp ?? maxHpOf(m)) - Math.round(maxHpOf(m) * 0.1)) } : m));
     ev.push({ type: 'chest', id: chest.id, gold: chest.gold, item: kept ? game.inventory.at(-1) : null, lockpick: pick });
   }
   const place = placeAt(nx, ny, MP);
@@ -371,7 +371,7 @@ export function camp(game) {
   const ambush = r.chance(Math.max(3, Math.min(40, 15 - 0.5 * search + (CAMP_TERRAIN[t] ?? 0) + 5 * w.campsHere)));
   const fg = fieldTry(game, 'forage', 8, r);
   let herbs = 0;
-  if (fg.success) { herbs = r.int(1, 1 + Math.floor(fieldLevel(bestField(game, 'forage').rec, 'forage') / 5)); w.herbs = (w.herbs ?? 0) + herbs; }
+  if (fg.success) { { const fl = fieldLevel(bestField(game, 'forage').rec, 'forage'); herbs = r.int(fl >= 10 ? 2 : 1, 1 + Math.floor(fl / 5)); } w.herbs = (w.herbs ?? 0) + herbs; }
   save();
   const out = { ok: true, ambush, herbs };
   const zone = zoneAt(w.x, w.y, MP);
@@ -485,7 +485,7 @@ export const wardensHeld = (game) => Object.keys(WARDEN).filter((id) => hasWarde
 export function visibleChests(game) {
   const w = ensureWorld(game);
   const sera = game.party.some((m) => m.companion === 'sera' && m.upgraded && !m.fallen);
-  const reach = Math.max(sera ? 4 : 0, hasWarden(game, 'lantern') ? 3 : 0, hasWarden(game, 'aegis') && (w.region ?? 'greenmarch') === 'greenmarch' ? 8 : 0);
+  const sl = bestField(game, 'search').level, reach = Math.max(sl >= 10 ? 2 : 0, sera ? 4 : 0, hasWarden(game, 'lantern') ? 3 : 0, hasWarden(game, 'aegis') && (w.region ?? 'greenmarch') === 'greenmarch' ? 8 : 0);
   if (!reach) return [];
   return (regionOf(w).chests ?? []).filter((c) => !w.flags['chest.' + c.id] && Math.abs(c.at[0] - w.x) + Math.abs(c.at[1] - w.y) <= reach);
 }

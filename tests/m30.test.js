@@ -90,3 +90,14 @@ test('sea encounters: every sea foe exists and sailing sometimes meets one on th
   }
   assert.ok(met > 15 && none > 3, `met ${met} none ${none}`);
 });
+
+import { toUnit, newCharacter as nc } from '../src/engine/party.js';
+test('weapon mastery and race skills evolve at 5/10/15', () => {
+  const rec = nc({ id: 'a', name: 'A', cls: 'warrior', seed: 1, race: 'human' });
+  const base = toUnit({ ...rec, level: 4 });
+  assert.ok(!base.skills.some((s) => s.startsWith('wm_') || /_(5|10|15)$/.test(s)));
+  const xp = (n) => { let t = 0; for (let l = 1; l < n; l++) t += Math.round(4.5 * Math.pow(l, 1.9) - 1e-6); return t; };
+  const hi = toUnit({ ...rec, level: 10, mastery: { sword: xp(10) + 1 } });
+  assert.ok(hi.skills.includes('wm_sword_5') && hi.skills.includes('wm_sword_10') && !hi.skills.includes('wm_sword_15'));
+  assert.ok(hi.skills.includes('quick_study_5') && hi.skills.includes('quick_study_10') && !hi.skills.includes('quick_study_15'));
+});

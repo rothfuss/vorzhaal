@@ -4952,5 +4952,602 @@
    "imbueFlat": 2
   },
   "promo": "runeblade"
+ },
+ "wm_sword_5": {
+  "name": "Sword Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 2
+  },
+  "mastery": "sword",
+  "at": 5
+ },
+ "wm_sword_10": {
+  "name": "Sword Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 4
+  },
+  "mastery": "sword",
+  "at": 10
+ },
+ "wm_sword_15": {
+  "name": "Sword Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "critArmorIgnore": 0.2
+  },
+  "mastery": "sword",
+  "at": 15
+ },
+ "wm_axe_5": {
+  "name": "Axe Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 3
+  },
+  "mastery": "axe",
+  "at": 5
+ },
+ "wm_axe_10": {
+  "name": "Axe Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "round1Dmg": 0.1
+  },
+  "mastery": "axe",
+  "at": 10
+ },
+ "wm_axe_15": {
+  "name": "Axe Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "critArmorIgnore": 0.3
+  },
+  "mastery": "axe",
+  "at": 15
+ },
+ "wm_mace_5": {
+  "name": "Mace Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "armorFlat": 1
+  },
+  "mastery": "mace",
+  "at": 5
+ },
+ "wm_mace_10": {
+  "name": "Mace Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "oppCrit": 8
+  },
+  "mastery": "mace",
+  "at": 10
+ },
+ "wm_mace_15": {
+  "name": "Mace Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "critArmorIgnore": 0.25
+  },
+  "mastery": "mace",
+  "at": 15
+ },
+ "wm_spear_5": {
+  "name": "Spear Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 2
+  },
+  "mastery": "spear",
+  "at": 5
+ },
+ "wm_spear_10": {
+  "name": "Spear Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "oppCrit": 6
+  },
+  "mastery": "spear",
+  "at": 10
+ },
+ "wm_spear_15": {
+  "name": "Spear Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 5
+  },
+  "mastery": "spear",
+  "at": 15
+ },
+ "wm_great_5": {
+  "name": "Great Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 2
+  },
+  "mastery": "great",
+  "at": 5
+ },
+ "wm_great_10": {
+  "name": "Great Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "round1Dmg": 0.12
+  },
+  "mastery": "great",
+  "at": 10
+ },
+ "wm_great_15": {
+  "name": "Great Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "critArmorIgnore": 0.3
+  },
+  "mastery": "great",
+  "at": 15
+ },
+ "wm_dagger_5": {
+  "name": "Dagger Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 3
+  },
+  "mastery": "dagger",
+  "at": 5
+ },
+ "wm_dagger_10": {
+  "name": "Dagger Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 3
+  },
+  "mastery": "dagger",
+  "at": 10
+ },
+ "wm_dagger_15": {
+  "name": "Dagger Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "oppCrit": 10
+  },
+  "mastery": "dagger",
+  "at": 15
+ },
+ "wm_bow_5": {
+  "name": "Bow Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "rangedHit": 2
+  },
+  "mastery": "bow",
+  "at": 5
+ },
+ "wm_bow_10": {
+  "name": "Bow Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 3
+  },
+  "mastery": "bow",
+  "at": 10
+ },
+ "wm_bow_15": {
+  "name": "Bow Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "rangedHit": 3
+  },
+  "mastery": "bow",
+  "at": 15
+ },
+ "wm_crossbow_5": {
+  "name": "Crossbow Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "rangedHit": 2
+  },
+  "mastery": "crossbow",
+  "at": 5
+ },
+ "wm_crossbow_10": {
+  "name": "Crossbow Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 3
+  },
+  "mastery": "crossbow",
+  "at": 10
+ },
+ "wm_crossbow_15": {
+  "name": "Crossbow Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "critArmorIgnore": 0.25
+  },
+  "mastery": "crossbow",
+  "at": 15
+ },
+ "wm_sling_5": {
+  "name": "Sling Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "rangedHit": 2
+  },
+  "mastery": "sling",
+  "at": 5
+ },
+ "wm_sling_10": {
+  "name": "Sling Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "crit": 3
+  },
+  "mastery": "sling",
+  "at": 10
+ },
+ "wm_sling_15": {
+  "name": "Sling Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "rangedHit": 3
+  },
+  "mastery": "sling",
+  "at": 15
+ },
+ "wm_staff_5": {
+  "name": "Staff Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 1
+  },
+  "mastery": "staff",
+  "at": 5
+ },
+ "wm_staff_10": {
+  "name": "Staff Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "armorFlat": 1
+  },
+  "mastery": "staff",
+  "at": 10
+ },
+ "wm_staff_15": {
+  "name": "Staff Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 2
+  },
+  "mastery": "staff",
+  "at": 15
+ },
+ "wm_unarmed_5": {
+  "name": "Unarmed Mastery I",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "unarmedPct": 8
+  },
+  "mastery": "unarmed",
+  "at": 5
+ },
+ "wm_unarmed_10": {
+  "name": "Unarmed Mastery II",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "evasion": 3
+  },
+  "mastery": "unarmed",
+  "at": 10
+ },
+ "wm_unarmed_15": {
+  "name": "Unarmed Mastery III",
+  "tier": 0,
+  "type": "passive",
+  "class": "mastery",
+  "passive": {
+   "unarmedPct": 12
+  },
+  "mastery": "unarmed",
+  "at": 15
+ },
+ "quick_study_5": {
+  "name": "Quick Study II",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "xpPct": 5,
+   "xpKind": [
+    "sword",
+    "axe",
+    "mace",
+    "hammer",
+    "spear",
+    "great",
+    "dagger",
+    "bow",
+    "crossbow",
+    "staff",
+    "unarmed",
+    "arcane",
+    "divine",
+    "nature",
+    "song",
+    "imbue"
+   ]
+  },
+  "race": true,
+  "of": "quick_study",
+  "at": 5
+ },
+ "quick_study_10": {
+  "name": "Quick Study III",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "xpPct": 5,
+   "xpKind": [
+    "sword",
+    "axe",
+    "mace",
+    "hammer",
+    "spear",
+    "great",
+    "dagger",
+    "bow",
+    "crossbow",
+    "staff",
+    "unarmed",
+    "arcane",
+    "divine",
+    "nature",
+    "song",
+    "imbue"
+   ]
+  },
+  "race": true,
+  "of": "quick_study",
+  "at": 10
+ },
+ "quick_study_15": {
+  "name": "Quick Study IV",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "xpPct": 5,
+   "xpKind": [
+    "sword",
+    "axe",
+    "mace",
+    "hammer",
+    "spear",
+    "great",
+    "dagger",
+    "bow",
+    "crossbow",
+    "staff",
+    "unarmed",
+    "arcane",
+    "divine",
+    "nature",
+    "song",
+    "imbue"
+   ]
+  },
+  "race": true,
+  "of": "quick_study",
+  "at": 15
+ },
+ "keen_sight_5": {
+  "name": "Keen Sight II",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "rangedHit": 2
+  },
+  "race": true,
+  "of": "keen_sight",
+  "at": 5
+ },
+ "keen_sight_10": {
+  "name": "Keen Sight III",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "rangedHit": 2
+  },
+  "race": true,
+  "of": "keen_sight",
+  "at": 10
+ },
+ "keen_sight_15": {
+  "name": "Keen Sight IV",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "rangedHit": 2
+  },
+  "race": true,
+  "of": "keen_sight",
+  "at": 15
+ },
+ "stonebound_5": {
+  "name": "Stonebound II",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "racialDr": 2
+  },
+  "race": true,
+  "of": "stonebound",
+  "at": 5
+ },
+ "stonebound_10": {
+  "name": "Stonebound III",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "racialDr": 2
+  },
+  "race": true,
+  "of": "stonebound",
+  "at": 10
+ },
+ "stonebound_15": {
+  "name": "Stonebound IV",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "racialDr": 2
+  },
+  "race": true,
+  "of": "stonebound",
+  "at": 15
+ },
+ "slip_past_5": {
+  "name": "Slip Past II",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "evasion": 1
+  },
+  "race": true,
+  "of": "slip_past",
+  "at": 5
+ },
+ "slip_past_10": {
+  "name": "Slip Past III",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "evasion": 1
+  },
+  "race": true,
+  "of": "slip_past",
+  "at": 10
+ },
+ "slip_past_15": {
+  "name": "Slip Past IV",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "evasion": 1
+  },
+  "race": true,
+  "of": "slip_past",
+  "at": 15
+ },
+ "sure_footed_5": {
+  "name": "Sure-Footed II",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "statusResist": 5
+  },
+  "race": true,
+  "of": "sure_footed",
+  "at": 5
+ },
+ "sure_footed_10": {
+  "name": "Sure-Footed III",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "statusResist": 5
+  },
+  "race": true,
+  "of": "sure_footed",
+  "at": 10
+ },
+ "sure_footed_15": {
+  "name": "Sure-Footed IV",
+  "tier": 1,
+  "type": "passive",
+  "class": "race",
+  "passive": {
+   "statusResist": 5
+  },
+  "race": true,
+  "of": "sure_footed",
+  "at": 15
  }
 }
