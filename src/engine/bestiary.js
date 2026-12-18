@@ -33,6 +33,7 @@ function applyRelics(u, relics) {
     if (relics.includes('lantern') && p.name === 'Illusory') p.spawn = [];
   }
 }
+export const ENEMY_HP_SCALE = 1.15, BOSS_HP_SCALE = 1.2;
 export function spawnEnemy(id, { uid, level = 1, x, y, elite, relics = [] } = {}) {
   const b = BOSSES[id];
   const t = b ?? BESTIARY[id];
@@ -44,6 +45,8 @@ export function spawnEnemy(id, { uid, level = 1, x, y, elite, relics = [] } = {}
   if (!b && t.hpMult) u.hp = u.maxHp = Math.round(u.maxHp * t.hpMult);
   if (t.reach) u.range = t.reach;
   if (t.stepsOverride) u.steps = t.stepsOverride;
+  // Party weapon proficiency raised player damage; enemy health keeps pace (tuned with tools/boss-probe.js).
+  const hpScale = b ? BOSS_HP_SCALE : ENEMY_HP_SCALE; u.hp = u.maxHp = Math.round(u.maxHp * hpScale);
   if (t.stationary) u.stationary = true;
   if (t.personality) u.personality = t.personality;
   if (t.phases) { u.phases = structuredClone(t.phases); u.phase = 0; }

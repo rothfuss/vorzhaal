@@ -2,6 +2,7 @@
 import { createRng } from './rng.js';
 import { parseGrid, moveCost, hasLineOfSight, TILES } from './grid.js';
 import { initiativeScore } from './units.js';
+import { WEAPON_TRAITS } from './items.js';
 import { SPELLS, ABILITIES, getSpell, canCast, mpCost, freeKey, bloodPact } from './spells.js';
 import { runSpell, zoneTick, enemyBehind } from './cast.js';
 import { toHitPct, critPct, damage, evasion, flanked } from './formulas.js';
@@ -404,10 +405,14 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   }
   const weakened = hasStatus(tgt, 'stun') || hasStatus(tgt, 'slow') || hasStatus(tgt, 'sleep');
   if (weakened) mod += pSum(atk, 'oppToHit');
+  if (atk.side === 'party') mod += 5 + Math.min(24, 8 * (atk.missStreak ?? 0)); // party accuracy edge and the miss-streak bonus
+  const wt = atk.side === 'party' ? WEAPON_TRAITS[atk.weapon] : null;
+  if (wt?.toHit) mod += wt.toHit;
   const hit = toHitPct({ mastery: atk.mastery, attackerDex: atk.dex, flank, targetEvasion: effEvasion(tgt), mod });
   const roll = rng.int(1, 100);
   atk.facing = { x: Math.sign(tgt.x - atk.x), y: Math.sign(tgt.y - atk.y) };
   if (!o.autoHit && roll > hit) {
+    atk.missStreak = (atk.missStreak ?? 0) + 1;
     events.push({ type: 'attackMiss', unit: atk.id, target: tgt.id, hit, roll });
     const canReact = melee && !o.noReact && !tgt.down && !hasStatus(tgt, 'stun') && !hasStatus(tgt, 'sleep');
     if (canReact && hasSkill(tgt, 'riposte') && !s.reactUsed.includes(tgt.id + ':riposte') && needsOk(tgt, ['melee'])) {
@@ -421,10 +426,11 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
     }
     return { hit: false };
   }
+  atk.missStreak = 0;
   // Decoy absorbs the hit entirely.
   if (hasStatus(tgt, 'decoy')) { removeStatus(tgt, 'decoy'); events.push({ type: 'decoyPopped', unit: tgt.id, attacker: atk.id }); return { hit: true, victim: tgt, total: 0 }; }
 
-  const critChance = critPct({ bonus: pSum(atk, 'crit') + (atk.critBonus ?? 0) + (weakened ? pSum(atk, 'oppCrit') : 0) + (dd >= 4 ? pSum(atk, 'farCrit') : 0), flank });
+  const critChance = critPct({ bonus: (wt?.crit ?? 0) + pSum(atk, 'crit') + (atk.critBonus ?? 0) + (weakened ? pSum(atk, 'oppCrit') : 0) + (dd >= 4 ? pSum(atk, 'farCrit') : 0), flank });
   let crit = rng.chance(critChance);
   if (pAny(atk, 'firstCrit') && !atk.ghostUsed && !o.noReact) { crit = true; atk.ghostUsed = true; }
   if (o.autoCrit) crit = true;
@@ -444,8 +450,9 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
     }
   }
   const critArmor = crit ? pSum(atk, 'critArmorIgnore') : 0;
-  const armor = Math.round(effArmor(victim) * (1 - critArmor) * (1 - (o.armorIgnore ?? 0)));
+  const armor = Math.round(effArmor(victim) * (1 - critArmor) * (1 - (o.armorIgnore ?? 0)) * (1 - (wt?.armorIgnore ?? 0)));
   let dmgMult = o.dmgMult ?? 1;
+  if (atk.side === 'party') dmgMult *= atk.weaponMult ?? 1; // class weapon proficiency (characters.js)
   if (powerCtx.unit === atk.id) dmgMult *= powerCtx.mult;
   if (hasStatus(atk, 'disarmed')) dmgMult *= statusOf(atk, 'disarmed').dmgMult ?? 0.75;
   if (s.round === 1) dmgMult *= 1 + pSum(atk, 'round1Dmg');

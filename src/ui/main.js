@@ -146,6 +146,7 @@ function onClick(e) {
     else { pending = null; return refresh(); }
     return run(cmd);
   }
+  if (pending?.attack) { pending = null; if (foe) return run({ type: 'attack', unit: u.id, target: foe.id }); return refresh(); }
   if (pending) {
     const k = SKILLS[pending.skill], cmd = { type: 'skill', unit: u.id, skill: pending.skill, ...(pending.element ? { element: pending.element } : {}) };
     if (k.targeting === 'enemy' && foe) cmd.target = foe.id;
@@ -174,6 +175,14 @@ function skillBar(u) {
       b.onclick = () => { pending = { rally: mode }; log(`Click an ally for Rally (${mode}).`); refresh(); };
       bar.appendChild(b);
     }
+  }
+  { // The always-available basic attack: one foe in range attacks at once; otherwise click the target.
+    const foes = Object.values(state.units).filter((x) => x.side === 'enemy' && !x.down && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= effectiveRange(u));
+    const b = document.createElement('button');
+    b.textContent = `Attack (${u.weapon}, range ${effectiveRange(u)}${I.WEAPON_TRAITS[u.weapon] ? '; ' + I.WEAPON_TRAITS[u.weapon].text : ''})`; b.disabled = !!(state.acted && !state.bonusAction) || !foes.length;
+    b.title = (foes.length ? 'Always available: strike a foe in range. ' : 'No foe in range: move closer first. ') + (I.WEAPON_TRAITS[u.weapon]?.text ?? '');
+    b.onclick = () => { if (foes.length === 1) return run({ type: 'attack', unit: u.id, target: foes[0].id }); pending = { attack: true }; log('Click the enemy to attack.'); refresh(); };
+    bar.appendChild(b);
   }
   for (const id of u.skills) {
     const k = SKILLS[id];

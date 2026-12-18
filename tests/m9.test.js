@@ -20,10 +20,10 @@ const setup = (units, pos, active) => arrange(mk(units, 5), pos, active);
 test('the bestiary has 56 enemies and 13 bosses with doc 46 numbers; every ability exists', () => {
   assert.equal(Object.keys(BESTIARY).length, 56);
   assert.equal(Object.keys(BOSSES).length, 13);
-  assert.equal(spawnEnemy('gravelmaw').maxHp, 312);
+  assert.equal(spawnEnemy('gravelmaw').maxHp, 374);
   assert.equal(spawnEnemy('gravelmaw').weaponBase, 14);
-  assert.equal(spawnEnemy('ignarax').maxHp, 744);
-  assert.equal(spawnEnemy('cinderbrand_cultist', { level: 2 }).maxHp, 21);
+  assert.equal(spawnEnemy('ignarax').maxHp, 893);
+  assert.equal(spawnEnemy('cinderbrand_cultist', { level: 2 }).maxHp, 24);
   for (const t of [...Object.values(BESTIARY), ...Object.values(BOSSES)]) for (const a of t.abilities) assert.ok(ABILITIES[a], a);
   for (const b of Object.values(BOSSES)) for (const p of b.phases) for (const a of p.abilities ?? []) assert.ok(ABILITIES[a], a);
 });

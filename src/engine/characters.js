@@ -24,6 +24,10 @@ export const tierOf = (level) => Math.min(5, Math.floor((level - 1) / 5));
 export const SIGNATURE = { warrior: 'guard', rogue: 'backstab', mage: 'concentrate', cleric: 'ward', paladin: 'smite', ranger: 'longshot', bard: 'song_of_rest', monk: 'flurry', druid: 'entangle', spellblade: 'imbue' };
 const SHIELD_CLASSES = new Set(['warrior', 'paladin', 'cleric']);
 
+// Class weapon proficiency: scales every weapon hit (basic attacks and weapon skills alike). Tuned with tools/class-probe.js so each
+// class's at-will swing is comparable; real differences come from skills, spells, gear and the matchup.
+export const WEAPON_MULT = { warrior: 1.4, paladin: 1.4, spellblade: 1.4, monk: 2.0, ranger: 1.8, cleric: 2.0, rogue: 3.0, bard: 3.2, mage: 5, druid: 5 };
+
 export function buildCharacter({ id, name, cls, level = 1, weapon, armor, glyph, ...opts }) {
   const c = CLASSES[cls];
   const a = { ...attributesAt(cls, level) };
@@ -42,7 +46,7 @@ export function buildCharacter({ id, name, cls, level = 1, weapon, armor, glyph,
     mp, castStat: c.cast ? a[c.cast] : 10, spells: opts.spells ?? spellsFor(cls, level),
     skills: [SIGNATURE[cls], ...(opts.skills ?? [])], shield: opts.shield ?? (SHIELD_CLASSES.has(cls) ? [2, 3, 4, 5, 6, 6][tier] : 0),
   });
-  return { ...u, cls, attrs: a, speedMod: w.speed, armorInit: ar.init };
+  return { ...u, cls, attrs: a, speedMod: w.speed, armorInit: ar.init, weaponMult: WEAPON_MULT[cls] ?? 1 };
 }
 
 // Enemy templates: doc 13 section 1 (HP = (12 + 9L) x mult; damage = (4 + 1.8L) x mult).

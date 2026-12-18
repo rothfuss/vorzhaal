@@ -61,3 +61,16 @@ test('Blood Pact: spells cost HP instead of MP while healthy', () => {
 test('Rage: damage scales with HP lost', () => {
   assert.equal(SK.promo_berserker.passive.rage, 1);
 });
+
+import { WEAPON_TRAITS } from '../src/engine/items.js';
+import { WEAPON_MULT } from '../src/engine/characters.js';
+test('weapon traits exist for each melee weapon and every class has a weapon multiplier', () => {
+  for (const w of ['sword', 'axe', 'mace', 'great', 'dagger', 'spear']) assert.ok(WEAPON_TRAITS[w].text, w);
+  for (const c of ['warrior', 'rogue', 'cleric', 'mage', 'ranger', 'paladin', 'bard', 'monk', 'druid', 'spellblade']) assert.ok(WEAPON_MULT[c] >= 1.4, c);
+});
+test('a warrior always has a damaging basic attack (hits often, never needs a cooldown)', () => {
+  const s = arrange(mk([hero('warrior', 'h'), dummy('d')]), { h: [5, 5], d: [6, 5] }, 'h');
+  s.units.h.cooldowns = Object.fromEntries(s.units.h.skills.map((k) => [k, 9]));
+  let hit = 0; for (let seed = 1; seed <= 100; seed++) { const t = structuredClone(s); t.rng = seed; if (applyCommand(t, { type: 'attack', unit: 'h', target: 'd' }).events.some((e) => e.type === 'attackHit')) hit++; }
+  assert.ok(hit >= 60, `hit ${hit}%`);
+});

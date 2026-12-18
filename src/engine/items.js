@@ -3,6 +3,13 @@ import { createRng } from './rng.js';
 import { stepsFor } from './units.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 
+// Weapon traits (applied in combat for party weapon hits): each weapon type plays differently.
+export const WEAPON_TRAITS = {
+  sword: { toHit: 4, text: 'Balanced: +4 to hit' }, axe: { crit: 6, text: 'Cleaving edge: +6% crit' }, mace: { armorIgnore: 0.2, text: 'Crushing: ignores 20% of armor' },
+  great: { armorIgnore: 0.15, crit: 3, text: 'Heavy: ignores 15% of armor, +3% crit' }, dagger: { crit: 8, text: 'Precise: +8% crit' },
+  crossbow: { armorIgnore: 0.25, text: 'Piercing bolts: ignores 25% of armor' }, spear: { toHit: 3, text: 'Reach: strikes from 2 tiles, +3 to hit' },
+  bow: { toHit: 3, text: 'Steady aim: +3 to hit' }, unarmed: { crit: 4, text: 'Martial arts: +4% crit' },
+};
 export const SLOTS = ['weapon', 'body', 'offhand', 'head', 'hands', 'feet', 'trinket', 'ring'];
 export const TWO_HANDED = new Set(['great', 'staff', 'bow', 'crossbow', 'spear']);
 export const MATERIALS = {
