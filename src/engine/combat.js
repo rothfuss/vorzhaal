@@ -2,7 +2,7 @@
 import { createRng } from './rng.js';
 import { parseGrid, moveCost, hasLineOfSight, TILES } from './grid.js';
 import { initiativeScore } from './units.js';
-import { SPELLS, ABILITIES, getSpell, canCast, mpCost, freeKey } from './spells.js';
+import { SPELLS, ABILITIES, getSpell, canCast, mpCost, freeKey, bloodPact } from './spells.js';
 import { runSpell, zoneTick, enemyBehind } from './cast.js';
 import { toHitPct, critPct, damage, evasion, flanked } from './formulas.js';
 import {
@@ -449,6 +449,9 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (powerCtx.unit === atk.id) dmgMult *= powerCtx.mult;
   if (hasStatus(atk, 'disarmed')) dmgMult *= statusOf(atk, 'disarmed').dmgMult ?? 0.75;
   if (s.round === 1) dmgMult *= 1 + pSum(atk, 'round1Dmg');
+  if (pAny(atk, 'rage')) dmgMult *= 1 + Math.min(0.5, 0.5 * (1 - atk.hp / atk.maxHp)); // Rage: +5% per 10% HP lost
+  const mark = statusOf(tgt, 'deathMark');
+  if (mark && mark.src === atk.id) dmgMult *= 1.35;
   dmgMult *= 1 + (atk.avenger ?? 0) * pSum(atk, 'avenger');
   dmgMult *= 1 + sumStatus(atk, 'dmgPct') / 100;
   if (atk.weapon === 'unarmed') dmgMult *= 1 + pSum(atk, 'unarmedPct') / 100;
@@ -468,6 +471,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (!melee && !o.noReact && hasSkill(victim, 'deflect') && !s.reactUsed.includes(victim.id + ':deflect')) { s.reactUsed.push(victim.id + ':deflect'); dr += 0.5; }
   if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += typeof victim.stonewall === 'number' ? victim.stonewall : 0.2; // Brannoch's Stonewall
   dr += pSum(victim, 'racialDr') / 100;
+  for (const a of Object.values(s.units)) if (a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 2) dr += pSum(a, 'auraDr'); // Bastion
   dr = Math.min(dr, 0.6); // D23 cap
 
   const enr = atk.enrage ?? 1;
@@ -501,6 +505,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
     mx[key] = (mx[key] ?? 0) + 2 * (1 + (pList(atk, 'xpKind').includes(atk.weapon) ? pSum(atk, 'xpPct') / 100 : 0));
   }
   events.push({ type: 'attackHit', unit: atk.id, target: victim.id, damage: total, crit, flank, hit, roll, extra, skill: o.skill });
+  if (pAny(atk, 'deathMark') && victim.hp > 0 && victim.side !== atk.side && !statusOf(victim, 'deathMark')) addStatus(victim, { id: 'deathMark', rounds: 99, src: atk.id }); // Death Mark
   if (o.leech && total > 0) applyHeal(s, atk, atk, Math.round(total * o.leech), o.skill, events);
   if (atk.leechPct && total > 0 && !o.noReact) applyHeal(s, atk, atk, Math.max(1, Math.round(total * atk.leechPct)), 'vampiric', events);
   if (atk.poisonChance && victim.hp > 0 && !o.noReact && rng.chance(atk.poisonChance)) applyStatus(s, rng, atk, victim, { id: 'poison', rounds: 3 }, events);
@@ -882,7 +887,9 @@ export function applyCommand(prev, cmd) {
     const cost = mpCost(s, u, k) + extra;
     const fk = freeKey(u, k); if (fk) (u.freeUsed ??= []).push(fk);
     spend(s);
-    if (u.mp >= cost) u.mp -= cost;
+    const pact = bloodPact(u, cost);
+    if (pact) hurt(s, u, cost, 'blood pact', events);
+    else if (u.mp >= cost) u.mp -= cost;
     else { const short = cost - u.mp; u.mp = 0; hurt(s, u, short * 2, 'overflow', events); }
     if (k.effects.some((e) => e.op === 'heal' || e.op === 'hot') && pSum(u, 'triage')) s.reactUsed.push(u.id + ':triage');
     const oc = statusOf(u, 'overchannel');
@@ -894,7 +901,7 @@ export function applyCommand(prev, cmd) {
       events.push({ type: 'castStarted', unit: u.id, spell: cmd.spell, target: cmd.target, x: cmd.x, y: cmd.y });
       return finish();
     }
-    powerCtx.unit = u.id; powerCtx.mult = skillMods(u, cmd.spell).power; powerCtx.dur = skillMods(u, cmd.spell).dur;
+    powerCtx.unit = u.id; powerCtx.mult = skillMods(u, cmd.spell).power * (pact ? 1.3 : 1); powerCtx.dur = skillMods(u, cmd.spell).dur;
     runSpell(ops, s, rng, u, kUse, cmd, events);
     if (k.effects.some((e) => e.op === 'damage') && ['enemy', 'tile'].includes(k.targeting)) u.stored = [...(u.stored ?? []), cmd.spell].slice(-3);
     creditUse(s, u, cmd.spell, cmd, events);

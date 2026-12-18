@@ -117,6 +117,9 @@ export function mpCost(s, u, k) {
 export const spellRange = (u, k) => k.range + (k.range > 1 ? pSum(u, 'spellRange') + (u.skillLv || u.forms ? skillMods(u, k.id).range : 0) : 0);
 
 // Returns null when castable, else a short reason.
+// Blood Pact (Warlock): while above half HP (after paying), spells cost HP instead of MP and hit 30% harder.
+export const bloodPact = (u, cost) => pAny(u, 'bloodPact') && u.hp - cost > u.maxHp * 0.5;
+
 export function canCast(s, u, id, cmd) {
   const k = SPELLS[id];
   if (!k || !(u.spells ?? []).includes(id)) return 'unknown spell';
@@ -125,7 +128,7 @@ export function canCast(s, u, id, cmd) {
   if (hasStatus(u, 'stun') || hasStatus(u, 'sleep')) return 'cannot act';
   if (s.acted && !s.bonusAction) return 'already acted';
   const cost = mpCost(s, u, k);
-  if (u.mp < cost && !(pAny(u, 'manaOverflow') && u.hp > (cost - u.mp) * 2)) return 'not enough MP';
+  if (u.mp < cost && !bloodPact(u, cost) && !(pAny(u, 'manaOverflow') && u.hp > (cost - u.mp) * 2)) return 'not enough MP';
   const tgt = cmd.target ? s.units[cmd.target] : null;
   if (k.effects?.some((e) => e.op === 'imbueBurst') && !hasStatus(u, 'imbue')) return 'needs an imbue';
   if (k.effects?.some((e) => e.op === 'gateStep')) {

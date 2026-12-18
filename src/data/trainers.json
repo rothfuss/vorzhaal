@@ -1,21 +1,144 @@
 {
  "stones": {
-  "bulwark": { "name": "Stone of the Bulwark", "skills": ["guard"] },
-  "strength": { "name": "Stone of Strength", "skills": ["smite", "flurry"] },
-  "shadows": { "name": "Stone of Shadows", "skills": ["backstab"] },
-  "arcane": { "name": "Stone of the Arcane", "skills": ["magic_missile", "concentrate", "imbue"] },
-  "light": { "name": "Stone of Light", "skills": ["heal", "ward"] },
-  "wild": { "name": "Stone of the Wild", "skills": ["thorn", "entangle", "longshot"] },
-  "song": { "name": "Stone of Song", "skills": ["lilt", "song_of_rest"] },
-  "flame": { "name": "Stone of Flame", "skills": ["fire_edge"] }
+  "bulwark": {
+   "name": "Stone of the Bulwark",
+   "skills": [
+    "guard"
+   ]
+  },
+  "strength": {
+   "name": "Stone of Strength",
+   "skills": [
+    "smite",
+    "flurry"
+   ]
+  },
+  "shadows": {
+   "name": "Stone of Shadows",
+   "skills": [
+    "backstab"
+   ]
+  },
+  "arcane": {
+   "name": "Stone of the Arcane",
+   "skills": [
+    "magic_missile",
+    "concentrate",
+    "imbue"
+   ]
+  },
+  "light": {
+   "name": "Stone of Light",
+   "skills": [
+    "heal",
+    "ward"
+   ]
+  },
+  "wild": {
+   "name": "Stone of the Wild",
+   "skills": [
+    "thorn",
+    "entangle",
+    "longshot"
+   ]
+  },
+  "song": {
+   "name": "Stone of Song",
+   "skills": [
+    "lilt",
+    "song_of_rest"
+   ]
+  },
+  "flame": {
+   "name": "Stone of Flame",
+   "skills": [
+    "fire_edge"
+   ]
+  }
  },
  "trainers": {
-  "old_guard": { "town": "dawnwatch", "name": "Captain of the Old Guard", "family": "bulwark", "foes": ["orc_warrior", "orc_warrior", "dark_knight"] },
-  "arena_champion": { "town": "hearthmoor", "name": "the Arena Champion", "family": "strength", "foes": ["troll", "dark_knight"] },
-  "thieves_guild": { "town": "briarwick", "name": "Guildmaster of Thieves", "family": "shadows", "foes": ["bandit_thug", "bandit_archer", "bandit_archer", "vampire"] },
-  "retired_archmage": { "town": "oakenford", "name": "the Retired Archmage", "family": "arcane", "foes": ["naga_sorceress", "necromancer", "wraith"] },
-  "abbess": { "town": "fenwick", "name": "the Abbess of the Light", "family": "light", "foes": ["zombie", "zombie", "wraith", "banshee"] },
-  "hermit_druid": { "town": "reedhaven", "name": "the Hermit Druid", "family": "wild", "foes": ["thorn_dryad", "bog_lurker", "marsh_serpent", "giant_spider"] },
-  "minstrel": { "town": "saltmere", "name": "the Wandering Minstrel", "family": "song", "foes": ["harpy", "harpy", "ghost_pirate", "banshee"] }
+  "old_guard": {
+   "town": "dawnwatch",
+   "name": "Captain of the Old Guard",
+   "family": "bulwark",
+   "foes": [
+    "orc_warrior",
+    "orc_warrior",
+    "dark_knight"
+   ]
+  },
+  "arena_champion": {
+   "town": "hearthmoor",
+   "name": "the Arena Champion",
+   "family": "strength",
+   "foes": [
+    "troll",
+    "dark_knight"
+   ]
+  },
+  "thieves_guild": {
+   "town": "briarwick",
+   "name": "Guildmaster of Thieves",
+   "family": "shadows",
+   "foes": [
+    "bandit_thug",
+    "bandit_archer",
+    "bandit_archer",
+    "vampire"
+   ]
+  },
+  "retired_archmage": {
+   "town": "oakenford",
+   "name": "the Retired Archmage",
+   "family": "arcane",
+   "foes": [
+    "naga_sorceress",
+    "necromancer",
+    "wraith"
+   ]
+  },
+  "abbess": {
+   "town": "fenwick",
+   "name": "the Abbess of the Light",
+   "family": "light",
+   "foes": [
+    "zombie",
+    "zombie",
+    "wraith",
+    "banshee"
+   ]
+  },
+  "hermit_druid": {
+   "town": "reedhaven",
+   "name": "the Hermit Druid",
+   "family": "wild",
+   "foes": [
+    "thorn_dryad",
+    "bog_lurker",
+    "marsh_serpent",
+    "giant_spider"
+   ]
+  },
+  "minstrel": {
+   "town": "saltmere",
+   "name": "the Wandering Minstrel",
+   "family": "song",
+   "foes": [
+    "harpy",
+    "harpy",
+    "ghost_pirate",
+    "banshee"
+   ]
+  },
+  "forge_master": {
+   "town": "ashfall",
+   "name": "the Forge-Master",
+   "family": "flame",
+   "foes": [
+    "fire_elemental",
+    "orc_warrior",
+    "dark_knight"
+   ]
+  }
  }
 }

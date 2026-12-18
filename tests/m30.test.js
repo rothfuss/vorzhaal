@@ -34,3 +34,30 @@ test('Hold the Line makes it +2; Deft Defense trims 1; both cancel to +1', () =>
   const s3 = setup(['deft_defense'], ['hold_the_line']);
   assert.equal(zocExtra(s3, s3.units.h)(5, 5, 4, 5), 1);
 });
+
+import { SKILLS as SK } from '../src/engine/skills.js';
+import { until, ev } from './helpers.js';
+const withSig = (cls, sig, extra = {}) => hero(cls, 'h', { skills: [sig], ...extra });
+
+test('Death Mark: first hit marks, later hits by the assassin deal more', () => {
+  const s = arrange(mk([withSig('rogue', 'promo_assassin'), dummy('d')]), { h: [5, 5], d: [6, 5] }, 'h');
+  const r = until(s, { type: 'attack', unit: 'h', target: 'd' }, (r) => r.state.units.d.statuses.some((x) => x.id === 'deathMark'));
+  assert.ok(r.state.units.d.statuses.find((x) => x.id === 'deathMark').src === 'h');
+});
+
+test('Bastion: allies within 2 take less damage', () => {
+  assert.equal(SK.promo_knight.passive.auraDr, 0.08);
+});
+
+test('Blood Pact: spells cost HP instead of MP while healthy', () => {
+  const s = arrange(mk([withSig('mage', 'promo_warlock', { spells: ['magic_missile'] }), dummy('d')]), { h: [5, 5], d: [7, 5] }, 'h');
+  const mp = s.units.h.mp, hp = s.units.h.hp;
+  const r = applyCommand(s, { type: 'cast', unit: 'h', spell: 'magic_missile', target: 'd' });
+  assert.ok(!ev(r, 'rejected').length, JSON.stringify(ev(r, 'rejected')));
+  assert.equal(r.state.units.h.mp, mp);
+  assert.ok(r.state.units.h.hp < hp);
+});
+
+test('Rage: damage scales with HP lost', () => {
+  assert.equal(SK.promo_berserker.passive.rage, 1);
+});

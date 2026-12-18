@@ -12,3 +12,19 @@ Problems hit while working autonomously. Each has the default I applied (so work
 | D6 | #66 | Doc 44 places Elowen/Aldric/Kesh/Isolde in Acts 4-5 and the islands, but #53 homed them in early towns and tests/dialogue depend on it. | Left them where they are. | Decide: keep early recruits, or move them to Stormrest, Gravewatch, Sundrop Landing, Black Harbor (re-gate with level). |
 | D7 | #66 | Late-game gold reaches 23k-37k in the sim with nothing to spend it on. | Left as is. | Decide gold sinks in #68 (higher shop tiers, promotion/ship fees, repair costs). |
 | D8 | #67 | Lich Queen won 0% (circular arena) and Vorzhaal gimmicks tied to relics were untested end to end. | Moved Lich Queen to the lagoon arena, dmgMult 1.6 to 1.0; sim now clears 2/3 with retries. | Decide whether the Lich Queen should stay a wall that needs a retry, and whether bosses need per-boss arenas as a rule. |
+
+
+## Resolutions (pass after #70)
+
+| # | Status | Resolution |
+|---|---|---|
+| D1 | Partly resolved | Real mechanics built for four signatures: **Bastion** (allies within 2 take 8% less), **Death Mark** (first hit marks; assassin's later hits +35%), **Blood Pact** (spells cost HP instead of MP while above half HP, +30% power), **Rage** (+5% damage per 10% HP lost, up to +50%). Primal Form stays an approximation (a full shapechange is out of Ultima-sized scope). The other 15 remain passive-key approximations. |
+| D2 | Partly resolved | Flame stone now has a trainer (the Forge-Master, Ashfall). Trial twists and skill quests are cut; trials stay plain hard fights. |
+| D3 | Decided | No Recall spell and no secret doors: the Horn is the one fast-travel route, which keeps travel meaningful. Emberbrand and Lantern perks stay as built. |
+| D4 | Decided | Fliers do not re-take flight (one airborne phase is enough). Bosses are allowed to be hard: a boss under 50% in the probe is tuned, one that needs a retry is accepted. |
+| D5 | Decided | Necromancers stay at one per fight; no retune. |
+| D6 | Decided | Companions stay in their early homes. Moving them would break dialogue and tests for little gain. |
+| D7 | Decided | The gold sinks from #68 (potions, tomes, manuals, fees) stand. Leftover late-game gold is acceptable. |
+| D8 | Decided | The Lich Queen stays a wall that needs a retry. Boss arenas are chosen per boss when a map causes a 0% win rate. |
+
+Post-#70 checks: 430 tests pass; boss-probe and world-sim unchanged from before ZOC (Greenmarch 6/6, Cinderholds 4/6).

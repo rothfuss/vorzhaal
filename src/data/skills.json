@@ -4740,7 +4740,8 @@
   "class": "promo",
   "passive": {
    "racialDr": 5,
-   "shieldBlockPct": 10
+   "shieldBlockPct": 10,
+   "auraDr": 0.08
   },
   "promo": "knight"
  },
@@ -4751,7 +4752,7 @@
   "class": "promo",
   "passive": {
    "crit": 8,
-   "round1Dmg": 0.15
+   "rage": 1
   },
   "promo": "berserker"
  },
@@ -4762,7 +4763,8 @@
   "class": "promo",
   "passive": {
    "crit": 10,
-   "critArmorIgnore": 0.5
+   "critArmorIgnore": 0.5,
+   "deathMark": 1
   },
   "promo": "assassin"
  },
@@ -4794,7 +4796,7 @@
   "type": "passive",
   "class": "promo",
   "passive": {
-   "spellPct": 15
+   "bloodPact": 1
   },
   "promo": "warlock"
  },
