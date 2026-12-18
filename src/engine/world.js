@@ -16,9 +16,13 @@ import VEYRUN from '../data/overworld/veyrun.json' with { type: 'json' };
 import CINDERHOLDS from '../data/overworld/cinderholds.json' with { type: 'json' };
 import SKYREACH from '../data/overworld/skyreach.json' with { type: 'json' };
 import ASHENMOOR from '../data/overworld/ashenmoor.json' with { type: 'json' };
+import AELINDOR from '../data/overworld/aelindor.json' with { type: 'json' };
+import BLACK_CAYS from '../data/overworld/black_cays.json' with { type: 'json' };
+import HRIMGARD from '../data/overworld/hrimgard.json' with { type: 'json' };
+import THALASSAR from '../data/overworld/thalassar.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
-export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN, cinderholds: CINDERHOLDS, skyreach: SKYREACH, ashenmoor: ASHENMOOR };
+export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN, cinderholds: CINDERHOLDS, skyreach: SKYREACH, ashenmoor: ASHENMOOR, aelindor: AELINDOR, black_cays: BLACK_CAYS, hrimgard: HRIMGARD, thalassar: THALASSAR };
 export const OVERWORLD = MAP, SITE_DATA = SITES;
 export const regionOf = (w) => REGIONS[w?.region ?? 'greenmarch'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -131,6 +135,45 @@ export function siteEncounter(w, id) {
   return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length }) : null;
 }
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
+
+// ---- The ship (doc 44 section 4, doc 43): free the Dawnrider, repair it at Saltmere, sail by sea chart ----
+export const SHIP_REPAIR = 800;
+// Island -> the flag that hands over its sea chart, and its dock town. Order is suggested, not forced.
+export const CHARTS = {
+  aelindor: { name: 'Starlit Chart', needs: 'ship.repaired' },
+  black_cays: { name: "Smuggler's Chart", needs: 'archivist.dead' },
+  hrimgard: { name: 'Ice Compass', needs: 'redtide.dead' },
+  thalassar: { name: 'Pearl of Breath', needs: 'redtide.dead' },
+};
+export const repairShip = (game) => {
+  const w = ensureWorld(game);
+  if (!w.flags['ship.freed']) return { ok: false, reason: 'You have no ship to repair.' };
+  if (w.flags['ship.repaired']) return { ok: false, reason: 'The Dawnrider is already seaworthy.' };
+  if (w.gold < SHIP_REPAIR) return { ok: false, reason: 'not enough gold' };
+  w.gold -= SHIP_REPAIR; w.flags['ship.repaired'] = true; return { ok: true };
+};
+export const isDock = (townId) => !!SITES[townId]?.dock || townId === 'saltmere';
+// Islands the party can sail to right now.
+export const sailTargets = (game) => Object.entries(CHARTS).filter(([, c]) => ensureWorld(game).flags[c.needs]).map(([id, c]) => ({ id, name: REGIONS[id].name, chart: c.name }));
+export function sail(game, island) {
+  const w = ensureWorld(game), c = CHARTS[island], reg = REGIONS[island];
+  if (!w.flags['ship.repaired']) return { ok: false, reason: 'The Dawnrider is not seaworthy.' };
+  if (!c || !reg) return { ok: false, reason: 'no such island' };
+  if (!w.flags[c.needs]) return { ok: false, reason: `You lack the ${c.name}.` };
+  if (w.site) return { ok: false, reason: 'Not from inside a site.' };
+  const here = (w.region ?? 'greenmarch');
+  const atDock = regionOf(w).places.some((p) => p.at[0] === w.x && p.at[1] === w.y && isDock(p.id)) || (here === island);
+  if (!atDock) return { ok: false, reason: 'Board the ship from a harbor town.' };
+  w.region = island; w.x = reg.dock[0]; w.y = reg.dock[1]; w.sinceFight = 0;
+  for (const r of reg.roamers ?? []) if (!w.roamers.some((q) => q.id === r.id)) w.roamers.push({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true, region: island });
+  return { ok: true, region: island };
+}
+// Sail home to Saltmere from any dock.
+export function sailHome(game) {
+  const w = ensureWorld(game), p = VEYRUN.places.find((q) => q.id === 'saltmere');
+  if (!w.flags['ship.repaired']) return { ok: false, reason: 'The Dawnrider is not seaworthy.' };
+  w.region = 'veyrun'; w.x = p.at[0]; w.y = p.at[1]; w.sinceFight = 0; return { ok: true };
+}
 
 // ---- Class promotion (doc 19): level 15, a hall in the right town, a trial fight, a fee, then one of two paths ----
 export const promotionFee = (rec) => PROMO.feePerLevel * rec.level;

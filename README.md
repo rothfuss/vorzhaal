@@ -49,3 +49,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M21: class promotions (docs/73), decision queue (docs/DECISION-QUEUE.md).
 - M22: Warden relic perks and Horn fast travel (docs/74).
 - M23: Cinderholds, Skyreach, Ashenmoor regions (docs/75).
+- M24: ship and four islands (docs/76).

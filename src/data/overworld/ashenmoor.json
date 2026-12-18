@@ -21,7 +21,7 @@
  "rows": [
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "m..............................m",
-  "m..............................m",
+  "m..........................D...m",
   "m.......ff.ffff.........fffffffm",
   "m.......ffffff..........f.fffffm",
   "m.....rrrrrDfff.........fffffffm",
@@ -83,6 +83,14 @@
    "at": [
     28,
     19
+   ]
+  },
+  {
+   "id": "drownlight_harbor",
+   "type": "dungeon",
+   "at": [
+    27,
+    2
    ]
   }
  ],

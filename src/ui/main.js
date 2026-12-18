@@ -433,6 +433,11 @@ function townMenu(id) {
   for (const m of game.party) for (const [k, n] of [['feather', 'Phoenix Feather'], ['candle', 'Soul Candle'], ['tear', "Angel's Tear"]]) {
     if ((game.world.relics?.[k] ?? 0) > 0 && (k === 'tear' ? !m.fallen && (m.wounds ?? []).length : m.fallen)) items.push([`Use ${n} on ${m.name}`, () => { const r = W.useRelic(game, k, m.id); log(r.ok ? `${n} used on ${m.name}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   }
+  if (s.shipwright && game.world.flags['ship.freed'] && !game.world.flags['ship.repaired']) items.push([`Repair the Dawnrider (${W.SHIP_REPAIR}g)`, () => { const r = W.repairShip(game); log(r.ok ? 'The shipwrights set to work. The Dawnrider is seaworthy!' : r.reason); campUi(); worldDraw(); }]);
+  if (W.isDock(id) && game.world.flags['ship.repaired']) {
+    for (const t of W.sailTargets(game)) if (t.id !== (game.world.region ?? 'greenmarch')) items.push([`Sail to ${t.name} (${t.chart})`, () => { const r = W.sail(game, t.id); log(r.ok ? `The Dawnrider cuts the waves toward ${t.name}.` : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
+    if (id !== 'saltmere') items.push(['Sail home to Saltmere', () => { const r = W.sailHome(game); log(r.ok ? 'You return to Saltmere harbor.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
+  }
   if (s.type === 'town') for (const m of game.party) if (W.hallClasses(id).includes(m.cls) && m.level >= 15 && !m.promo) {
     const st = W.promotionStatus(game, m.id, id);
     if (!st.trialDone) items.push([`Promotion trial: ${m.name}`, () => { const r = W.startPromotionTrial(game, m.id, id); if (!r.ok) return log(r.reason); startEncounter(r.encounter); }]);

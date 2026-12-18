@@ -1,0 +1,240 @@
+{
+ "id": "black_cays",
+ "name": "The Black Cays",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "palm",
+  "h": "rock",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m...f.fffff....................m",
+  "m...f.fffff....................m",
+  "m...fff.fff............ff.fff..m",
+  "m...f.ffff............ffff..f..m",
+  "m...fffffff..............ffff..m",
+  "m......................fwwwwf..m",
+  "m....................wwhhhhhhh.m",
+  "m............rrrrT.hhhwhhhhhhh.m",
+  "m............r...r.h.hhhhhwhhh.m",
+  "m............r...rfhfhhhhhhhwh.m",
+  "m............r.hhr.hhhhhhhhhh..m",
+  "m.rrrTrrrrrrrrrrrrhhhhfhhh.....m",
+  "m..ww..www...r..hhhhfhff.......m",
+  "m..w.wwwww...r.h..hf.hff.......m",
+  "m..wwwwww....r.hhhhhfhfff.D....m",
+  "m..ww.www....r.fffffff.ff.r....m",
+  "m..www.wwwwwwrwfff.fffff..r....m",
+  "m.......ww.w.Drrrrrrrrrrrrr....m",
+  "m.......ww.ww.wwwwfff.fff......m",
+  "m.........www.w..ww............m",
+  "m.......wwwwwwwwwww............m",
+  "m...........wwwwwww............m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "black_harbor",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "skull_rock",
+   "type": "town",
+   "at": [
+    17,
+    8
+   ]
+  },
+  {
+   "id": "sunken_armory",
+   "type": "dungeon",
+   "at": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "skull_rock_maw",
+   "type": "dungeon",
+   "at": [
+    26,
+    15
+   ]
+  }
+ ],
+ "gates": [],
+ "maps": {
+  ".": "05_shoreline.json",
+  "r": "11_bridge.json",
+  "f": "05_shoreline.json",
+  "h": "09_ruins.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "cay_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "bandit_thug",
+      "bandit_archer",
+      "bandit_thug"
+     ],
+     "level": [
+      18,
+      18
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "sea_hag",
+      "reef_crab"
+     ],
+     "level": [
+      18,
+      19
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "ghost_pirate",
+      "bandit_archer"
+     ],
+     "level": [
+      19,
+      19
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cay_east",
+   "rect": [
+    15,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "reef_crab",
+      "reef_crab",
+      "sea_hag"
+     ],
+     "level": [
+      19,
+      20
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "naga_sorceress",
+      "bandit_thug"
+     ],
+     "level": [
+      20,
+      20
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "ghost_pirate",
+      "ghost_pirate",
+      "bandit_archer"
+     ],
+     "level": [
+      20,
+      21
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "press_gang",
+   "at": [
+    11,
+    11
+   ],
+   "enemies": [
+    "bandit_thug",
+    "bandit_thug",
+    "bandit_archer",
+    "bandit_archer"
+   ],
+   "level": [
+    19,
+    19
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "k1",
+   "at": [
+    7,
+    3
+   ],
+   "rarity": "rare",
+   "gold": 380
+  },
+  {
+   "id": "k2",
+   "at": [
+    22,
+    21
+   ],
+   "rarity": "epic",
+   "gold": 420
+  },
+  {
+   "id": "k3",
+   "at": [
+    29,
+    5
+   ],
+   "rarity": "rare",
+   "gold": 380
+  }
+ ],
+ "island": true,
+ "dock": [
+  2,
+  12
+ ]
+}

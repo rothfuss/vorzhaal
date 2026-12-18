@@ -1,0 +1,230 @@
+{
+ "id": "thalassar",
+ "name": "Thalassar",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "coral",
+  "h": "pillars",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m..........ff.fff..............m",
+  "m.........fffffff..............m",
+  "m.........ffffhhh.hhh..........m",
+  "m.........wfwfwwwhh............m",
+  "m.........wwwww.whhhh..........m",
+  "m.........w..w.Drrrrrrrrrr.....m",
+  "m..........wwwhrhhhhhffffr.ff..m",
+  "m.........wwwwhrhhhhfffffrfff..m",
+  "m.........w.wwwrhhfh.ffffrf.f..m",
+  "m........wwwwwwr.hfhfffffrfff..m",
+  "m.........w.ww.r...fffhhhrhhh..m",
+  "m.rrrTrrrrrrrrrr......hhhrh.h..m",
+  "mhhhhr...wwwwwww......hhhrhh...m",
+  "mhhfhr.hf.............h.hr.h...m",
+  "mhhhfrhff.............h.hrhhh..m",
+  "mh.hhrhhf................r.....m",
+  "mhhhhrrrrrrrrrrrrrrrrrrrrD..ww.m",
+  "mhhhh.hhf..ff.............w.wwwm",
+  "mhhhh.hhfff.f............wwww.wm",
+  "mh.hh.hfff..f............w.w.wwm",
+  "m.hhhhfh.ff.f............ww.w.wm",
+  "m..hhhfhfffff..................m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "pearlgate",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "sunken_forum",
+   "type": "dungeon",
+   "at": [
+    15,
+    6
+   ]
+  },
+  {
+   "id": "cinder_reliquary",
+   "type": "dungeon",
+   "at": [
+    25,
+    17
+   ]
+  }
+ ],
+ "gates": [],
+ "maps": {
+  ".": "05_shoreline.json",
+  "r": "09_ruins.json",
+  "f": "15_river_crossing.json",
+  "h": "09_ruins.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "thal_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "drowned_dead",
+      "reef_crab"
+     ],
+     "level": [
+      23,
+      23
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "naga_sorceress",
+      "sea_hag"
+     ],
+     "level": [
+      23,
+      24
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "ghost_pirate",
+      "drowned_dead",
+      "reef_crab"
+     ],
+     "level": [
+      24,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "thal_east",
+   "rect": [
+    15,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "drowned_dead",
+      "drowned_dead",
+      "sea_hag"
+     ],
+     "level": [
+      24,
+      24
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "naga_sorceress",
+      "naga_sorceress"
+     ],
+     "level": [
+      24,
+      25
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "vampire",
+      "drowned_dead"
+     ],
+     "level": [
+      25,
+      25
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "drowned_choir",
+   "at": [
+    12,
+    9
+   ],
+   "enemies": [
+    "drowned_dead",
+    "drowned_dead",
+    "sea_hag"
+   ],
+   "level": [
+    24,
+    24
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "t1",
+   "at": [
+    8,
+    4
+   ],
+   "rarity": "epic",
+   "gold": 520
+  },
+  {
+   "id": "t2",
+   "at": [
+    20,
+    20
+   ],
+   "rarity": "epic",
+   "gold": 550
+  },
+  {
+   "id": "t3",
+   "at": [
+    28,
+    7
+   ],
+   "rarity": "epic",
+   "gold": 600
+  }
+ ],
+ "island": true,
+ "dock": [
+  2,
+  12
+ ]
+}

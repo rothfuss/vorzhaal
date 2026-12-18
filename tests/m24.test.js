@@ -11,8 +11,8 @@ const maps = new Set(readdirSync(new URL('../src/data/maps/', import.meta.url)))
 test('every region: shape, places reachable from the start, gates land on walkable tiles', () => {
   for (const [id, r] of Object.entries(W.REGIONS)) {
     assert.equal(r.rows.length, r.height, id); for (const row of r.rows) assert.equal(row.length, r.width, id);
-    const at = (x, y) => r.rows[y]?.[x];
-    const seen = new Set(), q = [r.gates[0].at]; seen.add(r.gates[0].at.join());
+    const at = (x, y) => r.rows[y]?.[x]; assert.ok(r.island || r.gates.length, id);
+    const start = r.island ? r.dock : r.gates[0].at; const seen = new Set(), q = [start]; seen.add(start.join());
     while (q.length) {
       const [x, y] = q.shift();
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -44,6 +44,6 @@ test('every site fight uses real enemies and maps; bosses are last', () => {
 
 test('the region chain is connected both ways from Greenmarch to Ashenmoor', () => {
   const reach = (from) => { const seen = new Set([from]), q = [from]; while (q.length) { const r = q.shift(); for (const g of W.REGIONS[r].gates.filter((x) => x.to)) if (!seen.has(g.to.region)) { seen.add(g.to.region); q.push(g.to.region); } } return seen; };
-  assert.equal(reach('greenmarch').size, Object.keys(W.REGIONS).length);
+  assert.equal(reach('greenmarch').size, Object.values(W.REGIONS).filter((r) => !r.island).length);
   assert.equal(reach('ashenmoor').has('greenmarch'), true);
 });

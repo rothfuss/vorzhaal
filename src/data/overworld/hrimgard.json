@@ -1,0 +1,227 @@
+{
+ "id": "hrimgard",
+ "name": "Hrimgard",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "snow",
+  "h": "ice",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m...www.w.w...f..ffff..........m",
+  "m...www.wff.ffffffffhh..ffh.fffm",
+  "m...www..fffffffffffhhhhhffffffm",
+  "m...w.w..fwffffffffffhhhfff.ff.m",
+  "m...wwwwwwfffffff.f.f.hhffff.f.m",
+  "m........ffff..Drrrrrrrrrrfffffm",
+  "m.....hh..h....rhh.hhh...r.....m",
+  "m....hhhh.hh...rhhhhhhh..r.....m",
+  "m....h.hh.hh...rhhhh.hh..r.....m",
+  "m.....hhh.h....rhhhhhhh..r.....m",
+  "m....hhhhhh....rh.hhh.h..r.....m",
+  "m.rrrTrrrrrrrrrr.........r.....m",
+  "m....r...................r.....m",
+  "m....r.h..hhh............r.....m",
+  "m....r..hhhh.............r.....m",
+  "m....rhhhhh.h............r.....m",
+  "m.hhhrrrrrrrrrrrrrrrrrrrrD.....m",
+  "m.hhhhhhhhhffffhffwwhh.hhh.....m",
+  "m..hhhhhhhhh.fffffwwhh.........m",
+  "m.hhhhhhh.h.fffffhwwhhh.hh.....m",
+  "m.hhhhh.hhhffwffffwwhh.h.h.....m",
+  "m...................hhh..h.....m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "frostholm",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "glacier_halls",
+   "type": "dungeon",
+   "at": [
+    15,
+    6
+   ]
+  },
+  {
+   "id": "wyrmrest_barrow",
+   "type": "dungeon",
+   "at": [
+    25,
+    17
+   ]
+  }
+ ],
+ "gates": [],
+ "maps": {
+  ".": "24_ice_hall.json",
+  "r": "16_mountain_pass.json",
+  "f": "24_ice_hall.json",
+  "h": "16_mountain_pass.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "hrim_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "dire_wolf_alpha",
+      "dire_wolf_alpha"
+     ],
+     "level": [
+      21,
+      21
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "hill_giant"
+     ],
+     "level": [
+      21,
+      22
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "ice_elemental",
+      "troll"
+     ],
+     "level": [
+      22,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hrim_east",
+   "rect": [
+    15,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "ice_elemental",
+      "frost_wyrmling"
+     ],
+     "level": [
+      22,
+      22
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "hill_giant",
+      "dire_wolf_alpha"
+     ],
+     "level": [
+      22,
+      23
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "troll",
+      "troll"
+     ],
+     "level": [
+      23,
+      23
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "giant_patrol",
+   "at": [
+    12,
+    9
+   ],
+   "enemies": [
+    "hill_giant",
+    "dire_wolf_alpha",
+    "dire_wolf_alpha"
+   ],
+   "level": [
+    22,
+    22
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "h1",
+   "at": [
+    8,
+    4
+   ],
+   "rarity": "epic",
+   "gold": 450
+  },
+  {
+   "id": "h2",
+   "at": [
+    20,
+    20
+   ],
+   "rarity": "epic",
+   "gold": 480
+  },
+  {
+   "id": "h3",
+   "at": [
+    28,
+    6
+   ],
+   "rarity": "epic",
+   "gold": 500
+  }
+ ],
+ "island": true,
+ "dock": [
+  2,
+  12
+ ]
+}

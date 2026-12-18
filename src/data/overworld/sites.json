@@ -230,7 +230,8 @@
   "name": "Saltmere",
   "inn": 14,
   "shop": true,
-  "text": "A grey port village. The shipwright's door is shut: \"No ship yet.\""
+  "text": "A grey port village. The shipwright's door is shut: \"No ship yet.\"",
+  "shipwright": true
  },
  "sunken_chapel": {
   "type": "site",
@@ -828,6 +829,395 @@
     ],
     "level": 15,
     "boss": true
+   }
+  ]
+ },
+ "sundrop_landing": {
+  "type": "town",
+  "name": "Sundrop Landing",
+  "inn": 60,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 15,
+  "fine": 3,
+  "text": "Silver trees and quiet harps. \"Few have walked here since the sea closed.\"",
+  "quests": [
+   {
+    "id": "L01",
+    "text": "Recover the lost grimoire from the Star Library",
+    "needs": "archivist.dead",
+    "gold": 700,
+    "flag": "L01.done"
+   }
+  ],
+  "dock": true
+ },
+ "black_harbor": {
+  "type": "town",
+  "name": "Black Harbor",
+  "inn": 64,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 18,
+  "fine": 3,
+  "text": "Rum, cannon smoke, shanties. The Pirate Queen holds court above the quay.",
+  "dock": true
+ },
+ "skull_rock": {
+  "type": "town",
+  "name": "Skull Rock",
+  "inn": 66,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 19,
+  "fine": 3,
+  "text": "An arena town. The bounty board never empties."
+ },
+ "frostholm": {
+  "type": "town",
+  "name": "Frostholm",
+  "inn": 70,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 21,
+  "fine": 3,
+  "text": "The last living forge glows in the white. \"Bring ore, or bring trouble.\"",
+  "dock": true
+ },
+ "pearlgate": {
+  "type": "town",
+  "name": "Pearlgate",
+  "inn": 76,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 23,
+  "fine": 4,
+  "text": "An air pocket of curios beneath the tide. Prices are steep.",
+  "dock": true
+ },
+ "star_library": {
+  "type": "site",
+  "name": "The Star Library",
+  "map": "09_ruins.json",
+  "requires": null,
+  "done": "archivist.dead",
+  "gold": 900,
+  "grant": "library.done",
+  "fights": [
+   {
+    "enemies": [
+     "wraith",
+     "stone_golem"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "bookwyrm",
+     "wraith"
+    ],
+    "level": 16
+   },
+   {
+    "enemies": [
+     "stone_golem",
+     "stone_golem"
+    ],
+    "level": 16
+   },
+   {
+    "enemies": [
+     "hollow_archivist"
+    ],
+    "level": 18,
+    "boss": true
+   }
+  ]
+ },
+ "withered_grove": {
+  "type": "site",
+  "name": "The Withered Grove",
+  "map": "01_forest_clearing_a.json",
+  "done": "grove.cleared",
+  "gold": 800,
+  "grant": "grove.done",
+  "fights": [
+   {
+    "enemies": [
+     "thorn_dryad",
+     "dire_wolf_alpha"
+    ],
+    "level": 16
+   },
+   {
+    "enemies": [
+     "thorn_dryad",
+     "thorn_dryad",
+     "dire_wolf_alpha"
+    ],
+    "level": 16
+   },
+   {
+    "enemies": [
+     "dire_wolf_alpha",
+     "dire_wolf_alpha",
+     "thorn_dryad"
+    ],
+    "level": 17
+   }
+  ]
+ },
+ "sunken_armory": {
+  "type": "site",
+  "name": "The Sunken Armory",
+  "map": "07_dungeon_corridor.json",
+  "done": "armory.cleared",
+  "gold": 1000,
+  "grant": "armory.done",
+  "fights": [
+   {
+    "enemies": [
+     "bandit_thug",
+     "bandit_archer",
+     "bandit_thug"
+    ],
+    "level": 18
+   },
+   {
+    "enemies": [
+     "reef_crab",
+     "sea_hag"
+    ],
+    "level": 18
+   },
+   {
+    "enemies": [
+     "ghost_pirate",
+     "bandit_archer",
+     "bandit_archer"
+    ],
+    "level": 19
+   }
+  ]
+ },
+ "skull_rock_maw": {
+  "type": "site",
+  "name": "Skull Rock Maw",
+  "map": "06_cave_cavern.json",
+  "requires": "armory.cleared",
+  "requiresText": "The Maw is barred. Clear the Armory first.",
+  "done": "redtide.dead",
+  "gold": 1300,
+  "grant": "cays.done",
+  "fights": [
+   {
+    "enemies": [
+     "ghost_pirate",
+     "ghost_pirate"
+    ],
+    "level": 20
+   },
+   {
+    "enemies": [
+     "sea_hag",
+     "reef_crab",
+     "reef_crab"
+    ],
+    "level": 20
+   },
+   {
+    "enemies": [
+     "captain_redtide"
+    ],
+    "level": 21,
+    "boss": true
+   }
+  ]
+ },
+ "glacier_halls": {
+  "type": "site",
+  "name": "The Glacier Halls",
+  "map": "24_ice_hall.json",
+  "done": "glacier.cleared",
+  "gold": 1400,
+  "grant": "glacier.done",
+  "fights": [
+   {
+    "enemies": [
+     "dire_wolf_alpha",
+     "ice_elemental"
+    ],
+    "level": 21
+   },
+   {
+    "enemies": [
+     "hill_giant",
+     "dire_wolf_alpha"
+    ],
+    "level": 21
+   },
+   {
+    "enemies": [
+     "ice_elemental",
+     "frost_wyrmling"
+    ],
+    "level": 22
+   },
+   {
+    "enemies": [
+     "troll",
+     "troll"
+    ],
+    "level": 22
+   }
+  ]
+ },
+ "wyrmrest_barrow": {
+  "type": "site",
+  "name": "Wyrmrest Barrow",
+  "map": "17_boss_arena_circular.json",
+  "requires": "glacier.cleared",
+  "requiresText": "The Barrow is sealed with ice. The Halls hold its key.",
+  "done": "frostmaw.dead",
+  "gold": 1700,
+  "grant": "hrimgard.done",
+  "fights": [
+   {
+    "enemies": [
+     "frost_wyrmling",
+     "ice_elemental"
+    ],
+    "level": 22
+   },
+   {
+    "enemies": [
+     "hill_giant",
+     "hill_giant"
+    ],
+    "level": 23
+   },
+   {
+    "enemies": [
+     "frostmaw"
+    ],
+    "level": 23,
+    "boss": true
+   }
+  ]
+ },
+ "sunken_forum": {
+  "type": "site",
+  "name": "The Sunken Forum",
+  "map": "09_ruins.json",
+  "done": "forum.cleared",
+  "gold": 1800,
+  "grant": "forum.done",
+  "fights": [
+   {
+    "enemies": [
+     "drowned_dead",
+     "reef_crab"
+    ],
+    "level": 23
+   },
+   {
+    "enemies": [
+     "naga_sorceress",
+     "sea_hag"
+    ],
+    "level": 23
+   },
+   {
+    "enemies": [
+     "drowned_dead",
+     "drowned_dead",
+     "sea_hag"
+    ],
+    "level": 24
+   },
+   {
+    "enemies": [
+     "naga_sorceress",
+     "drowned_dead"
+    ],
+    "level": 24
+   }
+  ]
+ },
+ "cinder_reliquary": {
+  "type": "site",
+  "name": "The Cinder Reliquary",
+  "map": "18_boss_arena_pillars_and_lava.json",
+  "requires": "forum.cleared",
+  "requiresText": "The Reliquary is flooded. The Forum has its pumps.",
+  "done": "vael.dead",
+  "gold": 2200,
+  "grant": "ashen.key",
+  "fights": [
+   {
+    "enemies": [
+     "dark_acolyte",
+     "dark_acolyte",
+     "vampire"
+    ],
+    "level": 24
+   },
+   {
+    "enemies": [
+     "fire_elemental",
+     "naga_sorceress"
+    ],
+    "level": 25
+   },
+   {
+    "enemies": [
+     "vael_ashmourn"
+    ],
+    "level": 25,
+    "boss": true
+   }
+  ]
+ },
+ "drownlight_harbor": {
+  "type": "site",
+  "name": "Drownlight Harbor",
+  "map": "21_ship_deck.json",
+  "requires": "nyxiel.dead",
+  "requiresText": "The ghost harbor is invisible without the Veilbound Lantern.",
+  "done": "harbor.cleared",
+  "gold": 1200,
+  "grant": "ship.freed",
+  "fights": [
+   {
+    "enemies": [
+     "wraith",
+     "banshee"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "hollow_knight",
+     "banshee",
+     "banshee"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "wraith",
+     "wraith",
+     "hollow_knight"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "hollow_knight",
+     "hollow_knight",
+     "wraith"
+    ],
+    "level": 16
    }
   ]
  }

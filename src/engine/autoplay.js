@@ -135,6 +135,14 @@ export function clearSite(game, id) {
   return { ok: false, reason: 'too many fights', wins };
 }
 
+// Sail to an island: free and repair the ship first (the caller owns that), come home to Saltmere, then cross.
+export function voyage(game, island) {
+  const w = W.ensureWorld(game); let wins = 0;
+  if (W.regionOf(w).island) W.sailHome(game);
+  if (W.regionOf(w) !== W.REGIONS.veyrun || w.x !== W.REGIONS.veyrun.places.find((p) => p.id === 'saltmere').at[0]) { const t = walkTo(game, 'saltmere'); wins += t.wins; if (!t.arrived) return { ok: false, wins, lost: t.lost }; }
+  const r = W.sail(game, island); return { ok: r.ok, reason: r.reason, wins };
+}
+
 // Cross the gate that leads into `map` from the current region (walks there, then steps through). Only the Greenmarch-to-Veyrun bridge is needed so far.
 function A_cross(game, map) {
   const w = W.ensureWorld(game), here = W.regionOf(w);

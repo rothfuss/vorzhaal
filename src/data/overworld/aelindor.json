@@ -1,0 +1,230 @@
+{
+ "id": "aelindor",
+ "name": "Aelindor",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "silverwood",
+  "h": "ruins",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m..............................m",
+  "m..............................m",
+  "m..............................m",
+  "m.fffff.f......................m",
+  "m.fffffff.....Drrrrrrrrrr......m",
+  "m..fff.ff.....rw.wwww...r......m",
+  "m.ffffff......rwwww.w...r......m",
+  "m..fffffffff..rwwwww....r......m",
+  "m.....hhhhhf..rwwwwww...r......m",
+  "m....fhhhfff..r.........r......m",
+  "mhhhhhhhhhhf..r.....hhhhrh.....m",
+  "m.rrrTrrrrrrrrr.......h.r......m",
+  "m.hhhrhhhhfhfff......hhhr.h....m",
+  "m..h.rhhffff.f......hh..rh.....m",
+  "mhhhhrhhfffffff.....hhhhrh.....m",
+  "m....rrrrrrrrrrrrrrrrrrrDfffff.m",
+  "m.......fffhhffhhhffff.fff.f.f.m",
+  "m.......fffffhhhhh.ww.www.ffff.m",
+  "m.......fffhfhhhhfffwwwwwwf.ff.m",
+  "m..........hhhfhh.fwfwwfww.ff..m",
+  "m.........fhhhhfhhfwfw.www.....m",
+  "m..................wwwwww......m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "sundrop_landing",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "star_library",
+   "type": "dungeon",
+   "at": [
+    14,
+    5
+   ]
+  },
+  {
+   "id": "withered_grove",
+   "type": "dungeon",
+   "at": [
+    24,
+    16
+   ]
+  }
+ ],
+ "gates": [],
+ "maps": {
+  ".": "01_forest_clearing_a.json",
+  "r": "02_forest_path.json",
+  "f": "01_forest_clearing_a.json",
+  "h": "09_ruins.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "ael_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "stone_golem",
+      "wraith"
+     ],
+     "level": [
+      15,
+      15
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "thorn_dryad",
+      "dire_wolf_alpha"
+     ],
+     "level": [
+      15,
+      16
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "bookwyrm",
+      "wraith"
+     ],
+     "level": [
+      16,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ael_east",
+   "rect": [
+    15,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "dire_wolf_alpha",
+      "thorn_dryad",
+      "thorn_dryad"
+     ],
+     "level": [
+      16,
+      16
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "stone_golem",
+      "bookwyrm"
+     ],
+     "level": [
+      16,
+      17
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "wraith",
+      "wraith",
+      "thorn_dryad"
+     ],
+     "level": [
+      17,
+      17
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "star_wisps",
+   "at": [
+    12,
+    10
+   ],
+   "enemies": [
+    "wraith",
+    "wraith",
+    "thorn_dryad"
+   ],
+   "level": [
+    16,
+    16
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "e1",
+   "at": [
+    8,
+    4
+   ],
+   "rarity": "rare",
+   "gold": 300
+  },
+  {
+   "id": "e2",
+   "at": [
+    20,
+    20
+   ],
+   "rarity": "rare",
+   "gold": 320
+  },
+  {
+   "id": "e3",
+   "at": [
+    29,
+    10
+   ],
+   "rarity": "epic",
+   "gold": 400
+  }
+ ],
+ "island": true,
+ "dock": [
+  2,
+  12
+ ]
+}
