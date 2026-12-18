@@ -23,7 +23,17 @@ export function makeElite(u, rule) {
   return u;
 }
 
-export function spawnEnemy(id, { uid, level = 1, x, y, elite } = {}) {
+// Each Warden relic the party carries removes one of Vorzhaal's phase gimmicks (doc 41). A missing relic leaves it in place.
+function applyRelics(u, relics) {
+  if (relics.includes('aegis')) u.statuses = u.statuses.filter((s) => s.id !== 'plated');
+  if (relics.includes('emberbrand')) u.resist = u.resist.filter((r) => r !== 'fire');
+  for (const p of u.phases ?? []) {
+    if (relics.includes('chalice') && p.name === 'Regenerating') p.statuses = [];
+    if (relics.includes('horn') && p.name === 'Airborne') p.statuses = [];
+    if (relics.includes('lantern') && p.name === 'Illusory') p.spawn = [];
+  }
+}
+export function spawnEnemy(id, { uid, level = 1, x, y, elite, relics = [] } = {}) {
   const b = BOSSES[id];
   const t = b ?? BESTIARY[id];
   if (!t) throw new Error(`unknown enemy ${id}`);
@@ -38,6 +48,7 @@ export function spawnEnemy(id, { uid, level = 1, x, y, elite } = {}) {
   if (t.personality) u.personality = t.personality;
   if (t.phases) { u.phases = structuredClone(t.phases); u.phase = 0; }
   for (const st of t.statuses ?? []) u.statuses.push(grant(u, st));
+  if (id === 'vorzhaal') applyRelics(u, relics);
   if (elite) makeElite(u, elite);
   if (x !== undefined) { u.x = x; u.y = y; }
   return u;

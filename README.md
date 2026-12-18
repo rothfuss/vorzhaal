@@ -50,3 +50,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M22: Warden relic perks and Horn fast travel (docs/74).
 - M23: Cinderholds, Skyreach, Ashenmoor regions (docs/75).
 - M24: ship and four islands (docs/76).
+- M25: Hollow Deep, relics vs Vorzhaal, ending (docs/77).

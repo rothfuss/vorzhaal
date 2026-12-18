@@ -123,12 +123,12 @@ export function walkToTile(game, x, y) {
 }
 
 export function clearSite(game, id) {
-  let wins = 0;
+  let wins = 0, losses = 0; // RETRY=n lets the sim retry a lost fight n times, as a player would
   for (let guard = 0; guard < 12; guard++) {
     const e = W.enterSite(game, id);
     if (!e.ok) return { ok: false, reason: e.reason, wins };
     const s = fight(game, e.encounter, guard + 7);
-    if (s.over !== 'victory') return { ok: false, reason: 'lost', wins, lost: true, step: game.world.siteStep };
+    if (s.over !== 'victory') { if (++losses <= Number(process.env.RETRY ?? 0)) continue; return { ok: false, reason: 'lost', wins, lost: true, step: game.world.siteStep }; }
     const r = W.afterBattle(game, e.encounter, s); wins++; autoShop(game); autoGear(game);
     if (r.events.some((x) => x.type === 'siteCleared')) return { ok: true, wins };
   }

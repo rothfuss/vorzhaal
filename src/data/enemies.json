@@ -3422,7 +3422,7 @@
           ]
         }
       ],
-      "dmgMult": 1.6
+      "dmgMult": 1.0
     },
     "vorzhaal": {
       "name": "Vorzhaal the Wyrm Sovereign",

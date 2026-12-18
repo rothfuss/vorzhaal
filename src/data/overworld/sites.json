@@ -1220,5 +1220,138 @@
     "level": 16
    }
   ]
+ },
+ "wardens_shrine": {
+  "type": "town",
+  "name": "Warden's Shrine",
+  "inn": 0,
+  "shop": false,
+  "temple": true,
+  "text": "A safe hearth in the dark. The first Wardens rested here. \"Rest. The throne will wait.\"",
+  "shrine": true
+ },
+ "wardens_echo": {
+  "type": "town",
+  "name": "The Warden's Echo",
+  "inn": 0,
+  "shop": true,
+  "temple": false,
+  "shopLevel": 25,
+  "fine": 4,
+  "text": "A pale figure offers what the Wardens left behind. The last of the old stones is for sale."
+ },
+ "ashen_descent": {
+  "type": "site",
+  "name": "The Ashen Descent",
+  "map": "07_dungeon_corridor.json",
+  "done": "cindermaw.dead",
+  "gold": 2500,
+  "grant": "descent.done",
+  "fights": [
+   {
+    "enemies": [
+     "imp_swarm",
+     "fire_elemental"
+    ],
+    "level": 25
+   },
+   {
+    "enemies": [
+     "hill_giant",
+     "dark_knight"
+    ],
+    "level": 26
+   },
+   {
+    "enemies": [
+     "dark_knight",
+     "dark_knight",
+     "fire_elemental"
+    ],
+    "level": 26
+   },
+   {
+    "enemies": [
+     "cindermaw"
+    ],
+    "level": 27,
+    "boss": true
+   }
+  ]
+ },
+ "hollow_sea": {
+  "type": "site",
+  "name": "The Hollow Sea",
+  "map": "26_boss_arena_rising_lagoon.json",
+  "requires": "cindermaw.dead",
+  "requiresText": "The Hollow Sea is cut off. The Cindermaw guards the stair.",
+  "done": "lichqueen.dead",
+  "gold": 3000,
+  "grant": "sea.done",
+  "fights": [
+   {
+    "enemies": [
+     "naga_sorceress",
+     "vampire"
+    ],
+    "level": 27
+   },
+   {
+    "enemies": [
+     "wraith",
+     "wraith",
+     "gargoyle_sentinel"
+    ],
+    "level": 28
+   },
+   {
+    "enemies": [
+     "lich",
+     "wraith"
+    ],
+    "level": 28
+   },
+   {
+    "enemies": [
+     "lich_queen"
+    ],
+    "level": 29,
+    "boss": true
+   }
+  ]
+ },
+ "vorzhaal_throne": {
+  "type": "site",
+  "name": "The Throne of Vorzhaal",
+  "map": "19_boss_arena_dragon_lair.json",
+  "requires": "lichqueen.dead",
+  "requiresText": "The throne door stays shut until the Drowned Lich Queen falls.",
+  "done": "vorzhaal.dead",
+  "gold": 5000,
+  "grant": "game.won",
+  "fights": [
+   {
+    "enemies": [
+     "gargoyle_sentinel",
+     "dragon_scion"
+    ],
+    "level": 29
+   },
+   {
+    "enemies": [
+     "dark_knight",
+     "dark_knight",
+     "dragon_scion"
+    ],
+    "level": 30
+   },
+   {
+    "enemies": [
+     "vorzhaal"
+    ],
+    "level": 30,
+    "boss": true
+   }
+  ]
  }
 }

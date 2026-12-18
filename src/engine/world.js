@@ -20,9 +20,10 @@ import AELINDOR from '../data/overworld/aelindor.json' with { type: 'json' };
 import BLACK_CAYS from '../data/overworld/black_cays.json' with { type: 'json' };
 import HRIMGARD from '../data/overworld/hrimgard.json' with { type: 'json' };
 import THALASSAR from '../data/overworld/thalassar.json' with { type: 'json' };
+import HOLLOW from '../data/overworld/hollow_deep.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
-export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN, cinderholds: CINDERHOLDS, skyreach: SKYREACH, ashenmoor: ASHENMOOR, aelindor: AELINDOR, black_cays: BLACK_CAYS, hrimgard: HRIMGARD, thalassar: THALASSAR };
+export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN, cinderholds: CINDERHOLDS, skyreach: SKYREACH, ashenmoor: ASHENMOOR, aelindor: AELINDOR, black_cays: BLACK_CAYS, hrimgard: HRIMGARD, thalassar: THALASSAR, hollow_deep: HOLLOW };
 export const OVERWORLD = MAP, SITE_DATA = SITES;
 export const regionOf = (w) => REGIONS[w?.region ?? 'greenmarch'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -132,7 +133,7 @@ export function enterSite(game, id) {
 }
 export function siteEncounter(w, id) {
   const s = SITES[id], f = s.fights[w.siteStep];
-  return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length }) : null;
+  return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length, relics: f.boss ? Object.keys(WARDEN).filter((k) => w.flags[WARDEN[k].flag]) : [] }) : null;
 }
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
 
@@ -173,6 +174,33 @@ export function sailHome(game) {
   const w = ensureWorld(game), p = VEYRUN.places.find((q) => q.id === 'saltmere');
   if (!w.flags['ship.repaired']) return { ok: false, reason: 'The Dawnrider is not seaworthy.' };
   w.region = 'veyrun'; w.x = p.at[0]; w.y = p.at[1]; w.sinceFight = 0; return { ok: true };
+}
+
+// ---- The Hollow Deep and the ending (doc 43, doc 44 section 9) ----
+export const canDescend = (game) => { const w = ensureWorld(game); return !!w.flags['ashen.key'] && wardensHeld(game).length === 5; };
+export function descend(game) {
+  const w = ensureWorld(game);
+  if (!canDescend(game)) return { ok: false, reason: w.flags['ashen.key'] ? 'The seal needs all five Warden relics.' : 'The seal will not open. You need the Ashen Key and all five Warden relics.' };
+  w.region = 'hollow_deep'; w.x = HOLLOW.dock[0]; w.y = HOLLOW.dock[1]; w.sinceFight = 0;
+  for (const r of HOLLOW.roamers ?? []) if (!w.roamers.some((q) => q.id === r.id)) w.roamers.push({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true, region: 'hollow_deep' });
+  return { ok: true };
+}
+export function ascend(game) {
+  const w = ensureWorld(game), p = MAP.places.find((q) => q.id === 'hearthmoor');
+  w.region = 'greenmarch'; w.x = p.at[0]; w.y = p.at[1]; w.sinceFight = 0; return { ok: true };
+}
+// What changed, region by region, shown after Vorzhaal falls.
+export function epilogue(game) {
+  const f = ensureWorld(game).flags, out = ['Vorzhaal the Wyrm Sovereign is conquered, and the Hollow Deep falls silent.'];
+  if (f['gravelmaw.dead']) out.push('Greenmarch: the roots hold, and Hearthmoor rebuilds its well.');
+  if (f['maelthra.dead']) out.push('Veyrun Delta: the tide returns to its banks; Saltmere ships sail again.');
+  if (f['ignarax.dead']) out.push('Cinderholds: the forges of Karak Dun burn for bread and plowshares.');
+  if (f['skathrel.dead']) out.push('Skyreach: the Wildkin ride the storms by choice.');
+  if (f['nyxiel.dead']) out.push('Ashenmoor: the lamps of Vigil End burn through the night, and no one is afraid.');
+  if (f['redtide.dead']) out.push('The Black Cays: the Pirate Queen toasts a captain who sleeps at last.');
+  if (f['frostmaw.dead']) out.push('Hrimgard: giants and dwarves share the last forge.');
+  out.push("The Leader of the Wardens' line leads the party home. The story is yours to continue.");
+  return out;
 }
 
 // ---- Class promotion (doc 19): level 15, a hall in the right town, a trial fight, a fee, then one of two paths ----
@@ -233,7 +261,7 @@ export function useStone(game, family, memberId, skill) {
   w.stones[family]--; game.party = game.party.map((q) => (q.id === memberId ? g.rec : q));
   return { ok: true };
 }
-export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level }));
+export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level, relics: enc.relics ?? [] }));
 export const battleUnits = (game, enc) => [...game.party.map((m, i) => ({ ...toUnit(m, { glyph: m.name[0].toUpperCase() }), ...(i === 0 ? { leader: true } : {}) })), ...foesFor(enc)];
 export const encounterGold = (enc) => enc.foes.reduce((a, f) => a + Math.round(2 + f.level * 1.5), 0);
 
@@ -255,6 +283,7 @@ export function afterBattle(game, enc, state) {
       if (s.grant) w.flags[s.grant] = true;
       w.gold += s.gold; w.site = null; w.siteStep = 0;
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
+      if (enc.site === 'vorzhaal_throne') events.push({ type: 'ending', lines: epilogue(game) });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
   }
   if (enc.promoTrial) { w.flags['promoTrial.' + enc.promoTrial] = true; events.push({ type: 'promoTrialWon', member: enc.promoTrial }); }

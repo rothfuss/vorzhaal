@@ -1,0 +1,290 @@
+{
+ "id": "hollow_deep",
+ "name": "The Hollow Deep",
+ "width": 32,
+ "height": 24,
+ "start": [
+  2,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "ashroad",
+  "h": "bonefield",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m..............................m",
+  "m..............................m",
+  "m..............................m",
+  "m...ffffff........h....hh......m",
+  "m...fffff.frrrD...hhhh.hh......m",
+  "m...fffffffrhfrfffffhhh.h......m",
+  "m...f.hfhhfrhfrfffwwwh.ww......m",
+  "m...f.fffffrhfr.ffwfwwwww......m",
+  "mhhh..hhhhhrhfrfffwwwwwww......m",
+  "mhhhhhhhhhhrhfrf.fwfwwwwwfffDffm",
+  "m.hhh.hh.hhrh.rfffwwwwww.ff.rffm",
+  "mrrrrTrrrrrTrrrrrrrrrf...fffrffm",
+  "mhhhhh.hhfffffffff.frf..ffffr..m",
+  "m.....hh.ffffffffff.rf..ffffrffm",
+  "m........fffffffffffrf......r..m",
+  "m..hhwww.wwwffff..h.rhh.h...r..m",
+  "m..hhwwwwwwwfffh....rhhhh...r..m",
+  "m.wwwhwwwwwwfhfh..hhDrrrrrrrr..m",
+  "m..wwwwwffwwfffh...hhh.hh......m",
+  "mwwhwwwwwhww...h..hh.hh........m",
+  "m.w.www..h.h..hh...............m",
+  "mwwww.ww.......................m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "wardens_shrine",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "wardens_echo",
+   "type": "town",
+   "at": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ashen_descent",
+   "type": "dungeon",
+   "at": [
+    14,
+    5
+   ]
+  },
+  {
+   "id": "hollow_sea",
+   "type": "dungeon",
+   "at": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "vorzhaal_throne",
+   "type": "dungeon",
+   "at": [
+    28,
+    10
+   ]
+  }
+ ],
+ "gates": [],
+ "maps": {
+  ".": "13_graveyard.json",
+  "r": "09_ruins.json",
+  "f": "06_cave_cavern.json",
+  "h": "16_mountain_pass.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 9,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "deep_1",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "imp_swarm",
+      "fire_elemental"
+     ],
+     "level": [
+      25,
+      25
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "hill_giant",
+      "dark_knight"
+     ],
+     "level": [
+      25,
+      26
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "fire_elemental",
+      "dark_knight"
+     ],
+     "level": [
+      26,
+      26
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deep_2",
+   "rect": [
+    15,
+    1,
+    22,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "naga_sorceress",
+      "vampire"
+     ],
+     "level": [
+      27,
+      27
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "wraith",
+      "wraith",
+      "gargoyle_sentinel"
+     ],
+     "level": [
+      27,
+      28
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "lich"
+     ],
+     "level": [
+      28,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deep_3",
+   "rect": [
+    23,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "gargoyle_sentinel",
+      "dragon_scion"
+     ],
+     "level": [
+      29,
+      29
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "dark_knight",
+      "dark_knight",
+      "gargoyle_sentinel"
+     ],
+     "level": [
+      29,
+      30
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "dragon_scion",
+      "dragon_scion"
+     ],
+     "level": [
+      30,
+      30
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "deep_wardens",
+   "at": [
+    16,
+    12
+   ],
+   "enemies": [
+    "dark_knight",
+    "dark_knight",
+    "wraith"
+   ],
+   "level": [
+    27,
+    27
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "d1",
+   "at": [
+    8,
+    4
+   ],
+   "rarity": "epic",
+   "gold": 700
+  },
+  {
+   "id": "d2",
+   "at": [
+    18,
+    21
+   ],
+   "rarity": "epic",
+   "gold": 800
+  },
+  {
+   "id": "d3",
+   "at": [
+    27,
+    3
+   ],
+   "rarity": "epic",
+   "gold": 900
+  }
+ ],
+ "island": true,
+ "hollow": true,
+ "dock": [
+  2,
+  12
+ ]
+}
