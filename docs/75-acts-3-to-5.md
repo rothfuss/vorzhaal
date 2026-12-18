@@ -15,3 +15,6 @@ Tuning: `FROM=3|4|5 ACT=n node tools/world-sim.js` plays an act from a typical s
 
 ## Act 3 result
 Cinderholds: 4/6 sim clears (losses were the L6 to L7 grind and Ignarax at party level 9). Random-encounter zones were eased to levels 6-7 after 0/4 clears at first.
+
+## Act 4 result
+Skyreach: 3/5 sim clears from a level-9 start. Skathrel needed a retune (Airborne 99 to 4 rounds, damage 2.2 to 1.1); see decision D4.

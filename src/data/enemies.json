@@ -2987,7 +2987,7 @@
           "statuses": [
             {
               "id": "airborne",
-              "rounds": 99
+              "rounds": 4
             }
           ]
         },
@@ -3011,7 +3011,7 @@
           ]
         }
       ],
-      "dmgMult": 2.2
+      "dmgMult": 1.1
     },
     "nyxiel": {
       "name": "Nyxiel the Wraithwyrm",
