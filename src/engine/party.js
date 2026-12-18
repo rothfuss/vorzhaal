@@ -30,7 +30,7 @@ function reveal(rec, rng, n, tier) {
 }
 
 export function newCharacter({ id, name, cls, race = 'human', seed = 1, ...rest }) {
-  const rec = { id, name, cls, race, level: 1, xp: 0, sp: incomeAt(1), skills: [], revealed: [], seed, skillXp: {}, skillLv: {}, forms: {}, breakthrough: [], ...rest };
+  const rec = { id, name, cls, race, level: 1, xp: 0, sp: incomeAt(1), skills: [], revealed: [], seed, skillXp: {}, skillLv: {}, forms: {}, breakthrough: [], field: {}, mastery: {}, wounds: [], ...rest };
   const rng = createRng(seed);
   reveal(rec, rng, START_REVEALS, 1);
   rec.seed = rng.getState();
@@ -223,9 +223,23 @@ export function finishBattle(party, state) {
 export const newGame = (members, extra = {}) => ({ version: SAVE_VERSION, savedAt: 0, party: members, flags: {}, ...extra });
 export const serialize = (game, now = Date.now()) => JSON.stringify({ ...game, version: SAVE_VERSION, savedAt: now });
 
+// Fill in fields that older saves lack, so new releases never strand a save. Unknown extra fields are kept.
+export function migrate(g) {
+  if (!g || typeof g !== 'object' || !Array.isArray(g.party)) return g;
+  for (const m of [...g.party, ...(Array.isArray(g.reserve) ? g.reserve : [])]) {
+    if (!m || typeof m !== 'object') continue;
+    m.skillXp ??= {}; m.skillLv ??= {}; m.forms ??= {}; m.breakthrough ??= []; m.wounds ??= []; m.revealed ??= []; m.field ??= {}; m.mastery ??= {};
+  }
+  if (g.world && typeof g.world === 'object') { const w = g.world; w.flags ??= {}; w.stones ??= {}; w.relics ??= {}; w.visited ??= []; w.roamers ??= []; w.region ??= 'greenmarch'; }
+  return g;
+}
 export function deserialize(text) {
+  try { return deserializeUnsafe(text); } catch { return { ok: false, reason: 'save file is damaged' }; }
+}
+function deserializeUnsafe(text) {
   let g;
   try { g = JSON.parse(text); } catch { return { ok: false, reason: 'not valid JSON' }; }
+  migrate(g);
   if (!g || typeof g !== 'object') return { ok: false, reason: 'not a save file' };
   if (g.version !== SAVE_VERSION) return { ok: false, reason: `unsupported save version ${g.version}` };
   if (!Array.isArray(g.party) || !g.party.length || g.party.length > 12) return { ok: false, reason: 'bad party' };

@@ -52,3 +52,8 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M24: ship and four islands (docs/76).
 - M25: Hollow Deep, relics vs Vorzhaal, ending (docs/77).
 - M26: balance and economy pass, training sinks (docs/78).
+
+## Play and host
+- Locally: `node tools/serve.js 8080`, open http://localhost:8080/.
+- Hosted: push to `main`; `.github/workflows/pages.yml` tests and deploys to GitHub Pages (enable Pages with Source = GitHub Actions). See docs/79-release.md.
+- Open decisions are tracked in docs/DECISION-QUEUE.md.

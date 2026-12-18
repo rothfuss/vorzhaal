@@ -39,7 +39,13 @@ export const HERB_PRICE = 15, HERB_HEAL = 0.4, ATTRS = ['str', 'dex', 'int', 'wi
 export function newWorld(seed = 1) {
   return { x: MAP.start[0], y: MAP.start[1], gold: 50, steps: 0, sinceFight: 0, seed, rng: seed >>> 0, flags: {}, site: null, siteStep: 0, roamers: MAP.roamers.map((r) => ({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true })) };
 }
-export function ensureWorld(game) { game.world ??= newWorld(); return game.world; }
+export function ensureWorld(game) {
+  game.world ??= newWorld();
+  const w = game.world;
+  // A save from a build with a region this one lacks (or a hand-edited file) must not strand the party.
+  if (w.region && !REGIONS[w.region]) { w.region = 'greenmarch'; w.x = MAP.start[0]; w.y = MAP.start[1]; w.site = null; }
+  return w;
+}
 const R = (w) => { const r = createRng(w.rng); return { r, save: () => { w.rng = r.getState(); } }; };
 
 export const zoneAt = (x, y, m = MAP) => m.zones.find((z) => x >= z.rect[0] && y >= z.rect[1] && x <= z.rect[2] && y <= z.rect[3]) ?? null;

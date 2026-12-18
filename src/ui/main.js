@@ -314,7 +314,7 @@ function battleOver() {
     else if (e.type === 'skillLevelUp') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} is now level ${e.level}`);
     else if (e.type === 'evolutionReady') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} can evolve!`);
   });
-  campUi(); if (enc) afterFight();
+  campUi(); autosave(); if (enc) afterFight();
 }
 function campUi() {
   if (!game) { $('cinfo').textContent = 'Demo mode (fixed level). Press New to start a campaign.'; $('shop').innerHTML = ''; return; }
@@ -342,8 +342,9 @@ function campStart() {
   campUi(); load();
 }
 $('cnew').onclick = campStart;
+const autosave = () => { try { if (game && store()) saveToStorage(store(), 'auto', game); } catch { /* storage full or blocked: ignore */ } };
 $('csave').onclick = () => { if (game && store()) { saveToStorage(store(), 1, game); log('Saved to slot 1.'); } };
-$('cload').onclick = () => { const r = store() ? loadFromStorage(store(), 1) : { ok: false, reason: 'no storage' }; if (r.ok) { game = r.game; campUi(); load(); } else log('Load failed: ' + r.reason); };
+$('cload').onclick = () => { let r = store() ? loadFromStorage(store(), 1) : { ok: false, reason: 'no storage' }; if (!r.ok && store()) { const a = loadFromStorage(store(), 'auto'); if (a.ok) { r = a; log('No manual save; loading the autosave.'); } } if (r.ok) { game = r.game; campUi(); load(); } else log('Load failed: ' + r.reason); };
 $('cexp').onclick = () => {
   if (!game) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([serialize(game)], { type: 'application/json' })); a.download = exportFileName(game); a.click();
