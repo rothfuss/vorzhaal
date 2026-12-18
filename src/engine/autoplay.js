@@ -140,7 +140,9 @@ export function voyage(game, island) {
   const w = W.ensureWorld(game); let wins = 0;
   if (W.regionOf(w).island) W.sailHome(game);
   if (W.regionOf(w) !== W.REGIONS.veyrun || w.x !== W.REGIONS.veyrun.places.find((p) => p.id === 'saltmere').at[0]) { const t = walkTo(game, 'saltmere'); wins += t.wins; if (!t.arrived) return { ok: false, wins, lost: t.lost }; }
-  const r = W.sail(game, island); return { ok: r.ok, reason: r.reason, wins };
+  const r = W.sail(game, island);
+  if (r.ok && r.encounter) { const s = fight(game, r.encounter, 1); if (s.over !== 'victory') return { ok: false, reason: 'lost at sea', lost: true, wins }; W.afterBattle(game, r.encounter, s); wins++; }
+  return { ok: r.ok, reason: r.reason, wins };
 }
 
 // Cross the gate that leads into `map` from the current region (walks there, then steps through). Only the Greenmarch-to-Veyrun bridge is needed so far.

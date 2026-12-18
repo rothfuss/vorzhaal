@@ -74,3 +74,19 @@ test('a warrior always has a damaging basic attack (hits often, never needs a co
   let hit = 0; for (let seed = 1; seed <= 100; seed++) { const t = structuredClone(s); t.rng = seed; if (applyCommand(t, { type: 'attack', unit: 'h', target: 'd' }).events.some((e) => e.type === 'attackHit')) hit++; }
   assert.ok(hit >= 60, `hit ${hit}%`);
 });
+
+import { newCharacter, newGame } from '../src/engine/party.js';
+import * as W from '../src/engine/world.js';
+import { BESTIARY } from '../src/engine/bestiary.js';
+test('sea encounters: every sea foe exists and sailing sometimes meets one on the ship deck', () => {
+  for (const rows of Object.values(W.SEA_FOES)) for (const row of rows) for (const id of row) assert.ok(BESTIARY[id], id);
+  let met = 0, none = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const g = newGame(['warrior', 'cleric'].map((c, i) => newCharacter({ id: 'p' + i, name: c, cls: c, seed: i })));
+    g.world = W.newWorld(seed); g.world.flags['ship.repaired'] = true; g.world.region = 'veyrun';
+    const sm = W.REGIONS.veyrun.places.find((p) => p.id === 'saltmere'); g.world.x = sm.at[0]; g.world.y = sm.at[1];
+    const r = W.sail(g, 'aelindor'); assert.ok(r.ok);
+    if (r.encounter) { met++; assert.equal(r.encounter.map, '21_ship_deck.json'); assert.ok(r.encounter.sea && r.encounter.foes.length >= 2); } else none++;
+  }
+  assert.ok(met > 15 && none > 3, `met ${met} none ${none}`);
+});

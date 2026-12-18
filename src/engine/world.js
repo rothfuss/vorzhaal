@@ -176,7 +176,21 @@ export function sail(game, island) {
   if (!atDock) return { ok: false, reason: 'Board the ship from a harbor town.' };
   w.region = island; w.x = reg.dock[0]; w.y = reg.dock[1]; w.sinceFight = 0;
   for (const r of reg.roamers ?? []) if (!w.roamers.some((q) => q.id === r.id)) w.roamers.push({ id: r.id, x: r.at[0], y: r.at[1], home: r.at, alive: true, region: island });
-  return { ok: true, region: island };
+  return { ok: true, region: island, encounter: seaEncounter(game, island) };
+}
+// Sea encounters (task #75): most voyages meet something on the way. Fought on the ship deck; sea fights pay 50% extra gold
+// and sometimes a Phoenix Feather. The party is already bound for the island, so a lost fight reloads the last save.
+export const SEA_FOES = {
+  aelindor: [['naga_sorceress', 'marsh_serpent', 'marsh_serpent'], ['sea_hag', 'drowned_dead', 'drowned_dead']],
+  black_cays: [['ghost_pirate', 'ghost_pirate', 'drowned_dead'], ['ghost_pirate', 'sea_hag', 'drowned_dead']],
+  hrimgard: [['sea_hag', 'drowned_dead', 'drowned_dead', 'marsh_serpent'], ['naga_sorceress', 'sea_hag']],
+  thalassar: [['naga_sorceress', 'naga_sorceress', 'marsh_serpent'], ['sea_hag', 'naga_sorceress', 'drowned_dead']],
+};
+export function seaEncounter(game, island) {
+  const w = ensureWorld(game), { r, save } = R(w);
+  const roll = r.chance(70), row = r.pick(SEA_FOES[island] ?? SEA_FOES.aelindor); save();
+  if (!roll) return null;
+  return makeEncounter('sea', row.map((id) => [id, Math.max(1, avgLevel(game) - 1)]), '21_ship_deck.json', { sea: true, island });
 }
 // Sail home to Saltmere from any dock.
 export function sailHome(game) {
@@ -294,6 +308,10 @@ export function afterBattle(game, enc, state) {
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
       if (enc.site === 'vorzhaal_throne') events.push({ type: 'ending', lines: epilogue(game) });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
+  }
+  if (enc.sea) {
+    const bonus = Math.round(gold * 0.5); w.gold += bonus; events.push({ type: 'gold', amount: bonus });
+    const { r, save } = R(w); if (r.chance(15)) { w.relics = { ...(w.relics ?? {}), feather: (w.relics?.feather ?? 0) + 1 }; events.push({ type: 'relic', kind: 'feather' }); } save();
   }
   if (enc.promoTrial) { w.flags['promoTrial.' + enc.promoTrial] = true; events.push({ type: 'promoTrialWon', member: enc.promoTrial }); }
   if (enc.trial) {

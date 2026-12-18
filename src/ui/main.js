@@ -449,7 +449,7 @@ function townMenu(id) {
   if (s.shrine) items.push(['Ascend to Hearthmoor', () => { W.ascend(game); log('You climb back into the daylight.'); worldDraw(); $('wmenu').innerHTML = ''; }]);
   if (s.shipwright && game.world.flags['ship.freed'] && !game.world.flags['ship.repaired']) items.push([`Repair the Dawnrider (${W.SHIP_REPAIR}g)`, () => { const r = W.repairShip(game); log(r.ok ? 'The shipwrights set to work. The Dawnrider is seaworthy!' : r.reason); campUi(); worldDraw(); }]);
   if (W.isDock(id) && game.world.flags['ship.repaired']) {
-    for (const t of W.sailTargets(game)) if (t.id !== (game.world.region ?? 'greenmarch')) items.push([`Sail to ${t.name} (${t.chart})`, () => { const r = W.sail(game, t.id); log(r.ok ? `The Dawnrider cuts the waves toward ${t.name}.` : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
+    for (const t of W.sailTargets(game)) if (t.id !== (game.world.region ?? 'greenmarch')) items.push([`Sail to ${t.name} (${t.chart})`, () => { const r = W.sail(game, t.id); log(r.ok ? `The Dawnrider cuts the waves toward ${t.name}.` : r.reason); worldDraw(); $('wmenu').innerHTML = ''; if (r.ok && r.encounter) { log('Something rises from the deep! Ambushed at sea!'); startEncounter(r.encounter); } }]);
     if (id !== 'saltmere') items.push(['Sail home to Saltmere', () => { const r = W.sailHome(game); log(r.ok ? 'You return to Saltmere harbor.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
   }
   if (s.type === 'town') for (const m of game.party) if (W.hallClasses(id).includes(m.cls) && m.level >= 15 && !m.promo) {
