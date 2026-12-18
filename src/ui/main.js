@@ -13,6 +13,7 @@ import * as V from '../engine/inventory.js';
 import * as I from '../engine/items.js';
 import * as R from '../engine/roster.js';
 import * as D from '../engine/dialogue.js';
+import { sfx, eventSound, isMuted, setMuted } from './audio.js';
 import { drawWorld } from './worldview.js';
 import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseForm, shopList, buySkill, saveToStorage, loadFromStorage, serialize, deserialize, exportFileName, xpToNext } from '../engine/party.js';
 
@@ -111,6 +112,7 @@ function run(cmd) {
   const r = applyCommand(state, cmd);
   state = r.state; pending = null;
   r.events.forEach((ev) => { const t = describe(ev); if (t) log(t); });
+  { const snd = r.events.map(eventSound).filter(Boolean); if (snd.length) sfx(snd.includes('crit') ? 'crit' : snd.includes('down') ? 'down' : snd[0]); }
   if (game && r.events.some((e) => e.type === 'combatEnd')) battleOver();
   refresh(); scheduleEnemy();
 }
@@ -162,6 +164,18 @@ function onClick(e) {
   run({ type: 'move', unit: u.id, path: p.path.slice(1) });
 }
 
+// One-time tutorial hints, remembered per browser.
+const HINTS = {
+  battle: 'Tip: click a yellow tile to move, then press Attack (always available) or pick a skill or spell. End turn when done. Leaving an enemy costs extra Steps.',
+  town: 'Tip: rest at the inn to heal and save, shop for gear, and talk to companions. Towns also offer trials, training and (at level 15) promotions.',
+  chest: 'Tip: hidden chests hold gold and gear. Rogues and rangers find and open them best.',
+  camp: 'Tip: C makes camp anywhere to restore HP and MP, but ambushes are possible and herbs may be foraged.',
+  levelup: 'Tip: spend skill points in the skill shop under the Campaign panel. Skills level by use and evolve at 5, 10 and 15.',
+  sea: 'Tip: sea charts unlock voyages. Sail from harbor towns; the sea is not always empty.',
+};
+function hint(k) {
+  try { const seen = JSON.parse(store()?.getItem('rpg.hints') ?? '[]'); if (seen.includes(k) || !HINTS[k]) return; seen.push(k); store()?.setItem('rpg.hints', JSON.stringify(seen)); log(HINTS[k]); } catch { /* ignore */ }
+}
 function log(s) { const l = $('log'); l.textContent += s + '\n'; l.scrollTop = l.scrollHeight; }
 
 function skillBar(u) {
@@ -320,7 +334,7 @@ function battleOver() {
   log(`Victory! ${r.share} XP each.`);
   const who = (id) => game.party.find((m) => m.id === id).name;
   r.events.forEach((e) => {
-    if (e.type === 'levelUp') log(`${who(e.id)} reaches level ${e.level} (+${e.sp} SP)`);
+    if (e.type === 'levelUp') { log(`${who(e.id)} reaches level ${e.level} (+${e.sp} SP)`); hint('levelup'); }
     else if (e.type === 'skillLevelUp') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} is now level ${e.level}`);
     else if (e.type === 'evolutionReady') log(`${who(e.id)}'s ${SKILLS[e.skill]?.name ?? SPELLS[e.skill]?.name} can evolve!`);
   });
@@ -420,7 +434,7 @@ async function startEncounter(e) {
   const mapDoc = await (await fetch('src/data/maps/' + e.map)).json();
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
   pending = null; $('log').textContent = '';
-  log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`);
+  log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`); hint('battle'); if (e.sea) hint('sea');
   menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc, state); log(r.ok ? 'You slip away.' + (Object.values(state.units).some((u) => u.side === 'party' && u.down) ? ' Downed allies are left behind and become Fallen.' : '') : r.reason); if (r.ok) { clearTimeout(timer); enc = null; campUi(); enterWorld(); } }]] : []);
   refresh(); scheduleEnemy();
 }
@@ -432,6 +446,7 @@ function afterFight() {
   campUi();
 }
 function townMenu(id) {
+  hint('town');
   const s = W.siteInfo(id); log(s.shipwright && game.world.flags['ship.repaired'] ? 'A grey port village. The Dawnrider rides at anchor, her new sails full of wind.' : s.text);
   const items = [];
   const done = W.turnInQuests(game, id); done.forEach((q) => log(q.personal ? q.personal : `Quest ${q.id} complete! +${q.gold} gold.`));
@@ -493,7 +508,7 @@ function worldKey(e) {
     if (nt.stones.length) log('  Stones: ' + nt.stones.join(', '));
     return;
   }
-  if (e.key === 'c') { const r = W.camp(game); if (!r.ok) return log(r.reason); log(`You make camp and rest.${r.herbs ? ` Foraged ${r.herbs} herb${r.herbs > 1 ? 's' : ''}.` : ''}`); if (r.encounter) { log('Ambushed in the night!'); startEncounter(r.encounter); return; } worldDraw(); return; }
+  if (e.key === 'c') { hint('camp'); const r = W.camp(game); if (!r.ok) return log(r.reason); log(`You make camp and rest.${r.herbs ? ` Foraged ${r.herbs} herb${r.herbs > 1 ? 's' : ''}.` : ''}`); if (r.encounter) { log('Ambushed in the night!'); startEncounter(r.encounter); return; } worldDraw(); return; }
   const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
   if (!d) return;
   e.preventDefault(); $('wmenu').innerHTML = ''; shopTown = null;
@@ -501,6 +516,7 @@ function worldKey(e) {
     if (ev.type === 'gate') log(ev.text);
     if (ev.type === 'banter') log(ev.text);
     if (ev.type === 'region') log(`You cross into ${ev.name}.`);
+    if (ev.type === 'chest') hint('chest');
     if (ev.type === 'chest') log(`A hidden chest! +${ev.gold} gold${ev.item ? ', ' + ev.item.name : ' (stash full)'}.${ev.lockpick && !ev.lockpick.success ? ' A trap in the lock stings someone.' : ''}`);
     if (ev.type === 'enter') {
       if (ev.kind === 'town') townMenu(ev.place);
@@ -525,3 +541,5 @@ start().then(campUi);
   $('tbox2').onclick = hide;
 }
 document.querySelectorAll('#dpad button').forEach((b) => { b.onclick = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: b.dataset.k })); });
+
+{ const b = document.createElement('button'); b.id = 'mute'; b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; b.onclick = () => { setMuted(!isMuted()); b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx('ui'); }; $('camp').prepend(b); }

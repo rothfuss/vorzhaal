@@ -101,3 +101,13 @@ test('weapon mastery and race skills evolve at 5/10/15', () => {
   assert.ok(hi.skills.includes('wm_sword_5') && hi.skills.includes('wm_sword_10') && !hi.skills.includes('wm_sword_15'));
   assert.ok(hi.skills.includes('quick_study_5') && hi.skills.includes('quick_study_10') && !hi.skills.includes('quick_study_15'));
 });
+
+import TR from '../src/data/trainers.json' with { type: 'json' };
+test('every trainer sits in a real town, uses a real stone family and real foes', () => {
+  for (const [id, t] of Object.entries(TR.trainers)) {
+    assert.ok(W.siteInfo(t.town)?.type === 'town', id + ' town');
+    assert.ok(TR.stones[t.family], id + ' family');
+    for (const f of t.foes) assert.ok(BESTIARY[f], id + ' foe ' + f);
+  }
+  for (const town of ['sundrop_landing', 'black_harbor', 'frostholm', 'pearlgate']) assert.equal(W.trainersIn(town).length, 1);
+});

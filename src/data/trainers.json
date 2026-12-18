@@ -139,6 +139,49 @@
     "orc_warrior",
     "dark_knight"
    ]
+  },
+  "sunpriest": {
+   "town": "sundrop_landing",
+   "name": "the Sunpriest of Aelindor",
+   "family": "light",
+   "foes": [
+    "wraith",
+    "banshee",
+    "zombie",
+    "wraith"
+   ]
+  },
+  "fence": {
+   "town": "black_harbor",
+   "name": "the Harbor Fence",
+   "family": "shadows",
+   "foes": [
+    "ghost_pirate",
+    "ghost_pirate",
+    "bandit_archer",
+    "vampire"
+   ]
+  },
+  "frost_warden": {
+   "town": "frostholm",
+   "name": "the Frost Warden",
+   "family": "bulwark",
+   "foes": [
+    "troll",
+    "dark_knight",
+    "troll"
+   ]
+  },
+  "tide_druid": {
+   "town": "pearlgate",
+   "name": "the Tide Druid",
+   "family": "wild",
+   "foes": [
+    "naga_sorceress",
+    "marsh_serpent",
+    "sea_hag",
+    "drowned_dead"
+   ]
   }
  }
 }
