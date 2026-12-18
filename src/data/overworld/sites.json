@@ -391,5 +391,444 @@
     "boss": true
    }
   ]
+ },
+ "karak_dun": {
+  "type": "town",
+  "name": "Karak Dun",
+  "inn": 24,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 7,
+  "fine": 2,
+  "text": "The dwarven hold is under siege. \"Break the orcs at the outer wall and we will open the forge to you.\"",
+  "quests": [
+   {
+    "id": "C01",
+    "text": "Break the siege of Karak Dun",
+    "needs": "karak_siege.cleared",
+    "gold": 250,
+    "flag": "C01.done"
+   }
+  ]
+ },
+ "ashfall": {
+  "type": "town",
+  "name": "Ashfall",
+  "inn": 26,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 8,
+  "fine": 2,
+  "text": "A town of slag-roofed houses. The smiths mutter about the Ember Spire."
+ },
+ "karak_siege": {
+  "type": "site",
+  "name": "The Karak Siege",
+  "map": "16_mountain_pass.json",
+  "done": "karak_siege.cleared",
+  "gold": 350,
+  "grant": "karak.open",
+  "fights": [
+   {
+    "enemies": [
+     "orc_warrior",
+     "orc_warrior",
+     "goblin_shaman"
+    ],
+    "level": 6
+   },
+   {
+    "enemies": [
+     "orc_warrior",
+     "cinder_hound",
+     "cinder_hound",
+     "goblin_shaman"
+    ],
+    "level": 6
+   },
+   {
+    "enemies": [
+     "cinderbrand_cultist",
+     "cinderbrand_cultist",
+     "forge_construct"
+    ],
+    "level": 7
+   }
+  ]
+ },
+ "magma_caverns": {
+  "type": "site",
+  "name": "Magma Caverns",
+  "map": "06_cave_cavern.json",
+  "requires": "karak.open",
+  "requiresText": "Karak Dun holds the way to the caverns; relieve the siege first.",
+  "done": "magma_caverns.cleared",
+  "gold": 450,
+  "grant": "spire.key",
+  "fights": [
+   {
+    "enemies": [
+     "magma_imp",
+     "magma_imp",
+     "cinder_hound"
+    ],
+    "level": 7
+   },
+   {
+    "enemies": [
+     "forge_construct",
+     "magma_imp"
+    ],
+    "level": 7
+   },
+   {
+    "enemies": [
+     "cinder_hound",
+     "cinder_hound",
+     "cinder_hound",
+     "magma_imp"
+    ],
+    "level": 7
+   },
+   {
+    "enemies": [
+     "forge_construct",
+     "forge_construct",
+     "cinderbrand_cultist"
+    ],
+    "level": 8
+   }
+  ]
+ },
+ "ember_spire": {
+  "type": "site",
+  "name": "The Ember Spire",
+  "map": "18_boss_arena_pillars_and_lava.json",
+  "requires": "spire.key",
+  "requiresText": "The Spire door is sealed. The caverns hold its key.",
+  "done": "ignarax.dead",
+  "gold": 600,
+  "grant": "skybridge.open",
+  "fights": [
+   {
+    "enemies": [
+     "cinderbrand_cultist",
+     "cinderbrand_cultist",
+     "magma_imp",
+     "magma_imp"
+    ],
+    "level": 8
+   },
+   {
+    "enemies": [
+     "forge_construct",
+     "fire_elemental"
+    ],
+    "level": 8
+   },
+   {
+    "enemies": [
+     "ignarax"
+    ],
+    "level": 9,
+    "boss": true
+   }
+  ]
+ },
+ "stormrest": {
+  "type": "town",
+  "name": "Stormrest",
+  "inn": 32,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 10,
+  "fine": 2,
+  "text": "Wildkin shelter among the crags. \"The storms scatter us. Elowen's tower still stands to the north.\"",
+  "quests": [
+   {
+    "id": "K01",
+    "text": "Reach Elowen's tower",
+    "needs": "elowens_tower.cleared",
+    "gold": 350,
+    "flag": "K01.done"
+   }
+  ]
+ },
+ "eyrie_steps": {
+  "type": "town",
+  "name": "Eyrie Steps",
+  "inn": 34,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 11,
+  "fine": 2,
+  "text": "A rope-bridge town clinging to the cliff. The Thunder Cairns rumble above."
+ },
+ "elowens_tower": {
+  "type": "site",
+  "name": "Elowen's Tower",
+  "map": "09_ruins.json",
+  "done": "elowens_tower.cleared",
+  "gold": 550,
+  "grant": "cairns.open",
+  "fights": [
+   {
+    "enemies": [
+     "harpy",
+     "harpy",
+     "storm_hawk"
+    ],
+    "level": 10
+   },
+   {
+    "enemies": [
+     "dark_acolyte",
+     "dark_acolyte",
+     "storm_hawk"
+    ],
+    "level": 10
+   },
+   {
+    "enemies": [
+     "giant_scorpion",
+     "giant_scorpion",
+     "harpy"
+    ],
+    "level": 10
+   },
+   {
+    "enemies": [
+     "cloud_elemental",
+     "dark_acolyte"
+    ],
+    "level": 11
+   }
+  ]
+ },
+ "thunder_cairns": {
+  "type": "site",
+  "name": "Thunder Cairns",
+  "map": "16_mountain_pass.json",
+  "requires": "cairns.open",
+  "requiresText": "Elowen knows the path to the Cairns.",
+  "done": "cairns.cleared",
+  "gold": 650,
+  "grant": "perch.key",
+  "fights": [
+   {
+    "enemies": [
+     "thunder_drake",
+     "storm_hawk"
+    ],
+    "level": 11
+   },
+   {
+    "enemies": [
+     "cloud_elemental",
+     "harpy",
+     "harpy"
+    ],
+    "level": 11
+   },
+   {
+    "enemies": [
+     "ogre",
+     "storm_hawk",
+     "storm_hawk"
+    ],
+    "level": 11
+   },
+   {
+    "enemies": [
+     "thunder_drake",
+     "cloud_elemental"
+    ],
+    "level": 12
+   }
+  ]
+ },
+ "skathrels_perch": {
+  "type": "site",
+  "name": "Skathrel's Perch",
+  "map": "19_boss_arena_dragon_lair.json",
+  "requires": "perch.key",
+  "requiresText": "The Perch is sealed. The Cairns hold its key.",
+  "done": "skathrel.dead",
+  "gold": 800,
+  "grant": "moor.gate",
+  "fights": [
+   {
+    "enemies": [
+     "storm_hawk",
+     "storm_hawk",
+     "thunder_drake"
+    ],
+    "level": 12
+   },
+   {
+    "enemies": [
+     "cloud_elemental",
+     "cloud_elemental"
+    ],
+    "level": 12
+   },
+   {
+    "enemies": [
+     "skathrel"
+    ],
+    "level": 12,
+    "boss": true
+   }
+  ]
+ },
+ "gravewatch": {
+  "type": "town",
+  "name": "Gravewatch",
+  "inn": 40,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 13,
+  "fine": 2,
+  "text": "A walled vigil town at the edge of the moor. \"The dead are restless. Aldric's cathedral lies north.\"",
+  "quests": [
+   {
+    "id": "A01",
+    "text": "Cleanse Aldric's cathedral",
+    "needs": "cathedral.cleared",
+    "gold": 450,
+    "flag": "A01.done"
+   }
+  ]
+ },
+ "vigil_end": {
+  "type": "town",
+  "name": "Vigil End",
+  "inn": 42,
+  "shop": true,
+  "temple": true,
+  "shopLevel": 14,
+  "fine": 2,
+  "text": "The last lamp before the barrows. Pilgrims pray for the Lantern to be found."
+ },
+ "aldrics_cathedral": {
+  "type": "site",
+  "name": "Aldric's Cathedral",
+  "map": "09_ruins.json",
+  "done": "cathedral.cleared",
+  "gold": 700,
+  "grant": "barrows.open",
+  "fights": [
+   {
+    "enemies": [
+     "zombie",
+     "zombie",
+     "banshee"
+    ],
+    "level": 13
+   },
+   {
+    "enemies": [
+     "dark_acolyte",
+     "dark_acolyte",
+     "necromancer"
+    ],
+    "level": 13
+   },
+   {
+    "enemies": [
+     "wraith",
+     "banshee"
+    ],
+    "level": 14
+   },
+   {
+    "enemies": [
+     "hollow_knight",
+     "hollow_knight",
+     "necromancer"
+    ],
+    "level": 14
+   }
+  ]
+ },
+ "moor_barrows": {
+  "type": "site",
+  "name": "The Moor Barrows",
+  "map": "13_graveyard.json",
+  "requires": "barrows.open",
+  "requiresText": "Aldric knows how to open the barrows.",
+  "done": "barrows.cleared",
+  "gold": 800,
+  "grant": "hollow.key",
+  "fights": [
+   {
+    "enemies": [
+     "wraith",
+     "wraith",
+     "banshee"
+    ],
+    "level": 14
+   },
+   {
+    "enemies": [
+     "moor_hag",
+     "swamp_wisp",
+     "swamp_wisp"
+    ],
+    "level": 14
+   },
+   {
+    "enemies": [
+     "hollow_knight",
+     "wraith",
+     "zombie",
+     "zombie"
+    ],
+    "level": 14
+   },
+   {
+    "enemies": [
+     "necromancer",
+     "necromancer",
+     "banshee"
+    ],
+    "level": 15
+   }
+  ]
+ },
+ "nyxiels_hollow": {
+  "type": "site",
+  "name": "Nyxiel's Hollow",
+  "map": "25_boss_arena_mirror_hall.json",
+  "requires": "hollow.key",
+  "requiresText": "The Hollow is sealed. The Barrows hold its key.",
+  "done": "nyxiel.dead",
+  "gold": 1000,
+  "grant": "lantern.found",
+  "fights": [
+   {
+    "enemies": [
+     "wraith",
+     "wraith",
+     "hollow_knight"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "banshee",
+     "banshee",
+     "necromancer"
+    ],
+    "level": 15
+   },
+   {
+    "enemies": [
+     "nyxiel"
+    ],
+    "level": 15,
+    "boss": true
+   }
+  ]
  }
 }

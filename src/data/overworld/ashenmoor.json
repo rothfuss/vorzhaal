@@ -1,0 +1,324 @@
+{
+ "id": "ashenmoor",
+ "name": "Ashenmoor",
+ "width": 32,
+ "height": 24,
+ "start": [
+  1,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "fen",
+  "h": "barrows",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m..............................m",
+  "m..............................m",
+  "m.......ff.ffff.........fffffffm",
+  "m.......ffffff..........f.fffffm",
+  "m.....rrrrrDfff.........fffffffm",
+  "mf.fffrffffrff..........wwwfwwwm",
+  "mfffffrf.ffrff..........fwwwwfwm",
+  "m..fffr..f.r...........Drrrrrwwm",
+  "m..fffrfff.r...........rwwwwrwwm",
+  "m.ffffrfff.r...hhhhh...rwwwwrwwm",
+  "m.hhhhrhhh.r.hffhhhf...r.wwwrwwm",
+  "mGrrrrTrrrrrrrrrrrrhhhhr.w..rwwm",
+  "mh.hhhhhhh...fhh.hrh.hhr....r..m",
+  "mhwwhhhwhh...fhh.hrh.hhrh.hhrhhm",
+  "mw.wwwwwhh...ffffhrhhhhrh..hrhhm",
+  "mwwhhwww.h.......hr.hhhr.hhhrh.m",
+  "mwwwwwwwhh......f.rffffr...hr.hm",
+  "m.wwwwhw.h.......fTrrrrrhhh.r.hm",
+  "m...............fffff.f.....D..m",
+  "m.................f.fff........m",
+  "m...............fffff..........m",
+  "m..............................m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "gravewatch",
+   "type": "town",
+   "at": [
+    6,
+    12
+   ]
+  },
+  {
+   "id": "vigil_end",
+   "type": "town",
+   "at": [
+    18,
+    18
+   ]
+  },
+  {
+   "id": "aldrics_cathedral",
+   "type": "dungeon",
+   "at": [
+    11,
+    5
+   ]
+  },
+  {
+   "id": "moor_barrows",
+   "type": "dungeon",
+   "at": [
+    23,
+    8
+   ]
+  },
+  {
+   "id": "nyxiels_hollow",
+   "type": "dungeon",
+   "at": [
+    28,
+    19
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "id": "west",
+   "at": [
+    1,
+    12
+   ],
+   "needs": null,
+   "text": "",
+   "to": {
+    "region": "skyreach",
+    "at": [
+     29,
+     12
+    ]
+   }
+  }
+ ],
+ "maps": {
+  ".": "13_graveyard.json",
+  "r": "09_ruins.json",
+  "f": "10_swamp.json",
+  "h": "13_graveyard.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 9,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "moor_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "zombie",
+      "zombie",
+      "banshee"
+     ],
+     "level": [
+      13,
+      13
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "swamp_wisp",
+      "swamp_wisp",
+      "moor_hag"
+     ],
+     "level": [
+      13,
+      14
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "dark_acolyte",
+      "dark_acolyte",
+      "necromancer"
+     ],
+     "level": [
+      13,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moor_mid",
+   "rect": [
+    15,
+    1,
+    24,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "banshee",
+      "wraith"
+     ],
+     "level": [
+      14,
+      14
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "moor_hag",
+      "swamp_wisp",
+      "swamp_wisp"
+     ],
+     "level": [
+      14,
+      14
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "hollow_knight",
+      "zombie",
+      "zombie"
+     ],
+     "level": [
+      14,
+      15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moor_east",
+   "rect": [
+    25,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "wraith",
+      "wraith",
+      "banshee"
+     ],
+     "level": [
+      14,
+      15
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "necromancer",
+      "hollow_knight"
+     ],
+     "level": [
+      15,
+      15
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "moor_hag",
+      "moor_hag",
+      "banshee"
+     ],
+     "level": [
+      15,
+      15
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "moor_dead",
+   "at": [
+    14,
+    10
+   ],
+   "enemies": [
+    "zombie",
+    "zombie",
+    "zombie",
+    "banshee"
+   ],
+   "level": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "grave_knights",
+   "at": [
+    21,
+    15
+   ],
+   "enemies": [
+    "hollow_knight",
+    "hollow_knight",
+    "wraith"
+   ],
+   "level": [
+    15,
+    15
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "a1",
+   "at": [
+    8,
+    3
+   ],
+   "rarity": "rare",
+   "gold": 240
+  },
+  {
+   "id": "a2",
+   "at": [
+    16,
+    21
+   ],
+   "rarity": "rare",
+   "gold": 260
+  },
+  {
+   "id": "a3",
+   "at": [
+    29,
+    4
+   ],
+   "rarity": "epic",
+   "gold": 300
+  }
+ ]
+}

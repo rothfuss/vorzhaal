@@ -48,3 +48,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M20: Breakthrough stones, trainer trials, shop stone (docs/72).
 - M21: class promotions (docs/73), decision queue (docs/DECISION-QUEUE.md).
 - M22: Warden relic perks and Horn fast travel (docs/74).
+- M23: Cinderholds, Skyreach, Ashenmoor regions (docs/75).

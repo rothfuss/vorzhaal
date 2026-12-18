@@ -1,0 +1,338 @@
+{
+ "id": "cinderholds",
+ "name": "The Cinderholds",
+ "width": 32,
+ "height": 24,
+ "start": [
+  1,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "ashfield",
+  "h": "basalt",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m..............................m",
+  "m..............................m",
+  "m..wwwwwww.....................m",
+  "m..w.wwwf.f.fff................m",
+  "mh.whww.ffffff.................m",
+  "mhhwrrrrrDhhhff.......Drrrrr...m",
+  "mhhwrwwwfrfwfff.....hhrhhhhr...m",
+  "m.h.rwwwfrhwf.ff.ffffhrhh.hr...m",
+  "mhhhrhwwwrhh..f.fffhfhrh.hhr...m",
+  "m...rwwwwrww..fffhff.hrhh.hr...m",
+  "m...r....r..hhhff.ffhhrhhhhr...m",
+  "mGrrTrrrrrrrrrrrrffff.rff.frf..m",
+  "m........h..hh.hr.....rffffrf..m",
+  "m.........h.hhhhr.....rf.ffr...m",
+  "m...............r.....r.fffrf..m",
+  "mhhhhhh........hrhhhh.rfh.fDrrGm",
+  "m.hhhhh.hfffffffrhhfffrffhhhh..m",
+  "mhh.hhhhhfff...fTrrrrrrffh.hh..m",
+  "mhhhhhhhhfhfffff..hfffffffh.hh.m",
+  "mhhhhhhh.hf.fff.hh..hfffffh.h..m",
+  "m...h.hhhfffff.f...ff.f.ff.....m",
+  "m..............................m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "karak_dun",
+   "type": "town",
+   "at": [
+    4,
+    12
+   ]
+  },
+  {
+   "id": "ashfall",
+   "type": "town",
+   "at": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "karak_siege",
+   "type": "dungeon",
+   "at": [
+    9,
+    6
+   ]
+  },
+  {
+   "id": "magma_caverns",
+   "type": "dungeon",
+   "at": [
+    22,
+    6
+   ]
+  },
+  {
+   "id": "ember_spire",
+   "type": "dungeon",
+   "at": [
+    27,
+    16
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "id": "west",
+   "at": [
+    1,
+    12
+   ],
+   "needs": null,
+   "text": "",
+   "to": {
+    "region": "veyrun",
+    "at": [
+     29,
+     10
+    ]
+   }
+  },
+  {
+   "id": "east",
+   "at": [
+    30,
+    16
+   ],
+   "needs": "skybridge.open",
+   "text": "The Skybridge is not yet rebuilt. The Cinder Wyrm still holds the Spire.",
+   "to": {
+    "region": "skyreach",
+    "at": [
+     2,
+     12
+    ]
+   }
+  }
+ ],
+ "maps": {
+  ".": "14_burning_field.json",
+  "r": "16_mountain_pass.json",
+  "f": "06_cave_cavern.json",
+  "h": "04_plains_hill_ridge.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 9,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "holds_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "cinder_hound",
+      "cinder_hound",
+      "magma_imp"
+     ],
+     "level": [
+      6,
+      6
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "orc_warrior",
+      "goblin_shaman"
+     ],
+     "level": [
+      6,
+      6
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "cinder_hound",
+      "magma_imp",
+      "goblin_shaman"
+     ],
+     "level": [
+      6,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "holds_mid",
+   "rect": [
+    15,
+    1,
+    24,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "magma_imp",
+      "magma_imp",
+      "cinder_hound"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "forge_construct",
+      "cinder_hound"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "orc_warrior",
+      "goblin_shaman",
+      "cinder_hound"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "holds_east",
+   "rect": [
+    25,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "forge_construct",
+      "magma_imp",
+      "magma_imp"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "cinderbrand_cultist",
+      "cinder_hound",
+      "cinder_hound"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "fire_elemental"
+     ],
+     "level": [
+      7,
+      7
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "ash_raiders",
+   "at": [
+    13,
+    12
+   ],
+   "enemies": [
+    "orc_warrior",
+    "orc_warrior",
+    "goblin_shaman"
+   ],
+   "level": [
+    7,
+    7
+   ]
+  },
+  {
+   "id": "slag_pack",
+   "at": [
+    20,
+    16
+   ],
+   "enemies": [
+    "cinder_hound",
+    "cinder_hound",
+    "cinder_hound",
+    "magma_imp"
+   ],
+   "level": [
+    7,
+    7
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "c1",
+   "at": [
+    7,
+    2
+   ],
+   "rarity": "fine",
+   "gold": 120
+  },
+  {
+   "id": "c2",
+   "at": [
+    14,
+    21
+   ],
+   "rarity": "fine",
+   "gold": 120
+  },
+  {
+   "id": "c3",
+   "at": [
+    29,
+    4
+   ],
+   "rarity": "rare",
+   "gold": 200
+  }
+ ]
+}

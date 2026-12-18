@@ -29,7 +29,7 @@
   "mhhhrhhh.wwwww...wwrffffffff...m",
   "m...r....wwwww...wwrffffffff...m",
   "m...r....wwwww..r..rffffffff...m",
-  "m...r....wwwww..rrrrrrrrrrrTr..m",
+  "m...r....wwwww..rrrrrrrrrrrTr.Gm",
   "m...r...........r.rr........r..m",
   "mGrrTrrrrrrrrrrrrrrr........r..m",
   "m.......fffff.r..ww.....wwwwrw.m",
@@ -115,6 +115,22 @@
     "at": [
      23,
      13
+    ]
+   }
+  },
+  {
+   "id": "east",
+   "at": [
+    30,
+    10
+   ],
+   "needs": "delta.free",
+   "text": "The road east is held by the cult until Maelthra falls.",
+   "to": {
+    "region": "cinderholds",
+    "at": [
+     2,
+     12
     ]
    }
   }

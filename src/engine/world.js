@@ -13,9 +13,12 @@ import { generate } from './items.js';
 import { addItem, rollDrops, luckPct, townStock, equipItem, unequip, sellItem, buyItem } from './inventory.js';
 import MAP from '../data/overworld/greenmarch.json' with { type: 'json' };
 import VEYRUN from '../data/overworld/veyrun.json' with { type: 'json' };
+import CINDERHOLDS from '../data/overworld/cinderholds.json' with { type: 'json' };
+import SKYREACH from '../data/overworld/skyreach.json' with { type: 'json' };
+import ASHENMOOR from '../data/overworld/ashenmoor.json' with { type: 'json' };
 import SITES from '../data/overworld/sites.json' with { type: 'json' };
 
-export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN };
+export const REGIONS = { greenmarch: MAP, veyrun: VEYRUN, cinderholds: CINDERHOLDS, skyreach: SKYREACH, ashenmoor: ASHENMOOR };
 export const OVERWORLD = MAP, SITE_DATA = SITES;
 export const regionOf = (w) => REGIONS[w?.region ?? 'greenmarch'];
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

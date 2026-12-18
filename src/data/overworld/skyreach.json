@@ -1,0 +1,339 @@
+{
+ "id": "skyreach",
+ "name": "Skyreach",
+ "width": 32,
+ "height": 24,
+ "start": [
+  1,
+  12
+ ],
+ "legend": {
+  ".": "grass",
+  "f": "cloudgrass",
+  "h": "crags",
+  "m": "mountain",
+  "w": "water",
+  "r": "road",
+  "T": "town",
+  "D": "dungeon",
+  "G": "gate"
+ },
+ "rows": [
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "m.................hhhhhhh......m",
+  "m.................hhhh.hh......m",
+  "m..........hhhhhhhhhhh.hh......m",
+  "m..........hhh.hh.hhhhhhhh.....m",
+  "m....rrrrrD.hhhh.hhhfffffhff...m",
+  "m....r....rhhhh.h.fhfffffh.....m",
+  "m....r....r.hhhhhhfffffDrrrrr..m",
+  "m....r....r....ffffffffrffhfr..m",
+  "m....r....r.......fffffrffffr..m",
+  "m....r....r....ffffffhhrhhh.r..m",
+  "m..h.rh.h.r....ffffffffrfh..r..m",
+  "mGrrrTrrrrrrrrrrrrffffhrhhh.r.Gm",
+  "mw.ww.wwh....h.hhrfffhfrhhh.r.rm",
+  "mwwwwwwwh.....hh.rffffhrhhh.r.rm",
+  "m.wwwwwwh....hhhhrfhfffrhhh.r.rm",
+  "mwwww.ww.....hhhhr.ffffrh.h.r.rm",
+  "m................Trrrrrr..h.rhrm",
+  "mh.h.hh..................h.hDrrm",
+  "m.hh.hh..................hhhh..m",
+  "mhh.h.h..................hhhhhhm",
+  "m..hhhh....................hhh.m",
+  "mh..hhh........................m",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+ ],
+ "places": [
+  {
+   "id": "stormrest",
+   "type": "town",
+   "at": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "eyrie_steps",
+   "type": "town",
+   "at": [
+    17,
+    17
+   ]
+  },
+  {
+   "id": "elowens_tower",
+   "type": "dungeon",
+   "at": [
+    10,
+    5
+   ]
+  },
+  {
+   "id": "thunder_cairns",
+   "type": "dungeon",
+   "at": [
+    23,
+    7
+   ]
+  },
+  {
+   "id": "skathrels_perch",
+   "type": "dungeon",
+   "at": [
+    28,
+    18
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "id": "west",
+   "at": [
+    1,
+    12
+   ],
+   "needs": null,
+   "text": "",
+   "to": {
+    "region": "cinderholds",
+    "at": [
+     29,
+     16
+    ]
+   }
+  },
+  {
+   "id": "east",
+   "at": [
+    30,
+    12
+   ],
+   "needs": "skathrel.dead",
+   "text": "The Moor Gate is barred until the Stormwyrm falls.",
+   "to": {
+    "region": "ashenmoor",
+    "at": [
+     2,
+     12
+    ]
+   }
+  }
+ ],
+ "maps": {
+  ".": "16_mountain_pass.json",
+  "r": "11_bridge.json",
+  "f": "03_plains_with_boulders.json",
+  "h": "04_plains_hill_ridge.json"
+ },
+ "rates": {
+  ".": 6,
+  "r": 4,
+  "f": 8,
+  "h": 7
+ },
+ "zones": [
+  {
+   "id": "sky_west",
+   "rect": [
+    1,
+    1,
+    14,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "harpy",
+      "harpy",
+      "storm_hawk"
+     ],
+     "level": [
+      10,
+      10
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "storm_hawk",
+      "storm_hawk",
+      "dark_acolyte"
+     ],
+     "level": [
+      10,
+      11
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "giant_scorpion",
+      "giant_scorpion",
+      "harpy"
+     ],
+     "level": [
+      10,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sky_mid",
+   "rect": [
+    15,
+    1,
+    24,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "storm_hawk",
+      "harpy",
+      "harpy",
+      "harpy"
+     ],
+     "level": [
+      11,
+      11
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "thunder_drake"
+     ],
+     "level": [
+      11,
+      11
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "dark_acolyte",
+      "dark_acolyte",
+      "storm_hawk"
+     ],
+     "level": [
+      11,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sky_east",
+   "rect": [
+    25,
+    1,
+    30,
+    22
+   ],
+   "table": [
+    {
+     "w": 4,
+     "enemies": [
+      "thunder_drake",
+      "storm_hawk"
+     ],
+     "level": [
+      11,
+      12
+     ]
+    },
+    {
+     "w": 3,
+     "enemies": [
+      "cloud_elemental",
+      "harpy"
+     ],
+     "level": [
+      12,
+      12
+     ]
+    },
+    {
+     "w": 2,
+     "enemies": [
+      "ogre",
+      "storm_hawk",
+      "storm_hawk"
+     ],
+     "level": [
+      12,
+      12
+     ]
+    }
+   ]
+  }
+ ],
+ "roamers": [
+  {
+   "id": "gale_flock",
+   "at": [
+    13,
+    10
+   ],
+   "enemies": [
+    "storm_hawk",
+    "storm_hawk",
+    "harpy",
+    "harpy"
+   ],
+   "level": [
+    11,
+    11
+   ]
+  },
+  {
+   "id": "crag_ogre",
+   "at": [
+    20,
+    14
+   ],
+   "enemies": [
+    "ogre",
+    "ogre",
+    "harpy"
+   ],
+   "level": [
+    12,
+    12
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "id": "s1",
+   "at": [
+    6,
+    3
+   ],
+   "rarity": "fine",
+   "gold": 160
+  },
+  {
+   "id": "s2",
+   "at": [
+    19,
+    21
+   ],
+   "rarity": "rare",
+   "gold": 220
+  },
+  {
+   "id": "s3",
+   "at": [
+    29,
+    5
+   ],
+   "rarity": "rare",
+   "gold": 220
+  }
+ ]
+}

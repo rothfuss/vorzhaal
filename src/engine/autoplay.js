@@ -33,7 +33,8 @@ export const stats = { trips: 0 };
 export function recover(game, threshold = 0.85) {
   const st = W.status(game);
   const avg = st.reduce((a, m) => a + (m.fallen ? 0 : m.hp / m.maxHp), 0) / st.length;
-  if (avg >= threshold && !st.some((m) => m.fallen || m.hp / m.maxHp < 0.5)) return;
+  const dry = st.some((m) => m.maxMp && !m.fallen && m.mp / m.maxMp < 0.4); // casters out of mana would walk home too
+  if (avg >= threshold && !dry && !st.some((m) => m.fallen || m.hp / m.maxHp < 0.5)) return;
   stats.trips++;
   for (const m of game.party.filter((q) => q.fallen)) W.templeRevive(game, 'oakenford', m.id);
   W.rest(game, 'hearthmoor');
@@ -113,7 +114,7 @@ export function walkToTile(game, x, y) {
       const evs = W.step(game, d), enc = evs.find((e) => e.type === 'encounter')?.encounter;
       if (enc) {
         const s = fight(game, enc, w.steps + 1);
-        if (s.over !== 'victory') return { wins, lost: true };
+        if (s.over !== 'victory') { if (process.env.DEBUG) console.error('LOST', enc.kind, enc.foes.map((f) => f.id + f.level).join(','), 'party', game.party.map((m) => m.level + ':' + (m.hp ?? 'F') + '/w' + (m.wounds ?? []).length + (m.fallen ? 'X' : '')).join(' ')); return { wins, lost: true }; }
         W.afterBattle(game, enc, s); wins++; autoShop(game); autoGear(game); break;
       }
     }
@@ -136,9 +137,13 @@ export function clearSite(game, id) {
 
 // Cross the gate that leads into `map` from the current region (walks there, then steps through). Only the Greenmarch-to-Veyrun bridge is needed so far.
 function A_cross(game, map) {
-  const w = W.ensureWorld(game), here = W.regionOf(w), gate = here.gates.find((g) => g.to && W.REGIONS[g.to.region] === map);
+  const w = W.ensureWorld(game), here = W.regionOf(w);
+  // Breadth-first over the region graph so multi-hop trips (Greenmarch to Skyreach) pick the right first gate.
+  const first = new Map([[here, null]]), q = [here];
+  while (q.length) { const r = q.shift(); for (const g of r.gates.filter((x) => x.to)) { const n = W.REGIONS[g.to.region]; if (!first.has(n)) { first.set(n, first.get(r) ?? g); q.push(n); } } }
+  const gate = first.get(map);
   if (!gate) return false;
   const p = path(w, { x: gate.at[0], y: gate.at[1] }, false, here); if (!p) return false;
   for (const d of p) { if (W.step(game, d).some((e) => e.type === 'region')) return true; }
-  return W.regionOf(w) === map;
+  return W.regionOf(w) !== here;
 }

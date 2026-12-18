@@ -1,17 +1,33 @@
 // Plays the whole Greenmarch slice headless: Barrow -> Whisperwood -> Mossgrave -> Roost (Gravelmaw). Env: N runs, PARTY.
 import * as A from '../src/engine/autoplay.js';
 import * as W from '../src/engine/world.js';
+import { gainXp, xpToNext } from '../src/engine/party.js';
 const N = Number(process.env.N ?? 5), CLS = process.env.PARTY?.split(',');
 let done = 0;
 for (let i = 0; i < N; i++) {
   const g = A.newParty(CLS); g.world = W.newWorld(i + 1); A.autoShop(g);
   let fights = 0, ok = true, why = '';
-  const NEED = { hollow_barrow: 1, whisperwood: 3, mossgrave: 4, gravelmaws_roost: 4, sunken_chapel: 4, fenwick_undercellars: 5, serpents_reach: 6, maelthras_lagoon: 6 };
-  const IDS = ['hollow_barrow', 'whisperwood', 'mossgrave', 'gravelmaws_roost', ...(process.env.VEY ? ['sunken_chapel', 'fenwick_undercellars', 'serpents_reach', 'maelthras_lagoon'] : [])];
-  for (const id of IDS) {
-    const vey = NEED[id] >= 5;
-    if (vey && W.regionOf(g.world) !== W.REGIONS.veyrun) { A.walkTo(g, 'sunken_chapel'); }
-    const gr = vey ? A.grind(g, { x: 3, y: 12 }, { x: 8, y: 12 }, NEED[id]) : A.grind(g, NEED[id] <= 2 ? { x: 5, y: 16 } : { x: 11, y: 16 }, NEED[id] <= 2 ? { x: 10, y: 16 } : { x: 16, y: 16 }, NEED[id]);
+  // FROM=3|4|5 skips the earlier acts: their flags are set, the party starts at a typical level and stands in that region.
+  const FROM = Number(process.env.FROM ?? 0);
+  const SKIPPED = { 3: ['hollow_barrow', 'whisperwood', 'mossgrave', 'gravelmaws_roost', 'sunken_chapel', 'fenwick_undercellars', 'serpents_reach', 'maelthras_lagoon'], 4: ['karak_siege', 'magma_caverns', 'ember_spire'], 5: ['elowens_tower', 'thunder_cairns', 'skathrels_perch'] };
+  const START = { 3: ['cinderholds', 6], 4: ['skyreach', 9], 5: ['ashenmoor', 12] };
+  if (FROM) {
+    for (const a of [3, 4, 5].filter((x) => x <= FROM)) for (const id of SKIPPED[a]) { const s = W.siteInfo(id); g.world.flags[s.done] = true; if (s.grant) g.world.flags[s.grant] = true; }
+    g.world.flags['bridge.open'] = g.world.flags['delta.free'] = true;
+    g.party = g.party.map((m) => { let r = m; while (r.level < START[FROM][1]) r = gainXp(r, xpToNext(r.level)).rec; return r; });
+    A.autoShop(g); A.autoGear(g); g.world.region = START[FROM][0]; g.world.x = 2; g.world.y = 12; g.world.gold = 1500;
+  }
+  const NEED = { hollow_barrow: 1, whisperwood: 3, mossgrave: 4, gravelmaws_roost: 4, sunken_chapel: 4, fenwick_undercellars: 5, serpents_reach: 6, maelthras_lagoon: 6,
+    karak_siege: 6, magma_caverns: 7, ember_spire: 9, elowens_tower: 10, thunder_cairns: 11, skathrels_perch: 12, aldrics_cathedral: 13, moor_barrows: 14, nyxiels_hollow: 15 };
+  const VEYS = ['sunken_chapel', 'fenwick_undercellars', 'serpents_reach', 'maelthras_lagoon'];
+  const ACTS = { 3: ['karak_siege', 'magma_caverns', 'ember_spire'], 4: ['elowens_tower', 'thunder_cairns', 'skathrels_perch'], 5: ['aldrics_cathedral', 'moor_barrows', 'nyxiels_hollow'] };
+  // ACT=3|4|5 plays everything up to and including that act; VEY=1 plays through Veyrun.
+  const act = Number(process.env.ACT ?? 0);
+  const IDS = ['hollow_barrow', 'whisperwood', 'mossgrave', 'gravelmaws_roost', ...(process.env.VEY || act ? VEYS : []), ...[3, 4, 5].filter((a) => a <= act).flatMap((a) => ACTS[a])];
+  for (const id of IDS.filter((x) => !FROM || ![3, 4, 5].filter((a) => a <= FROM).some((a) => SKIPPED[a].includes(x)))) {
+    const vey = NEED[id] >= 5, home = Object.entries(W.REGIONS).find(([, m]) => m.places.some((p) => p.id === id))[1], far = home !== W.REGIONS.greenmarch;
+    if (far && W.regionOf(g.world) !== home) { const at = A.walkTo(g, home.places[0].id); fights += at.wins; if (!at.arrived) { ok = false; why = `reach region of ${id}${at.lost ? ' (lost)' : ''}`; break; } }
+    const gr = far ? A.grind(g, { x: 3, y: 12 }, { x: 8, y: 12 }, NEED[id]) : A.grind(g, NEED[id] <= 2 ? { x: 5, y: 16 } : { x: 11, y: 16 }, NEED[id] <= 2 ? { x: 10, y: 16 } : { x: 16, y: 16 }, NEED[id]);
     fights += gr.wins; if (!gr.ok) { ok = false; why = `grind for ${id}${gr.lost ? ' (lost)' : ''} after ${gr.wins}`; break; }
     if (id === 'gravelmaws_roost') { const t = A.walkTo(g, 'oakenford'); fights += t.wins; }
     const t = A.walkTo(g, id); fights += t.wins;
