@@ -16,8 +16,8 @@ test('Rogue has exactly 28 skills, split 8/8/7/5 by tier', () => {
   assert.deepEqual([1, 2, 3, 4].map((t) => Object.values(SKILLS).filter((k) => k.class === 'rogue' && k.tier === t).length), [8, 8, 7, 5]);
 });
 
-test('Quick Hands and Deft Defense stay stubs (items, zone of control); Caltrops and Trap Master are live', () => {
-  for (const id of ['quick_hands', 'deft_defense']) assert.ok(SKILLS[id].stub, id);
+test('Quick Hands stays a stub (no in-battle items); Caltrops and Trap Master are live', () => {
+  for (const id of ['quick_hands']) assert.ok(SKILLS[id].stub, id);
   for (const id of ['caltrops', 'trap_master']) assert.ok(!SKILLS[id].stub, id);
 });
 

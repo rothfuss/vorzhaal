@@ -1,7 +1,7 @@
 // Deterministic AI (doc 13 section 2, simplified). Returns a command list for the active unit.
 // Party members use the same planner in simulations; skills are picked by a priority table.
 import { parseGrid, findPath, reachable } from './grid.js';
-import { blockedSet, occupiedSet } from './combat.js';
+import { blockedSet, occupiedSet, zocExtra } from './combat.js';
 import { ABILITIES } from './spells.js';
 import { planCast } from './spellai.js';
 import { planAbility, dangerMap } from './enemyai.js';
@@ -168,7 +168,7 @@ export function planTurn(s) {
     // Move toward the nearest foe, ending on the best tile within range (archers keep distance).
     const occ = blockedSet(s, id), stand = occupiedSet(s, id);
     const steps = hasStatus(u, 'root') ? 0 : s.stepsLeft;
-    const reach = reachable(g, { x: u.x, y: u.y }, steps, occ);
+    const reach = reachable(g, { x: u.x, y: u.y }, steps, occ, zocExtra(s, u));
     const target = nearest(u);
     const kite = u.spells?.length > 0 || (u.abilities?.length > 0 && effectiveRange(u) > 1);
     const want = kite ? Math.max(5, effectiveRange(u)) : effectiveRange(u);
@@ -181,7 +181,7 @@ export function planTurn(s) {
       if (!best || score < best.score) best = { x, y, score };
     }
     if (best && (best.x !== u.x || best.y !== u.y)) {
-      const p = findPath(g, { x: u.x, y: u.y }, best, occ);
+      const p = findPath(g, { x: u.x, y: u.y }, best, occ, zocExtra(s, u));
       if (p) cmds.push({ type: 'move', unit: id, path: p.path.slice(1) });
       u.x = best.x; u.y = best.y;
     }

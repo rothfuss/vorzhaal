@@ -51,6 +51,23 @@ export function createCombat({ tiles, units, seed = 1 }) {
   return { state, events };
 }
 
+// Zone of control: stepping out of a tile adjacent to a living foe, onto one not adjacent to it,
+// costs +1 Step (+2 against Hold the Line). Deft Defense trims 1. Fliers and Unstoppable ignore it.
+export function zocExtra(s, u) {
+  if (hasStatus(u, 'wings') || hasStatus(u, 'unstoppable') || hasStatus(u, 'airborne') || pAny(u, 'ignoreZoc')) return () => 0;
+  const foes = Object.values(s.units).filter((o) => !o.down && o.side !== u.side);
+  const cut = pSum(u, 'zocReduce');
+  return (x, y, nx, ny) => {
+    let pen = 0;
+    for (const f of foes) {
+      if (Math.abs(f.x - x) + Math.abs(f.y - y) !== 1) continue;
+      if (Math.abs(f.x - nx) + Math.abs(f.y - ny) === 1) continue;
+      pen = Math.max(pen, 1 + (pAny(f, 'zocPlus') ? 1 : 0));
+    }
+    return pen ? Math.max(0, pen - cut) : 0;
+  };
+}
+
 export const blockedSet = (s, id) => {
   const me = s.units[id];
   const set = new Set(Object.values(s.units).filter((u) => !u.down && u.side !== me.side).map((u) => `${u.x},${u.y}`));
@@ -750,6 +767,7 @@ export function applyCommand(prev, cmd) {
       let c = moveCost(grid, p.x, p.y, occ);
       if (c === Infinity) return fail('blocked tile');
       if (rough && c === 2) c = 1;
+      c += zocExtra(s, u)(cx, cy, p.x, p.y);
       cost += c; last = { x: p.x - cx, y: p.y - cy }; cx = p.x; cy = p.y;
     }
     if (stand.has(`${cx},${cy}`)) return fail('tile occupied');

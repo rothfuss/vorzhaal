@@ -41,7 +41,7 @@ export function moveCost(g, x, y, occupied = new Set()) {
 }
 
 // Dijkstra over 4-neighbours. Returns map "x,y" -> cost reachable within `steps` budget.
-export function reachable(g, from, steps, occupied = new Set()) {
+export function reachable(g, from, steps, occupied = new Set(), extra = null) {
   const best = new Map([[`${from.x},${from.y}`, 0]]);
   const open = [[0, from.x, from.y]];
   while (open.length) {
@@ -50,7 +50,7 @@ export function reachable(g, from, steps, occupied = new Set()) {
     if (c > best.get(`${x},${y}`)) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
-      const nc = c + moveCost(g, nx, ny, occupied);
+      const nc = c + moveCost(g, nx, ny, occupied) + (extra ? extra(x, y, nx, ny) : 0);
       if (nc <= steps && nc < (best.get(`${nx},${ny}`) ?? Infinity)) {
         best.set(`${nx},${ny}`, nc);
         open.push([nc, nx, ny]);
@@ -60,7 +60,7 @@ export function reachable(g, from, steps, occupied = new Set()) {
   return best;
 }
 
-export function findPath(g, from, to, occupied = new Set()) {
+export function findPath(g, from, to, occupied = new Set(), extra = null) {
   const key = (x, y) => `${x},${y}`;
   const dist = new Map([[key(from.x, from.y), 0]]);
   const prev = new Map();
@@ -72,7 +72,7 @@ export function findPath(g, from, to, occupied = new Set()) {
     if (c > dist.get(key(x, y))) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
-      const nc = c + moveCost(g, nx, ny, occupied);
+      const nc = c + moveCost(g, nx, ny, occupied) + (extra ? extra(x, y, nx, ny) : 0);
       if (nc < (dist.get(key(nx, ny)) ?? Infinity)) {
         dist.set(key(nx, ny), nc);
         prev.set(key(nx, ny), [x, y]);

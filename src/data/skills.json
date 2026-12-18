@@ -377,8 +377,9 @@
   "name": "Hold the Line",
   "tier": 2,
   "type": "passive",
-  "stub": "Needs zone of control (M3 positioning).",
-  "passive": {},
+  "passive": {
+   "zocPlus": 1
+  },
   "class": "warrior"
  },
  "battle_cry": {
@@ -855,8 +856,9 @@
   "name": "Deft Defense",
   "tier": 2,
   "type": "passive",
-  "stub": "Needs zone of control (M3).",
-  "passive": {},
+  "passive": {
+   "zocReduce": 1
+  },
   "class": "rogue"
  },
  "venom_blade": {

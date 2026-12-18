@@ -1,4 +1,4 @@
-import { createCombat, applyCommand, upcoming, blockedSet, occupiedSet } from '../engine/combat.js';
+import { createCombat, applyCommand, upcoming, blockedSet, occupiedSet, zocExtra } from '../engine/combat.js';
 import { buildCharacter, makeEnemy } from '../engine/characters.js';
 import { loadout } from '../engine/progression.js';
 import { parseGrid, findPath, reachable } from '../engine/grid.js';
@@ -156,7 +156,7 @@ function onClick(e) {
   }
   if (foe) return run({ type: 'attack', unit: u.id, target: foe.id });
   const g = parseGrid(state.rows);
-  const p = findPath(g, { x: u.x, y: u.y }, t, blockedSet(state, u.id));
+  const p = findPath(g, { x: u.x, y: u.y }, t, blockedSet(state, u.id), zocExtra(state, u));
   if (!p || p.path.length < 2 || occupiedSet(state, u.id).has(`${t.x},${t.y}`)) return;
   run({ type: 'move', unit: u.id, path: p.path.slice(1) });
 }
@@ -247,7 +247,7 @@ function draw() {
   }
   const u = state.units[state.active];
   if (u.side === 'party' && !state.over && !pending) {
-    const r = reachable(g, { x: u.x, y: u.y }, state.stepsLeft, blockedSet(state, u.id)), st = occupiedSet(state, u.id);
+    const r = reachable(g, { x: u.x, y: u.y }, state.stepsLeft, blockedSet(state, u.id), zocExtra(state, u)), st = occupiedSet(state, u.id);
     ctx.fillStyle = 'rgba(255,230,120,.35)';
     r.forEach((_, k) => { if (st.has(k)) return; const [x, y] = k.split(',').map(Number); ctx.fillRect(x * TILE, y * TILE, TILE, TILE); });
     if (!state.acted) {
