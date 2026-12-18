@@ -111,3 +111,18 @@ test('every trainer sits in a real town, uses a real stone family and real foes'
   }
   for (const town of ['sundrop_landing', 'black_harbor', 'frostholm', 'pearlgate']) assert.equal(W.trainersIn(town).length, 1);
 });
+
+import { serialize, deserialize } from '../src/engine/party.js';
+test('New Game Plus keeps the party, resets the world and strengthens foes; it survives save/load', () => {
+  const g = newGame(['warrior', 'cleric'].map((c, i) => newCharacter({ id: 'p' + i, name: c, cls: c, seed: i })));
+  g.world = W.newWorld(3);
+  assert.equal(W.newGamePlus(g).ok, false);
+  g.world.flags['game.won'] = true; g.world.flags['hollow_barrow.dead'] = true; g.world.gold = 777; g.world.stones = { light: 2 };
+  g.party[0].level = 12;
+  assert.ok(W.newGamePlus(g).ok);
+  assert.equal(g.world.ng, 1); assert.equal(g.party[0].level, 12); assert.equal(g.world.gold, 777); assert.deepEqual(g.world.stones, { light: 2 });
+  assert.ok(!g.world.flags['game.won'] && !g.world.flags['hollow_barrow.dead']);
+  const enc = W.makeEncounter('random', [['goblin_archer', 3]], '03_plains_with_boulders.json');
+  assert.equal(W.foesFor(enc, 0)[0].level, 3); assert.equal(W.foesFor(enc, 1)[0].level, 13);
+  const r = deserialize(serialize(g)); assert.ok(r.ok); assert.equal(r.game.world.ng, 1);
+});

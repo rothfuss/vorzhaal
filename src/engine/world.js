@@ -284,8 +284,24 @@ export function useStone(game, family, memberId, skill) {
   w.stones[family]--; game.party = game.party.map((q) => (q.id === memberId ? g.rec : q));
   return { ok: true };
 }
-export const foesFor = (enc) => enc.foes.map((f, i) => spawnEnemy(f.id, { uid: 'e' + i, level: f.level, relics: enc.relics ?? [] }));
-export const battleUnits = (game, enc) => [...game.party.map((m, i) => ({ ...toUnit(m, { glyph: m.name[0].toUpperCase() }), ...(i === 0 ? { leader: true } : {}) })), ...foesFor(enc)];
+// New Game Plus (task #80): each loop lifts ordinary foes by 10 levels (cap 30) and thickens bosses.
+export const foesFor = (enc, ng = 0) => enc.foes.map((f, i) => {
+  const boss = enc.kind === 'boss';
+  const u = spawnEnemy(f.id, { uid: 'e' + i, level: boss ? f.level : Math.min(30, f.level + 10 * ng), relics: enc.relics ?? [] });
+  if (ng && (boss || u.boss)) { u.hp = u.maxHp = Math.round(u.maxHp * (1 + 0.4 * ng)); u.weaponBase = Math.round(u.weaponBase * (1 + 0.2 * ng)); }
+  return u;
+});
+export const battleUnits = (game, enc) => [...game.party.map((m, i) => ({ ...toUnit(m, { glyph: m.name[0].toUpperCase() }), ...(i === 0 ? { leader: true } : {}) })), ...foesFor(enc, game.world?.ng ?? 0)];
+export const canNewGamePlus = (game) => !!ensureWorld(game).flags['game.won'];
+// Restart the world keeping the party, gear, skills, gold and stones. Story flags, relics and cleared sites reset.
+export function newGamePlus(game) {
+  if (!canNewGamePlus(game)) return { ok: false, reason: 'Finish the game first.' };
+  const old = game.world, w = newWorld((old.seed ?? 1) + 1);
+  w.ng = (old.ng ?? 0) + 1; w.gold = old.gold; w.stones = { ...(old.stones ?? {}) }; w.herbs = old.herbs ?? 0;
+  game.world = w;
+  game.party = game.party.map((m) => ({ ...healRec(m, 'full') }));
+  return { ok: true, ng: w.ng };
+}
 export const encounterGold = (enc) => enc.foes.reduce((a, f) => a + Math.round(2 + f.level * 1.5), 0);
 
 // Called after a won battle. Applies XP (finishBattle), gold, roamer removal and site progress. Returns {game, events}.

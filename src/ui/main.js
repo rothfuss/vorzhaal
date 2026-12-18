@@ -461,6 +461,7 @@ function townMenu(id) {
     if ((game.world.relics?.[k] ?? 0) > 0 && (k === 'tear' ? !m.fallen && (m.wounds ?? []).length : m.fallen)) items.push([`Use ${n} on ${m.name}`, () => { const r = W.useRelic(game, k, m.id); log(r.ok ? `${n} used on ${m.name}.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   }
   if (id === 'hearthmoor' && game.world.flags['ashen.key']) items.push(['Descend the well into the Hollow Deep', () => { const r = W.descend(game); log(r.ok ? 'The five relics fill their sockets. The seal opens.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
+  if (id === 'hearthmoor' && W.canNewGamePlus(game)) items.push([`Begin New Game Plus (loop ${(game.world.ng ?? 0) + 1}): keep your party, the world resets and foes grow stronger`, () => { const r = W.newGamePlus(game); log(r.ok ? `The world turns anew. New Game Plus ${r.ng} begins.` : r.reason); campUi(); autosave(); worldDraw(); $('wmenu').innerHTML = ''; }]);
   if (s.shrine) items.push(['Ascend to Hearthmoor', () => { W.ascend(game); log('You climb back into the daylight.'); worldDraw(); $('wmenu').innerHTML = ''; }]);
   if (s.shipwright && game.world.flags['ship.freed'] && !game.world.flags['ship.repaired']) items.push([`Repair the Dawnrider (${W.SHIP_REPAIR}g)`, () => { const r = W.repairShip(game); log(r.ok ? 'The shipwrights set to work. The Dawnrider is seaworthy!' : r.reason); campUi(); worldDraw(); }]);
   if (W.isDock(id) && game.world.flags['ship.repaired']) {
