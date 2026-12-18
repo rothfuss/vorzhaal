@@ -8,6 +8,7 @@ import { SPELLS, canCast, affected, areaTiles, getSpell } from '../engine/spells
 import { spawnEnemy, BOSSES } from '../engine/bestiary.js';
 import { ABILITIES } from '../engine/spells.js';
 import * as W from '../engine/world.js';
+import * as JR from '../engine/journal.js';
 import * as V from '../engine/inventory.js';
 import * as I from '../engine/items.js';
 import * as R from '../engine/roster.js';
@@ -339,7 +340,7 @@ function campUi() {
 }
 function campStart() {
   game = newGame(PARTY.map((c, i) => newCharacter({ id: 'p' + i, name: c[0].toUpperCase() + c.slice(1), cls: c, seed: 100 + i })));
-  campUi(); load();
+  campUi(); load(); JR.prologue().forEach((l) => log(l));
 }
 $('cnew').onclick = campStart;
 const autosave = () => { try { if (game && store()) saveToStorage(store(), 'auto', game); } catch { /* storage full or blocked: ignore */ } };
@@ -475,6 +476,14 @@ function shopMenu(id) {
 function worldKey(e) {
   if (mode !== 'world' || !game?.world) return;
   if (e.key === 'h' && game?.world) { const towns = W.visitedTowns(game); if (!W.hasWarden(game, 'horn')) return log('You hold no Horn.'); menu([...towns.map((t) => [`Wind to ${W.siteInfo(t).name}`, () => { const r = W.fastTravel(game, t); log(r.ok ? 'The wind carries you.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]), ['Cancel', () => { $('wmenu').innerHTML = ''; }]]); return; }
+  if (e.key === 'j' && game?.world) {
+    const n = JR.nextStep(game), p = JR.progress(game), nt = JR.notes(game);
+    log(`JOURNAL (${p.done}/${p.total}) Next: ${n.text}${n.place ? ` [${n.place}, ${n.regionName}]` : ''}`);
+    for (const q of JR.sideQuests(game).filter((x) => !x.done)) log(`  Side: ${q.text} (${q.town})${q.ready ? ' - ready to turn in' : ''}`);
+    log('  Relics: ' + nt.relics.map((r) => (r.held ? '[x] ' : '[ ] ') + r.name).join(', '));
+    if (nt.stones.length) log('  Stones: ' + nt.stones.join(', '));
+    return;
+  }
   if (e.key === 'c') { const r = W.camp(game); if (!r.ok) return log(r.reason); log(`You make camp and rest.${r.herbs ? ` Foraged ${r.herbs} herb${r.herbs > 1 ? 's' : ''}.` : ''}`); if (r.encounter) { log('Ambushed in the night!'); startEncounter(r.encounter); return; } worldDraw(); return; }
   const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' }[e.key];
   if (!d) return;

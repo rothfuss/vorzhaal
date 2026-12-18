@@ -1,0 +1,36 @@
+{
+ "prologue": [
+  "Aurelis is young by dragon reckoning. Ages ago the Wyrm Sovereign Vorzhaal tried to melt the world into his hoard, and five Wardens bound him beneath the earth.",
+  "The seals have cracked from within. His power has split into five Wyrm Generals, and a cult hunts the last of the Wardens' bloodline: you.",
+  "Beneath Hearthmoor, the Hollow Barrow stirs. Begin there. Gather allies, grow strong, and take the Wardens' relics from the Generals."
+ ],
+ "main": [
+  { "flag": "barrow.cleared", "at": "hollow_barrow", "text": "Clear the Hollow Barrow beneath Hearthmoor." },
+  { "flag": "whisperwood.cleared", "at": "whisperwood", "text": "Search Whisperwood Grove for the source of the unrest." },
+  { "flag": "mossgrave.cleared", "at": "mossgrave", "text": "Clear Mossgrave Mines and take the brass key." },
+  { "flag": "gravelmaw.dead", "at": "gravelmaws_roost", "text": "Defeat Gravelmaw the Rootwyrm and take the Aegis of Roots." },
+  { "flag": "sunken_chapel.cleared", "at": "sunken_chapel", "text": "Cross the Old Bridge and clear the Sunken Chapel." },
+  { "flag": "undercellars.cleared", "at": "fenwick_undercellars", "text": "Uncover the cult's plan under Fenwick." },
+  { "flag": "serpents.cleared", "at": "serpents_reach", "text": "Fight through Serpent's Reach for the lagoon key." },
+  { "flag": "maelthra.dead", "at": "maelthras_lagoon", "text": "Defeat Maelthra the Tidewyrm and take the Tideglass Chalice." },
+  { "flag": "karak_siege.cleared", "at": "karak_siege", "text": "Break the siege of Karak Dun." },
+  { "flag": "magma_caverns.cleared", "at": "magma_caverns", "text": "Descend the Magma Caverns." },
+  { "flag": "ignarax.dead", "at": "ember_spire", "text": "Climb the Ember Spire and defeat Ignarax; take Emberbrand." },
+  { "flag": "elowens_tower.cleared", "at": "elowens_tower", "text": "Reach Elowen's tower in Skyreach." },
+  { "flag": "cairns.cleared", "at": "thunder_cairns", "text": "Cross the Thunder Cairns." },
+  { "flag": "skathrel.dead", "at": "skathrels_perch", "text": "Defeat Skathrel the Stormwyrm and take the Stormcaller's Horn." },
+  { "flag": "cathedral.cleared", "at": "aldrics_cathedral", "text": "Cleanse Aldric's cathedral on the Ashenmoor." },
+  { "flag": "barrows.cleared", "at": "moor_barrows", "text": "Open the Moor Barrows." },
+  { "flag": "nyxiel.dead", "at": "nyxiels_hollow", "text": "Defeat Nyxiel the Wraithwyrm and take the Veilbound Lantern." },
+  { "flag": "harbor.cleared", "at": "drownlight_harbor", "text": "With the Lantern, free the ghost harbor and the Dawnrider." },
+  { "flag": "ship.repaired", "at": "saltmere", "text": "Have the shipwright at Saltmere repair the Dawnrider." },
+  { "flag": "archivist.dead", "at": "star_library", "text": "Sail to Aelindor and defeat the Hollow Archivist." },
+  { "flag": "armory.cleared", "at": "sunken_armory", "text": "Sail to the Black Cays and clear the Sunken Armory." },
+  { "flag": "redtide.dead", "at": "skull_rock_maw", "text": "Defeat Captain Redtide." },
+  { "flag": "frostmaw.dead", "at": "wyrmrest_barrow", "text": "Sail to Hrimgard and defeat Frostmaw." },
+  { "flag": "vael.dead", "at": "cinder_reliquary", "text": "Dive to Thalassar and defeat Archpriest Vael Ashmourn for the Ashen Key." },
+  { "flag": "cindermaw.dead", "at": "ashen_descent", "text": "Return to Hearthmoor, descend the well, and defeat Cindermaw." },
+  { "flag": "lichqueen.dead", "at": "hollow_sea", "text": "Cross the Hollow Sea and defeat the Drowned Lich Queen." },
+  { "flag": "vorzhaal.dead", "at": "vorzhaal_throne", "text": "Conquer Vorzhaal on his throne." }
+ ]
+}
