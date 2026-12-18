@@ -3,6 +3,7 @@
 import { createRng } from './rng.js';
 import { spawnEnemy } from './bestiary.js';
 import { SKILLS } from './skills.js';
+import PROMO from '../data/promotions.json' with { type: 'json' };
 import TRAINERS from '../data/trainers.json' with { type: 'json' };
 import { fieldTry, fieldLevel, bestField } from './field.js';
 import { grantBreakthrough, gainXp, toUnit, finishBattle, useSkillPotion, SKILL_POTION, syncFromBattle, healRec, maxHpOf, partyStatus } from './party.js';
@@ -126,6 +127,35 @@ export function siteEncounter(w, id) {
 }
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
 
+// ---- Class promotion (doc 19): level 15, a hall in the right town, a trial fight, a fee, then one of two paths ----
+export const promotionFee = (rec) => PROMO.feePerLevel * rec.level;
+export const pathsFor = (cls) => Object.entries(PROMO.paths).filter(([, p]) => p.cls === cls).map(([id, p]) => ({ id, ...p }));
+export const hallClasses = (town) => PROMO.halls[town] ?? [];
+export function promotionStatus(game, memberId, town) {
+  const m = game.party.find((q) => q.id === memberId), w = ensureWorld(game);
+  if (!m) return { ok: false, reason: 'no such member' };
+  if (m.promo) return { ok: false, reason: `${m.name} has already become a ${PROMO.paths[m.promo].name}.` };
+  if (!hallClasses(town).includes(m.cls)) return { ok: false, reason: 'No hall for that class here.' };
+  if (m.level < PROMO.level) return { ok: false, reason: `${m.name} must reach level ${PROMO.level}.` };
+  return { ok: true, trialDone: !!w.flags['promoTrial.' + memberId], fee: promotionFee(m) };
+}
+export function startPromotionTrial(game, memberId, town) {
+  const st = promotionStatus(game, memberId, town); if (!st.ok) return st;
+  const m = game.party.find((q) => q.id === memberId), L = Math.max(avgLevel(game), m.level) + 1;
+  return { ok: true, encounter: makeEncounter('trial', PROMO.trialFoes[m.cls].map((f) => [f, L]), MAP.maps['.'], { promoTrial: memberId, canFlee: false }) };
+}
+export function promote(game, memberId, pathId, town) {
+  const st = promotionStatus(game, memberId, town), w = ensureWorld(game);
+  if (!st.ok) return st;
+  const m = game.party.find((q) => q.id === memberId), p = PROMO.paths[pathId];
+  if (!p || p.cls !== m.cls) return { ok: false, reason: 'not a path for this class' };
+  if (!st.trialDone) return { ok: false, reason: 'Pass the promotion trial first.' };
+  if (w.gold < st.fee) return { ok: false, reason: 'not enough gold' };
+  w.gold -= st.fee;
+  game.party = game.party.map((q) => (q.id === memberId ? { ...q, promo: pathId, skills: [...q.skills, p.sig] } : q));
+  return { ok: true, path: p };
+}
+
 // ---- Breakthroughs (doc 29): stones, trainer trials, one stone per region in the shop ----------------------
 export const STONE_PRICE = 1500;
 const addStone = (w, family) => { w.stones = { ...(w.stones ?? {}), [family]: (w.stones?.[family] ?? 0) + 1 }; };
@@ -179,6 +209,7 @@ export function afterBattle(game, enc, state) {
       events.push({ type: 'siteCleared', site: enc.site, gold: s.gold, grant: s.grant });
     } else events.push({ type: 'siteProgress', site: enc.site, step: w.siteStep, of: s.fights.length });
   }
+  if (enc.promoTrial) { w.flags['promoTrial.' + enc.promoTrial] = true; events.push({ type: 'promoTrialWon', member: enc.promoTrial }); }
   if (enc.trial) {
     const tr = TRAINERS.trainers[enc.trial];
     if (tr && !w.flags['trial.' + enc.trial]) { w.flags['trial.' + enc.trial] = true; addStone(w, tr.family); events.push({ type: 'stone', family: tr.family, why: 'trial' }); }

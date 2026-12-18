@@ -1,0 +1,260 @@
+{
+ "level": 15,
+ "feePerLevel": 100,
+ "halls": {
+  "hearthmoor": [
+   "warrior",
+   "paladin"
+  ],
+  "briarwick": [
+   "rogue",
+   "bard"
+  ],
+  "oakenford": [
+   "mage",
+   "spellblade"
+  ],
+  "dawnwatch": [
+   "cleric",
+   "monk"
+  ],
+  "reedhaven": [
+   "ranger",
+   "druid"
+  ]
+ },
+ "trialFoes": {
+  "warrior": [
+   "troll",
+   "dark_knight"
+  ],
+  "rogue": [
+   "dark_knight",
+   "vampire"
+  ],
+  "mage": [
+   "necromancer",
+   "wraith",
+   "lich"
+  ],
+  "cleric": [
+   "wraith",
+   "vampire",
+   "zombie"
+  ],
+  "paladin": [
+   "dark_knight",
+   "vampire"
+  ],
+  "ranger": [
+   "dire_wolf_alpha",
+   "troll",
+   "harpy"
+  ],
+  "bard": [
+   "banshee",
+   "ghost_pirate",
+   "harpy"
+  ],
+  "monk": [
+   "stone_golem",
+   "troll",
+   "gargoyle_sentinel"
+  ],
+  "druid": [
+   "thorn_dryad",
+   "troll",
+   "fire_elemental"
+  ],
+  "spellblade": [
+   "naga_sorceress",
+   "dark_knight",
+   "necromancer"
+  ]
+ },
+ "paths": {
+  "knight": {
+   "cls": "warrior",
+   "name": "Knight",
+   "desc": "Protector: sturdier, blocks more.",
+   "sig": "promo_knight",
+   "bonus": {
+    "hp": 8,
+    "armor": 1
+   }
+  },
+  "berserker": {
+   "cls": "warrior",
+   "name": "Berserker",
+   "desc": "Raging damage dealer, less armor.",
+   "sig": "promo_berserker",
+   "bonus": {
+    "str": 2,
+    "armor": -1
+   }
+  },
+  "assassin": {
+   "cls": "rogue",
+   "name": "Assassin",
+   "desc": "Single-target killer.",
+   "sig": "promo_assassin",
+   "bonus": {
+    "dex": 2
+   }
+  },
+  "swashbuckler": {
+   "cls": "rogue",
+   "name": "Swashbuckler",
+   "desc": "Mobile duelist.",
+   "sig": "promo_swashbuckler",
+   "bonus": {
+    "dex": 1,
+    "hp": 5
+   }
+  },
+  "archmage": {
+   "cls": "mage",
+   "name": "Archmage",
+   "desc": "Control and reach.",
+   "sig": "promo_archmage",
+   "bonus": {
+    "mp": 10
+   }
+  },
+  "warlock": {
+   "cls": "mage",
+   "name": "Warlock",
+   "desc": "Raw damage magic.",
+   "sig": "promo_warlock",
+   "bonus": {
+    "hp": 5
+   }
+  },
+  "priest": {
+   "cls": "cleric",
+   "name": "Priest",
+   "desc": "Master healer.",
+   "sig": "promo_priest",
+   "bonus": {}
+  },
+  "inquisitor": {
+   "cls": "cleric",
+   "name": "Inquisitor",
+   "desc": "Holy warrior.",
+   "sig": "promo_inquisitor",
+   "bonus": {
+    "str": 2
+   }
+  },
+  "templar": {
+   "cls": "paladin",
+   "name": "Templar",
+   "desc": "Defender.",
+   "sig": "promo_templar",
+   "bonus": {
+    "hp": 8,
+    "armor": 2
+   }
+  },
+  "crusader": {
+   "cls": "paladin",
+   "name": "Crusader",
+   "desc": "Holy charge.",
+   "sig": "promo_crusader",
+   "bonus": {
+    "str": 2
+   }
+  },
+  "sharpshooter": {
+   "cls": "ranger",
+   "name": "Sharpshooter",
+   "desc": "Elite archer.",
+   "sig": "promo_sharpshooter",
+   "bonus": {
+    "dex": 2
+   }
+  },
+  "beastmaster": {
+   "cls": "ranger",
+   "name": "Beastmaster",
+   "desc": "Hunter with pack bond.",
+   "sig": "promo_beastmaster",
+   "bonus": {
+    "hp": 5
+   }
+  },
+  "skald": {
+   "cls": "bard",
+   "name": "Skald",
+   "desc": "War songs.",
+   "sig": "promo_skald",
+   "bonus": {
+    "str": 1
+   }
+  },
+  "troubadour": {
+   "cls": "bard",
+   "name": "Troubadour",
+   "desc": "Support and charm.",
+   "sig": "promo_troubadour",
+   "bonus": {
+    "mp": 10
+   }
+  },
+  "iron_fist": {
+   "cls": "monk",
+   "name": "Iron Fist",
+   "desc": "Heavy hitter.",
+   "sig": "promo_iron_fist",
+   "bonus": {
+    "hp": 8
+   }
+  },
+  "wind_dancer": {
+   "cls": "monk",
+   "name": "Wind Dancer",
+   "desc": "Fast and evasive.",
+   "sig": "promo_wind_dancer",
+   "bonus": {
+    "dex": 2
+   }
+  },
+  "archdruid": {
+   "cls": "druid",
+   "name": "Archdruid",
+   "desc": "Terrain mastery.",
+   "sig": "promo_archdruid",
+   "bonus": {
+    "mp": 10
+   }
+  },
+  "shapeshifter": {
+   "cls": "druid",
+   "name": "Shapeshifter",
+   "desc": "Beast fighter.",
+   "sig": "promo_shapeshifter",
+   "bonus": {
+    "str": 2
+   }
+  },
+  "magus": {
+   "cls": "spellblade",
+   "name": "Magus",
+   "desc": "Spell-dominant.",
+   "sig": "promo_magus",
+   "bonus": {
+    "mp": 8
+   }
+  },
+  "runeblade": {
+   "cls": "spellblade",
+   "name": "Runeblade",
+   "desc": "Melee-dominant with imbues.",
+   "sig": "promo_runeblade",
+   "bonus": {
+    "str": 2,
+    "hp": 5
+   }
+  }
+ }
+}

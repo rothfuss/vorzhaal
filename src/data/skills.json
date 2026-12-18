@@ -4730,5 +4730,223 @@
    "statusResist": 5
   },
   "race": true
+ },
+ "promo_knight": {
+  "name": "Bastion",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "racialDr": 5,
+   "shieldBlockPct": 10
+  },
+  "promo": "knight"
+ },
+ "promo_berserker": {
+  "name": "Rage",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "crit": 8,
+   "round1Dmg": 0.15
+  },
+  "promo": "berserker"
+ },
+ "promo_assassin": {
+  "name": "Death Mark",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "crit": 10,
+   "critArmorIgnore": 0.5
+  },
+  "promo": "assassin"
+ },
+ "promo_swashbuckler": {
+  "name": "Riposte Stance",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "evasion": 6,
+   "steps": 1
+  },
+  "promo": "swashbuckler"
+ },
+ "promo_archmage": {
+  "name": "Arcane Command",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "spellRange": 1,
+   "mpPct": 10
+  },
+  "promo": "archmage"
+ },
+ "promo_warlock": {
+  "name": "Blood Pact",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "spellPct": 15
+  },
+  "promo": "warlock"
+ },
+ "promo_priest": {
+  "name": "Beacon",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "healPct": 15,
+   "beaconPct": 25
+  },
+  "promo": "priest"
+ },
+ "promo_inquisitor": {
+  "name": "Zealous Smite",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "evilPct": 20,
+   "racialDr": 3
+  },
+  "promo": "inquisitor"
+ },
+ "promo_templar": {
+  "name": "Consecrated Guard",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "racialDr": 5,
+   "allySpellDr": 0.1
+  },
+  "promo": "templar"
+ },
+ "promo_crusader": {
+  "name": "Zeal",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "round1Dmg": 0.2,
+   "evilPct": 10
+  },
+  "promo": "crusader"
+ },
+ "promo_sharpshooter": {
+  "name": "Steady Aim",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "steadyToHit": 25,
+   "rangedHit": 5
+  },
+  "promo": "sharpshooter"
+ },
+ "promo_beastmaster": {
+  "name": "Pack Bond",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "huntDmg": 20,
+   "hpPct": 8
+  },
+  "promo": "beastmaster"
+ },
+ "promo_skald": {
+  "name": "Battle Hymn",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "racialDr": 4,
+   "songRadius": 1
+  },
+  "promo": "skald"
+ },
+ "promo_troubadour": {
+  "name": "Enchanting Voice",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "statusResist": 15,
+   "songRadius": 1
+  },
+  "promo": "troubadour"
+ },
+ "promo_iron_fist": {
+  "name": "Stone Fist",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "unarmedPct": 50
+  },
+  "promo": "iron_fist"
+ },
+ "promo_wind_dancer": {
+  "name": "Wind Walk",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "steps": 2,
+   "evasion": 5
+  },
+  "promo": "wind_dancer"
+ },
+ "promo_archdruid": {
+  "name": "Grove Command",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "terrainSpell": 0.1,
+   "spellRange": 1
+  },
+  "promo": "archdruid"
+ },
+ "promo_shapeshifter": {
+  "name": "Primal Form",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "hpPct": 15,
+   "thorns": 2
+  },
+  "promo": "shapeshifter"
+ },
+ "promo_magus": {
+  "name": "Spell Weave",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "spellPct": 12,
+   "lowTierMp": 1
+  },
+  "promo": "magus"
+ },
+ "promo_runeblade": {
+  "name": "Runed Edge",
+  "tier": 0,
+  "type": "passive",
+  "class": "promo",
+  "passive": {
+   "imbueBonus": 0.15,
+   "imbueFlat": 2
+  },
+  "promo": "runeblade"
  }
 }

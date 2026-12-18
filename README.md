@@ -46,3 +46,4 @@ Enemy casters, telegraphed abilities, Counterspell/Disrupt, three phased bosses 
 - M18: stub skills and spells made live (docs/71).
 - M19: passives, weapon mastery, field skills, camping, race perks (docs/71).
 - M20: Breakthrough stones, trainer trials, shop stone (docs/72).
+- M21: class promotions (docs/73), decision queue (docs/DECISION-QUEUE.md).

@@ -2,6 +2,7 @@
 // Pure functions over plain JSON records, so a save is just JSON (localStorage or an export file).
 import { SKILLS, formOptions, SKILL_MAX, EVOLVE_AT, pSum } from './skills.js';
 import { SPELLS } from './spells.js';
+import PROMO from '../data/promotions.json' with { type: 'json' };
 import { SIGNATURE, buildCharacter, tierOf } from './characters.js';
 import { applyEquip } from './items.js';
 import COMP from '../data/companions.json' with { type: 'json' };
@@ -96,6 +97,12 @@ export const toUnit = (rec, opts = {}) => {
   const hpB = pSum(u, 'hpPct'), mpB = pSum(u, 'mpPct');
   if (hpB) { u.maxHp = Math.round(u.maxHp * (1 + hpB / 100)); u.hp = u.maxHp; }
   if (mpB && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + mpB / 100)); u.mp = u.maxMp; }
+  const pb = PROMO.paths[rec.promo]?.bonus;
+  if (pb) { // Class promotion (doc 19): attribute growth after promotion, applied as flat bonuses
+    if (pb.hp) { u.maxHp = Math.round(u.maxHp * (1 + pb.hp / 100)); u.hp = u.maxHp; }
+    if (pb.mp && u.maxMp) { u.maxMp = Math.round(u.maxMp * (1 + pb.mp / 100)); u.mp = u.maxMp; }
+    u.str += pb.str ?? 0; u.dex += pb.dex ?? 0; u.armorReduction = Math.max(0, (u.armorReduction ?? 0) + (pb.armor ?? 0));
+  }
   u.bonusApplied = true;
   if (rec.companion && COMP[rec.companion]) { Object.assign(u, structuredClone(COMP[rec.companion].unit ?? {}), rec.upgraded ? structuredClone(COMP[rec.companion].upgradeUnit ?? {}) : {}); u.companion = rec.companion; }
   if (RACE_SKILL[rec.race] && !u.skills.includes(RACE_SKILL[rec.race])) u.skills = [...u.skills, RACE_SKILL[rec.race]];
@@ -225,7 +232,7 @@ export function deserialize(text) {
   for (const m of g.party) {
     if (!m || typeof m.id !== 'string' || !SIGNATURE[m.cls]) return { ok: false, reason: 'bad character' };
     if (!Number.isInteger(m.level) || m.level < 1 || m.level > LEVEL_CAP) return { ok: false, reason: `bad level for ${m.id}` };
-    if (![...(m.skills ?? []), ...(m.revealed ?? [])].every((id) => SKILLS[id]?.class === m.cls)) return { ok: false, reason: `unknown skill on ${m.id}` };
+    if (![...(m.skills ?? []), ...(m.revealed ?? [])].every((id) => SKILLS[id]?.class === m.cls || (SKILLS[id]?.promo && SKILLS[id].promo === m.promo))) return { ok: false, reason: `unknown skill on ${m.id}` };
     if (!(m.sp >= 0)) return { ok: false, reason: `bad SP for ${m.id}` };
     for (const [id, lv] of Object.entries(m.skillLv ?? {})) {
       if (!SKILLS[id] && !SPELLS[id]) return { ok: false, reason: `unknown skill level on ${m.id}` };
