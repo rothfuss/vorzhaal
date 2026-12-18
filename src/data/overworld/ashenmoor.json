@@ -154,12 +154,12 @@
      "w": 2,
      "enemies": [
       "dark_acolyte",
-      "dark_acolyte",
-      "necromancer"
+      "zombie",
+      "zombie"
      ],
      "level": [
       13,
-      14
+      13
      ]
     }
    ]
@@ -234,24 +234,23 @@
     {
      "w": 3,
      "enemies": [
-      "necromancer",
-      "hollow_knight"
+      "hollow_knight",
+      "wraith"
      ],
      "level": [
-      15,
-      15
+      14,
+      14
      ]
     },
     {
      "w": 2,
      "enemies": [
       "moor_hag",
-      "moor_hag",
       "banshee"
      ],
      "level": [
-      15,
-      15
+      14,
+      14
      ]
     }
    ]

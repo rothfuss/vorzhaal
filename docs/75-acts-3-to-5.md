@@ -18,3 +18,6 @@ Cinderholds: 4/6 sim clears (losses were the L6 to L7 grind and Ignarax at party
 
 ## Act 4 result
 Skyreach: 3/5 sim clears from a level-9 start. Skathrel needed a retune (Airborne 99 to 4 rounds, damage 2.2 to 1.1); see decision D4.
+
+## Act 5 result
+Ashenmoor: 4/5 sim clears from a level-12 start. Necromancer pairs (10-40% win) were swapped for acolyte/knight/hag mixes in zones and in the Cathedral and Barrows.
