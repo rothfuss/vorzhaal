@@ -179,19 +179,30 @@ function serpent(g, o) {
   if (o.crest) poly(g, [[46, 20], [54, 6], [62, 20]], o.crest, OUT, 1.8);
 }
 function dragon(g, o) {
-  const c = o.c ?? '#7a4a8a', belly = o.belly ?? lite(c, 0.45), horn = o.horn ?? '#efe6cf';
-  for (const s of [-1, 1]) { poly(g, [[50 + s * 22, 36], [50 + s * 46, 20], [50 + s * 50, 56], [50 + s * 36, 50]], lit(g, 0, 20, 100, 60, dark(c, 0.15)), OUT, 2); }
-  for (const s of [-1, 1]) poly(g, [[50 + s * 14, 26], [50 + s * 30, 6], [50 + s * 40, -6], [50 + s * 24, 14], [50 + s * 12, 32]], horn, OUT, 2);
-  poly(g, [[28, 46], [30, 30], [50, 24], [70, 30], [72, 46], [66, 76], [58, 98], [42, 98], [34, 76]], lit(g, 28, 24, 72, 98, c), OUT, 2.4);
-  poly(g, [[36, 62], [64, 62], [68, 80], [62, 98], [38, 98], [32, 80]], lit(g, 32, 62, 68, 98, lite(c, 0.12)), OUT, 2);
-  for (const s of [-1, 1]) ell(g, 50 + s * 6, 82, 2, 2.8, '#1b120a', null);
-  g.fillStyle = '#f4ecd8'; for (let i = 0; i < 4; i++) { const x = 40 + i * 6.7; g.beginPath(); g.moveTo(x, 94); g.lineTo(x + 3, 94); g.lineTo(x + 1.5, 99); g.fill(); }
-  curve(g, [[38, 93], [50, 96], [62, 93]], '#1b120a', 1.6);
-  for (let i = 0; i < 3; i++) poly(g, [[44 + i * 6, 28 + i * 0], [47 + i * 6, 18], [50 + i * 6, 28]], dark(c, 0.3), OUT, 1.4);
-  for (const s of [-1, 1]) { ell(g, 50 + s * 11, 46, 6.5, 5, o.eye ?? '#ffcf3a', OUT, 1.6); ell(g, 50 + s * 11, 46, 1.6, 4.4, '#111', null); }
-  for (const s of [-1, 1]) curve(g, [[50 + s * 20, 40], [50 + s * 6, 42]], dark(c, 0.6), 3);
-  if (o.breath) { glow(g, 50, 92, 22, o.breath); }
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) ell(g, 50 + s * (8 + i * 4), 60 + i * 0, 2, 2, lite(c, 0.4), null);
+  const c = o.c ?? '#7a4a8a', belly = o.belly ?? lite(c, 0.45), horn = o.horn ?? '#efe6cf', eye = o.eye ?? '#ffcf3a';
+  // wings spread wide behind the head (scalloped bat wings)
+  for (const s of [-1, 1]) {
+    poly(g, [[50 + s * 22, 52], [50 + s * 48, 6], [50 + s * 46, 34], [50 + s * 50, 44], [50 + s * 44, 58], [50 + s * 48, 74], [50 + s * 34, 70], [50 + s * 24, 78]], lit(g, 0, 6, 100, 80, dark(c, 0.2)), OUT, 2);
+    g.strokeStyle = dark(c, 0.55); g.lineWidth = 1.4; for (const [x, y] of [[48, 34], [47, 58], [40, 72]]) { g.beginPath(); g.moveTo(50 + s * 24, 54); g.lineTo(50 + s * x, y); g.stroke(); }
+  }
+  // curved horns sweeping back
+  for (const s of [-1, 1]) poly(g, [[50 + s * 12, 34], [50 + s * 24, 20], [50 + s * 30, 6], [50 + s * 40, -2], [50 + s * 36, 14], [50 + s * 30, 30], [50 + s * 20, 42]], horn, OUT, 2);
+  // wide angular head (wedge): broad brow, cheek spikes, short blunt muzzle
+  poly(g, [[50, 24], [66, 30], [78, 46], [84, 58], [74, 62], [70, 78], [60, 92], [50, 96], [40, 92], [30, 78], [26, 62], [16, 58], [22, 46], [34, 30]], lit(g, 16, 24, 84, 96, c), OUT, 2.6);
+  for (let i = 0; i < 3; i++) poly(g, [[43 + i * 7, 30], [46 + i * 7, 16 - (i === 1 ? 4 : 0)], [49 + i * 7, 30]], dark(c, 0.3), OUT, 1.4);
+  // muzzle plate, nostrils, mouth, fangs
+  poly(g, [[38, 66], [62, 66], [64, 80], [58, 92], [42, 92], [36, 80]], lit(g, 36, 66, 64, 92, lite(c, 0.14)), OUT, 1.8);
+  for (const s of [-1, 1]) { ell(g, 50 + s * 6, 76, 2.4, 3, '#1b120a', null); poly(g, [[50 + s * 9, 86], [50 + s * 11, 96], [50 + s * 6, 88]], '#f4ecd8', OUT, 1.2); }
+  curve(g, [[40, 88], [50, 91], [60, 88]], '#1b120a', 1.8);
+  // slanted glowing eyes under heavy brow ridges
+  for (const s of [-1, 1]) {
+    poly(g, [[50 + s * 6, 46], [50 + s * 14, 40], [50 + s * 27, 46], [50 + s * 24, 52], [50 + s * 10, 52]], '#0000', null);
+    poly(g, [[50 + s * 7, 50], [50 + s * 17, 43], [50 + s * 26, 47], [50 + s * 17, 53]], eye, OUT, 1.6);
+    ell(g, 50 + s * 18, 48, 1.5, 3.6, '#111', null);
+    curve(g, [[50 + s * 4, 40], [50 + s * 16, 40], [50 + s * 29, 50]], dark(c, 0.6), 4);
+    poly(g, [[50 + s * 26, 56], [50 + s * 34, 60], [50 + s * 26, 66]], dark(c, 0.25), OUT, 1.4);
+  }
+  if (o.breath) glow(g, 50, 94, 22, o.breath);
 }
 function elemental(g, o) {
   const c = o.c ?? '#ff7a2a', k = o.kind ?? 'fire';
