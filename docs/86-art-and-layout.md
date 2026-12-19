@@ -12,3 +12,4 @@
 - Dragon heads redrawn with a body-coloured muzzle and teeth.
 - Fixed a crash in the status line when the Attack button was pressed.
 - Attack lunges, arrow shots, spell orbs with trails and impact rings (coloured by element); damage numbers and flashes now land when the projectile does. `window.__vz()` exposes battle state for browser tests.
+- Area visuals by spell shape: burst blast, self-area nova, line/cone beam, chain-lightning bolts, and persistent animated ground flames for fire walls and embers.
