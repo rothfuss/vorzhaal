@@ -28,6 +28,7 @@ const FALLBACK_FOE = { brute: 'orc_warrior', caster: 'dark_acolyte', archer: 'go
 export const avatarKeyOf = (u) => u.side === 'party' ? heroKey(u.cls ?? 'warrior', u.name) : (MONSTERS[u.template] ? u.template : FALLBACK_FOE[u.ai] ?? 'orc_warrior');
 let mode = 'battle', enc = null;
 let state, seed = 1, hover = null, pending = null, level = 5, timer = null;
+window.__vz = () => state;
 const $ = (id) => document.getElementById(id);
 
 const PARTY = ['warrior', 'rogue', 'cleric', 'mage', 'ranger', 'paladin'];
@@ -276,20 +277,37 @@ function refresh() {
 const fxList = [], flash = {}, disp = {};
 let fxRaf = 0;
 const fxNow = () => performance.now();
-function fxNum(id, text, color, big) { const u = state.units[id]; if (u) fxList.push({ id, x: u.x, y: u.y, text, color, big, t0: fxNow() + fxList.filter((f) => f.id === id && fxNow() - f.t0 < 300).length * 220 }); fxKick(); }
+function fxNum(id, text, color, big, delay = 0) { const u = state.units[id]; if (u) fxList.push({ id, x: u.x, y: u.y, text, color, big, t0: fxNow() + delay + fxList.filter((f) => f.id === id && fxNow() - f.t0 < 300).length * 220 }); fxKick(); }
+const ELCOL = { fire: '#ff8a3a', ice: '#9adfff', frost: '#9adfff', lightning: '#ffe86a', shock: '#ffe86a', holy: '#fff3b0', radiant: '#fff3b0', dark: '#a070d0', shadow: '#a070d0', necrotic: '#8fd08f', poison: '#9adf5a', nature: '#7fd07f', arcane: '#d29aff', physical: '#f1e4c8' };
+const fxProj = [], lunge = {};
 function fxEvents(evs) {
+  let caster = null;
   for (const e of evs) {
-    if (e.type === 'attackHit' || e.type === 'spellHit') { if (e.damage > 0) { fxNum(e.target, `${e.damage}${e.crit ? '!' : ''}`, e.crit ? '#ffd24a' : e.friendly ? '#ff9ad0' : '#ff6a5a', e.crit); } else if (e.damage === 0) fxNum(e.target, '0', '#ccc'); flash[e.target] = fxNow(); }
-    else if (e.type === 'attackMiss') fxNum(e.target, 'Miss', '#d8d0b8');
+    const now = fxNow();
+    if (e.type === 'spellCast' || e.type === 'castResolved') caster = state.units[e.unit] ?? caster;
+    if (e.type === 'attackHit' || e.type === 'attackMiss') {
+      const a = state.units[e.unit], t = state.units[e.target]; let delay = 0;
+      if (a && t) { const dist = Math.abs(a.x - t.x) + Math.abs(a.y - t.y); if (dist > 1) { delay = 60 + dist * 35; fxProj.push({ ax: a.x, ay: a.y, tx: t.x, ty: t.y, t0: now, dur: delay, col: '#f1e4c8', kind: 'arrow' }); } else { delay = 110; lunge[a.id] = { dx: Math.sign(t.x - a.x), dy: Math.sign(t.y - a.y), t0: now }; } }
+      e._d = delay;
+    }
+    if (e.type === 'spellHit' && e.target) {
+      const t = state.units[e.target], col = ELCOL[e.element] ?? '#d29aff'; let delay = 0;
+      if (t) { if (caster && caster.id !== t.id && (caster.x !== t.x || caster.y !== t.y)) { const dist = Math.abs(caster.x - t.x) + Math.abs(caster.y - t.y); delay = 80 + dist * 40; fxProj.push({ ax: caster.x, ay: caster.y, tx: t.x, ty: t.y, t0: now, dur: delay, col, kind: 'orb' }); } fxProj.push({ ax: t.x, ay: t.y, tx: t.x, ty: t.y, t0: now + delay, dur: 420, col, kind: 'ring' }); }
+      e._d = delay;
+    }
+    const d = e._d ?? 0;
+    if (e.type === 'attackHit' || e.type === 'spellHit') { if (e.damage > 0) { fxNum(e.target, `${e.damage}${e.crit ? '!' : ''}`, e.crit ? '#ffd24a' : e.friendly ? '#ff9ad0' : '#ff6a5a', e.crit, d); } else if (e.damage === 0) fxNum(e.target, '0', '#ccc', false, d); flash[e.target] = now + d; }
+    else if (e.type === 'attackMiss') fxNum(e.target, 'Miss', '#d8d0b8', false, d);
     else if (e.type === 'evaded') fxNum(e.unit, 'Dodge', '#d8d0b8');
     else if (e.type === 'negated') fxNum(e.unit, 'Negated', '#9ad0ff');
-    else if (e.type === 'heal' && e.amount > 0) { fxNum(e.target, `+${e.amount}`, '#6fe08a'); flash[e.target] = -fxNow(); }
-    else if (e.type === 'dot') { fxNum(e.unit, `${e.damage}`, e.kind === 'poison' ? '#9adf5a' : '#ff9a3a'); flash[e.unit] = fxNow(); }
-    else if (e.type === 'unitDowned') flash[e.unit] = fxNow();
+    else if (e.type === 'heal' && e.amount > 0) { fxNum(e.target, `+${e.amount}`, '#6fe08a'); flash[e.target] = -now; if (caster && caster.id !== e.target) fxProj.push({ ax: caster.x, ay: caster.y, tx: state.units[e.target].x, ty: state.units[e.target].y, t0: now, dur: 200, col: '#7dff9a', kind: 'orb' }); }
+    else if (e.type === 'dot') { fxNum(e.unit, `${e.damage}`, e.kind === 'poison' ? '#9adf5a' : '#ff9a3a'); flash[e.unit] = now; }
+    else if (e.type === 'unitDowned') flash[e.unit] = now + (e._d ?? 120);
   }
+  fxKick();
 }
 function fxKick() { if (!fxRaf) fxRaf = requestAnimationFrame(fxTick); }
-function fxTick() { fxRaf = 0; const t = fxNow(); for (let i = fxList.length - 1; i >= 0; i--) if (t - fxList[i].t0 > 1100) fxList.splice(i, 1); for (const k in flash) if (t - Math.abs(flash[k]) > 380) delete flash[k]; draw(); if (fxList.length || Object.keys(flash).length || fxMoving) fxKick(); }
+function fxTick() { fxRaf = 0; const t = fxNow(); for (let i = fxList.length - 1; i >= 0; i--) if (t - fxList[i].t0 > 1100) fxList.splice(i, 1); for (const k in flash) if (t - Math.abs(flash[k]) > 380) delete flash[k]; for (let i = fxProj.length - 1; i >= 0; i--) if (t - fxProj[i].t0 > fxProj[i].dur + 40) fxProj.splice(i, 1); for (const k in lunge) if (t - lunge[k].t0 > 260) delete lunge[k]; draw(); if (fxList.length || fxProj.length || Object.keys(flash).length || Object.keys(lunge).length || fxMoving) fxKick(); }
 let fxMoving = false;
 function dpos(x) {
   const d = disp[x.id] ?? (disp[x.id] = { x: x.x, y: x.y });
@@ -344,10 +362,11 @@ function draw() {
   if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(hover.x * TILE + 1, hover.y * TILE + 1, TILE - 2, TILE - 2); ctx.lineWidth = 1; }
   Object.values(state.units).filter((x) => !x.down).forEach((x) => {
     const d = dpos(x), fl = flash[x.id], age = fl ? fxNow() - Math.abs(fl) : 999;
-    const sh = fl > 0 && age < 280 ? Math.sin(age * 0.09) * 4 * (1 - age / 280) : 0;
-    const cx = d.x * TILE + 24 + sh, cy = d.y * TILE + 22, act = x.id === state.active;
+    const sh = fl > 0 && age >= 0 && age < 280 ? Math.sin(age * 0.09) * 4 * (1 - age / 280) : 0;
+    const lg = lunge[x.id], la = lg ? (fxNow() - lg.t0) / 240 : 2, lk = la >= 0 && la < 1 ? Math.sin(la * Math.PI) * 14 : 0;
+    const cx = d.x * TILE + 24 + sh + (lg ? lg.dx * lk : 0), cy = d.y * TILE + 22 + (lg ? lg.dy * lk : 0), act = x.id === state.active;
     drawToken(ctx, avatarKeyOf(x), cx, cy, act ? 40 : 38, { side: x.side, active: act });
-    if (fl && age < 320) { ctx.save(); ctx.globalAlpha = 0.65 * (1 - age / 320); ctx.fillStyle = fl > 0 ? '#ffffff' : '#7dff9a'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill(); ctx.restore(); }
+    if (fl && age >= 0 && age < 320) { ctx.save(); ctx.globalAlpha = 0.65 * (1 - age / 320); ctx.fillStyle = fl > 0 ? '#ffffff' : '#7dff9a'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill(); ctx.restore(); }
     const w = 36, f = Math.max(0, x.hp / x.maxHp);
     ctx.fillStyle = '#1b120a'; ctx.fillRect(cx - w / 2 - 1, cy + 20, w + 2, 6);
     ctx.fillStyle = f > 0.5 ? '#5bb85b' : f > 0.25 ? '#d9a441' : '#d9483a'; ctx.fillRect(cx - w / 2, cy + 21, w * f, 4);
@@ -355,6 +374,15 @@ function draw() {
     if (x.statuses.length) { ctx.font = '9px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff3c0'; ctx.strokeStyle = '#1b120a'; ctx.lineWidth = 3; const t = x.statuses.map((q) => q.id.slice(0, 4)).join(' '); ctx.strokeText(t, cx, cy - 20); ctx.fillText(t, cx, cy - 20); ctx.lineWidth = 1; }
   });
   const tn = fxNow();
+  for (const q of fxProj) {
+    const a = tn - q.t0; if (a < 0) continue; const k = Math.min(1, a / q.dur);
+    ctx.save(); ctx.fillStyle = q.col; ctx.strokeStyle = q.col;
+    if (q.kind === 'ring') { const r = 8 + k * 30; ctx.globalAlpha = 1 - k; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.arc(q.tx * TILE + 24, q.ty * TILE + 24, r, 0, 7); ctx.stroke(); ctx.globalAlpha = 0.35 * (1 - k); ctx.fill(); }
+    else { const x = (q.ax + (q.tx - q.ax) * k) * TILE + 24, y = (q.ay + (q.ty - q.ay) * k) * TILE + 24;
+      if (q.kind === 'arrow') { const ang = Math.atan2(q.ty - q.ay, q.tx - q.ax); ctx.translate(x, y); ctx.rotate(ang); ctx.lineWidth = 3; ctx.strokeStyle = '#1b120a'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke(); ctx.strokeStyle = q.col; ctx.lineWidth = 1.6; ctx.stroke(); }
+      else { for (let i = 3; i >= 0; i--) { ctx.globalAlpha = 0.25 + 0.2 * (3 - i); const kk = Math.max(0, k - i * 0.05); ctx.beginPath(); ctx.arc((q.ax + (q.tx - q.ax) * kk) * TILE + 24, (q.ay + (q.ty - q.ay) * kk) * TILE + 24, 9 - i * 1.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); } }
+    ctx.restore();
+  }
   for (const f of fxList) {
     const a = tn - f.t0; if (a < 0 || a > 1100) continue;
     const k = a / 1100, cx = f.x * TILE + 24, cy = f.y * TILE + 4 - 30 * Math.min(1, k * 1.6);
