@@ -27,6 +27,8 @@ const avImg = (key, px = 48) => { const k = key + px; if (!imgs.has(k)) imgs.set
 const FALLBACK_FOE = { brute: 'orc_warrior', caster: 'dark_acolyte', archer: 'goblin_archer', skirmisher: 'wolf', swarm: 'giant_rat', boss: 'gravelmaw' };
 export const avatarKeyOf = (u) => u.side === 'party' ? heroKey(u.cls ?? 'warrior', u.name) : (MONSTERS[u.template] ? u.template : FALLBACK_FOE[u.ai] ?? 'orc_warrior');
 let mode = 'battle', enc = null;
+const setMode = (v) => { mode = v; document.body.dataset.mode = v; };
+document.body.dataset.mode = 'battle';
 let state, seed = 1, hover = null, pending = null, level = 5, timer = null;
 window.__vz = () => state;
 const $ = (id) => document.getElementById(id);
@@ -257,8 +259,8 @@ function unitCard(x, big) {
 function partyPanel() {
   const all = Object.values(state.units), act = state.units[state.active];
   $('active').innerHTML = unitCard(act, true);
-  $('party').innerHTML = `<div style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'party').map((x) => unitCard(x, false)).join('')}</div>` +
-    (all.some((x) => x.side === 'enemy' && !x.down) ? `<h4>Foes</h4><div style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'enemy' && !x.down).map((x) => unitCard(x, false)).join('')}</div>` : '');
+  $('party').innerHTML = `<div class="plist" style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'party').map((x) => unitCard(x, false)).join('')}</div>` +
+    (all.some((x) => x.side === 'enemy' && !x.down) ? `<h4>Foes</h4><div class="flist" style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'enemy' && !x.down).map((x) => unitCard(x, false)).join('')}</div>` : '');
 }
 
 function refresh() {
@@ -542,10 +544,10 @@ function menu(items, head) {
   for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
   if (!game) { campStart().then(enterWorld); return; }
-  W.ensureWorld(game); mode = 'world'; enc = null; $('wmenu').innerHTML = ''; $('status').textContent = 'Overworld. Walk with the arrow keys.'; worldDraw();
+  W.ensureWorld(game); setMode('world'); enc = null; $('wmenu').innerHTML = ''; $('status').textContent = 'Overworld. Walk with the arrow keys.'; worldDraw();
 }
 async function startEncounter(e) {
-  enc = e; mode = 'battle';
+  enc = e; setMode('battle');
   const mapDoc = await (await fetch('src/data/maps/' + e.map)).json();
   biome = biomeOf(e.map);
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
@@ -660,6 +662,9 @@ start().then(campUi);
   $('tcont').onclick = async () => { hide(); $('cload').click(); await new Promise((r) => setTimeout(r, 300)); if (game) enterWorld(); };
   $('tbox2').onclick = hide;
 }
-document.querySelectorAll('#dpad button').forEach((b) => { b.onclick = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: b.dataset.k })); });
+document.querySelectorAll('#dpad button, #wact button[data-k]').forEach((b) => { b.onclick = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: b.dataset.k })); });
 
 { const b = document.createElement('button'); b.id = 'mute'; b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; b.onclick = () => { setMuted(!isMuted()); b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx('ui'); }; $('topbar').append(b); }
+
+$('mobmenu').onclick = $('mobmenu2').onclick = () => { document.body.classList.add('sheet'); $('camp').open = true; };
+$('camp').addEventListener('toggle', () => { if (!$('camp').open) document.body.classList.remove('sheet'); });

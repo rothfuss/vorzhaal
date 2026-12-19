@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Vorzhaal</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vorzhaal</title>
 <style>
 :root{--bg:#2b2118;--panel:#3a2c1e;--card:#4a3825;--ink:#f1e4c8;--dim:#b9a47c;--accent:#d9a441;--line:#7a5c33;--ink2:#2b1b08;--p:#3e6a8a;--e:#8a3e32;--hp:#b5473a;--mp:#4a78b5;--head:Georgia,"Palatino Linotype",serif}
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ button b{font:600 14px var(--head)}button small{font-size:10.5px;color:var(--dim
 #wmenu .mhead{display:flex;gap:12px;align-items:center;padding:4px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:2px}#wmenu .mhead img{border-radius:50%;border:2px solid var(--accent);flex:none}#wmenu .mhead b{font-size:17px;color:var(--accent);letter-spacing:1px}#wmenu .mhead p{margin:3px 0 0;font-size:12px;color:#d8c9a6;line-height:1.35}
 #wmenu button{width:100%;text-align:left;padding:7px 12px;font-size:14px}
 #world{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#dpad{display:none;width:100%;text-align:center}#dpad button{min-width:54px;min-height:44px}
+#dpad{display:none;width:100%;text-align:center}#wact{display:none}#mobmenu{display:none}#dpad button{min-width:54px;min-height:44px}
 details.panel{background:#33261a;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 #cinfo{font-size:12px;margin:6px 0;color:var(--dim)}
@@ -59,20 +59,77 @@ details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.1
 #tnote{font-size:12px}
 #howto{margin:10px 16px;max-width:900px;color:var(--dim)}
 #howto summary{cursor:pointer;color:var(--accent)}
-@media (max-width:900px){#app{height:auto;display:block}#topbar{flex-wrap:wrap;padding:8px 12px;height:auto;gap:8px}#bar{margin-left:0;flex-wrap:wrap}#main{display:block}#stage{padding:8px}canvas#c{width:100%;max-height:none}#side{border-left:0;border-top:2px solid var(--line)}#cmd{display:block;padding:10px}#log{margin-top:8px}#dpad{display:block}#wmenu{position:fixed;bottom:10px;max-height:60vh}}
+@media (max-width:900px){
+ html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+ body{overscroll-behavior:none}
+ button,select{touch-action:manipulation;min-height:40px}
+ #app{height:100dvh;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"top" "stage" "party" "world" "cmd";padding-bottom:env(safe-area-inset-bottom)}
+ #main,#side{display:contents}
+ #topbar{grid-area:top;height:auto;padding:3px 8px;gap:4px 6px;flex-wrap:wrap;min-width:0}
+ .logo{font-size:13px;letter-spacing:.1em;order:1}
+ #status{font-size:11px;order:9;flex:1 1 100%;line-height:1.2}
+ #bar{margin-left:0;padding-top:4px;overflow-x:auto;flex:1 1 0;min-width:0;scrollbar-width:none;gap:4px;order:2}
+ #bar::-webkit-scrollbar{display:none}
+ .chip{width:26px;height:26px;border-width:1.5px}
+ #topbar button{min-height:28px;padding:1px 7px;font-size:12px;order:3;flex:none}
+ #app{--cs:min(100vw,calc(100dvh - 350px))}
+ #stage{grid-area:stage;padding:0;background:#14100b;height:var(--cs);min-height:0;overflow:hidden}
+ canvas#c{width:var(--cs);height:var(--cs);max-width:100vw;max-height:none;border-width:3px;aspect-ratio:auto}
+ #side h4,#active,#side>details.panel{display:none}
+ #party{grid-area:party;display:flex;gap:6px;overflow-x:auto;padding:5px 6px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+ #party .plist{display:flex!important;flex-direction:row!important;gap:6px}#party .flist,#party h4{display:none!important}
+ #party .card.sm{flex:none;width:76px;padding:3px 4px}
+ #party .card.sm .row{flex-direction:column;gap:2px;text-align:center}
+ #party .card.sm .av{width:30px;height:30px}
+ #party .card.sm .nm{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px}#party .card.sm .nm .sub{display:none}
+ #party .card.sm .lab,#party .card.sm .stat{display:none}
+ #party .card.sm .bar{margin-top:2px;height:6px}
+ #world{grid-area:world;display:none;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line)}
+ #mobmenu{display:inline-block}
+ body[data-mode=world] #world{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+ #cworld{display:none}#wgold{grid-column:1/-1;font-size:11px;color:var(--dim);order:9}
+ #dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;width:auto}
+ #dpad br{display:none}
+ #dpad button{min-width:0;min-height:0;padding:0;font-size:18px}
+ #dpad button[data-k=ArrowUp]{grid-column:2;grid-row:1}#dpad button[data-k=ArrowLeft]{grid-column:1;grid-row:2}#dpad button[data-k=ArrowDown]{grid-column:2;grid-row:2}#dpad button[data-k=ArrowRight]{grid-column:3;grid-row:2}
+ #dpad button[data-k=c],#dpad button[data-k=j],#dpad button[data-k=h]{position:static;font-size:13px}
+ #dpad .acts{display:none}
+ #wact{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wact button{min-height:44px;font-size:13px}
+ #cmd{grid-area:cmd;display:flex;flex-direction:column;padding:6px 8px;overflow-y:auto;min-height:0;border-top:1px solid var(--line)}
+ #cmdl{gap:5px}
+ #skills,#spells{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;padding-bottom:2px}
+ #skills button,#spells button{flex:none;min-width:92px;min-height:46px;padding:4px 9px}
+ body[data-mode=world] #skills,body[data-mode=world] #ctl{display:none}
+ #ctl{gap:6px;flex-wrap:nowrap}#ctl label{display:none}#ctl button{flex:1}
+ #log{height:auto;flex:1 1 64px;min-height:56px;margin-top:5px;font-size:12px;padding:5px 8px}
+ #wmenu{position:fixed;left:8px;right:8px;bottom:8px;top:auto;transform:none;width:auto;max-height:68dvh}
+ #howto{display:none}
+ #title #tbox{max-width:92vw;padding:20px}
+ body.sheet #side>details.panel{display:block;position:fixed;inset:0;z-index:30;overflow:auto;border-radius:0;padding:14px;background:var(--panel)}
+ body.sheet #side>details.panel:not(#camp){display:none}
+ body.sheet #camp>summary{font-size:15px;padding-bottom:8px}
+ body.sheet #camp>summary::after{content:"  \2715  close";color:var(--accent)}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+ #app{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"top top" "stage party" "stage world" "stage cmd"}
+ #app{--cs:min(calc(100dvh - 44px),62vw)}
+ #party{flex-wrap:wrap}#party .plist{flex-wrap:wrap}
+ #log{min-height:36px}
+ body[data-mode=world] #world{grid-template-columns:auto 1fr}
+}
 </style></head>
 <body>
 <div id="title"><div id="tbox"><h1>VORZHAAL</h1><p>A party RPG of the old school.<br>Six heroes. One sealed deep. Five wardens' relics.</p>
  <button id="tnew">New Game</button><button id="tcont">Continue</button><button id="tbox2">Battle Sandbox</button><p id="tnote"></p></div></div>
 <div id="app">
- <header id="topbar"><div class="logo">VORZHAAL</div><div id="status"></div><div id="bar"></div></header>
+ <header id="topbar"><div class="logo">VORZHAAL</div><div id="status"></div><div id="bar"></div><button id="mobmenu">&#9776;</button></header>
  <div id="main">
   <section id="stage"><canvas id="c" width="528" height="528"></canvas><div id="wmenu"></div></section>
   <aside id="side">
    <h4>Active hero</h4><div id="active"></div>
    <h4>Party</h4><div id="party"></div>
    <div id="world"><button id="cworld">Explore overworld</button><span id="wgold"></span>
-    <div id="dpad"><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button><br><button data-k="c">Camp</button><button data-k="j">Journal</button><button data-k="h">Horn</button></div></div>
+    <div id="dpad"><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button><br><span class="acts"></span></div><div id="wact"><button data-k="c">Camp</button><button data-k="j">Journal</button><button data-k="h">Horn</button><button id="mobmenu2">Menu</button></div></div>
    <details class="panel" id="camp"><summary>Campaign &amp; party management</summary>
     <div style="margin-top:8px"><button id="cnew">New</button> <button id="csave">Save</button> <button id="cload">Load</button> <button id="cexp">Export</button> <button id="cimp">Import</button></div>
     <input type="file" id="cfile" accept="application/json" style="display:none"><div id="cinfo"></div>
