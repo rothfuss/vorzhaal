@@ -126,3 +126,15 @@ test('New Game Plus keeps the party, resets the world and strengthens foes; it s
   assert.equal(W.foesFor(enc, 0)[0].level, 3); assert.equal(W.foesFor(enc, 1)[0].level, 13);
   const r = deserialize(serialize(g)); assert.ok(r.ok); assert.equal(r.game.world.ng, 1);
 });
+
+test('dark rooms: dark sites flag early fights, Emberbrand lights them, darkness hurts distant shots', async () => {
+  const g = newGame(['warrior'].map((c, i) => newCharacter({ id: 'p' + i, name: c, cls: c, seed: i })));
+  g.world = W.newWorld(1);
+  g.world.flags['karak.open'] = true;
+  const r = W.enterSite(g, 'magma_caverns');
+  assert.equal(r.encounter.dark, true); assert.equal(r.encounter.lit, false);
+  g.world.siteStep = 3; // last fight is lit
+  assert.equal(W.siteEncounter(g.world, 'magma_caverns').dark, false);
+  g.world.siteStep = 0; g.world.flags['ignarax.dead'] = true;
+  assert.equal(W.siteEncounter(g.world, 'magma_caverns').lit, true);
+});

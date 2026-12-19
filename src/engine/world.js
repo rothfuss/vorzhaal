@@ -142,7 +142,7 @@ export function enterSite(game, id) {
 }
 export function siteEncounter(w, id) {
   const s = SITES[id], f = s.fights[w.siteStep];
-  return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length, relics: f.boss ? Object.keys(WARDEN).filter((k) => w.flags[WARDEN[k].flag]) : [] }) : null;
+  return f ? makeEncounter(f.boss ? 'boss' : 'site', f.enemies.map((e) => [e, f.level]), s.map, { site: id, step: w.siteStep, of: s.fights.length, relics: f.boss ? Object.keys(WARDEN).filter((k) => w.flags[WARDEN[k].flag]) : [], dark: !!s.dark && w.siteStep < s.fights.length - 1, lit: !!w.flags[WARDEN.emberbrand.flag] }) : null;
 }
 export function leaveSite(game) { const w = ensureWorld(game); w.site = null; w.siteStep = 0; }
 

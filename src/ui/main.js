@@ -380,8 +380,9 @@ function draw() {
     ctx.fillStyle = ctx.strokeStyle; ctx.font = '12px monospace'; ctx.fillText('*', c.x * TILE + 40, c.y * TILE + 12); ctx.lineWidth = 1;
   }
   Object.values(state.units).filter((x) => x.down).forEach((x) => { const d = dpos(x); drawToken(ctx, avatarKeyOf(x), d.x * TILE + 24, d.y * TILE + 24, 34, { side: x.side, down: true }); ctx.fillStyle = '#e8e0d0'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2715', d.x * TILE + 24, d.y * TILE + 24); });
+  const seen = (x) => !state.dark || x.side === 'party' || Object.values(state.units).some((p) => p.side === 'party' && !p.down && Math.abs(p.x - x.x) + Math.abs(p.y - x.y) <= 3);
   if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(hover.x * TILE + 1, hover.y * TILE + 1, TILE - 2, TILE - 2); ctx.lineWidth = 1; }
-  Object.values(state.units).filter((x) => !x.down).forEach((x) => {
+  Object.values(state.units).filter((x) => !x.down && seen(x)).forEach((x) => {
     const d = dpos(x), fl = flash[x.id], age = fl ? fxNow() - Math.abs(fl) : 999;
     const sh = fl > 0 && age >= 0 && age < 280 ? Math.sin(age * 0.09) * 4 * (1 - age / 280) : 0;
     const lg = lunge[x.id], la = lg ? (fxNow() - lg.t0) / 240 : 2, lk = la >= 0 && la < 1 ? Math.sin(la * Math.PI) * 14 : 0;
@@ -394,6 +395,11 @@ function draw() {
     if (x.maxMp && x.side === 'party') { ctx.fillStyle = '#4a78b5'; ctx.fillRect(cx - w / 2, cy + 25, w * (x.mp / x.maxMp), 2); }
     if (x.statuses.length) { ctx.font = '9px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff3c0'; ctx.strokeStyle = '#1b120a'; ctx.lineWidth = 3; const t = x.statuses.map((q) => q.id.slice(0, 4)).join(' '); ctx.strokeText(t, cx, cy - 20); ctx.fillText(t, cx, cy - 20); ctx.lineWidth = 1; }
   });
+  if (state.dark) {
+    const lights = Object.values(state.units).filter((p) => p.side === 'party' && !p.down);
+    ctx.fillStyle = 'rgba(6,4,14,0.78)';
+    for (let y = 0; y < g.rows.length; y++) for (let x = 0; x < g.rows[0].length; x++) { const m = Math.min(...lights.map((p) => Math.abs(p.x - x) + Math.abs(p.y - y))); if (m > 3) ctx.fillRect(x * TILE, y * TILE, TILE, TILE); else if (m === 3) { ctx.fillStyle = 'rgba(6,4,14,0.4)'; ctx.fillRect(x * TILE, y * TILE, TILE, TILE); ctx.fillStyle = 'rgba(6,4,14,0.78)'; } }
+  }
   const tn = fxNow();
   for (const q of fxProj) {
     const a = tn - q.t0; if (a < 0) continue; const k = Math.min(1, a / q.dur);
@@ -542,7 +548,9 @@ async function startEncounter(e) {
   const mapDoc = await (await fetch('src/data/maps/' + e.map)).json();
   biome = biomeOf(e.map);
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
+  if (e.dark && !e.lit) state.dark = true;
   pending = null; $('log').textContent = '';
+  if (e.dark) log(e.lit ? 'Emberbrand blazes at your side and lights the whole chamber.' : 'The chamber is pitch dark. You see only a few tiles; foes beyond are hidden and hard to hit.');
   log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`); hint('battle'); if (e.sea) hint('sea');
   menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc, state); log(r.ok ? 'You slip away.' + (Object.values(state.units).some((u) => u.side === 'party' && u.down) ? ' Downed allies are left behind and become Fallen.' : '') : r.reason); if (r.ok) { clearTimeout(timer); enc = null; campUi(); enterWorld(); } }]] : []);
   refresh(); scheduleEnemy();
@@ -574,7 +582,7 @@ function townMenu(id) {
   if (s.shrine) items.push(['Ascend to Hearthmoor', () => { W.ascend(game); log('You climb back into the daylight.'); worldDraw(); $('wmenu').innerHTML = ''; }]);
   if (s.shipwright && game.world.flags['ship.freed'] && !game.world.flags['ship.repaired']) items.push([`Repair the Dawnrider (${W.SHIP_REPAIR}g)`, () => { const r = W.repairShip(game); log(r.ok ? 'The shipwrights set to work. The Dawnrider is seaworthy!' : r.reason); campUi(); worldDraw(); }]);
   if (W.isDock(id) && game.world.flags['ship.repaired']) {
-    for (const t of W.sailTargets(game)) if (t.id !== (game.world.region ?? 'greenmarch')) items.push([`Sail to ${t.name} (${t.chart})`, () => { const r = W.sail(game, t.id); log(r.ok ? `The Dawnrider cuts the waves toward ${t.name}.` : r.reason); worldDraw(); $('wmenu').innerHTML = ''; if (r.ok && r.encounter) { log('Something rises from the deep! Ambushed at sea!'); startEncounter(r.encounter); } }]);
+    for (const t of W.sailTargets(game)) if (t.id !== (game.world.region ?? 'greenmarch')) items.push([t.id === 'thalassar' ? `Ride the Diving Bell down to ${t.name} (${t.chart})` : `Sail to ${t.name} (${t.chart})`, () => { const r = W.sail(game, t.id); log(r.ok ? (t.id === 'thalassar' ? 'The bell seals with a hiss. The Pearl of Breath glows, and the dark water takes you down toward the drowned city.' : `The Dawnrider cuts the waves toward ${t.name}.`) : r.reason); worldDraw(); $('wmenu').innerHTML = ''; if (r.ok && r.encounter) { log('Something rises from the deep! Ambushed at sea!'); startEncounter(r.encounter); } }]);
     if (id !== 'saltmere') items.push(['Sail home to Saltmere', () => { const r = W.sailHome(game); log(r.ok ? 'You return to Saltmere harbor.' : r.reason); worldDraw(); $('wmenu').innerHTML = ''; }]);
   }
   if (s.type === 'town') for (const m of game.party) if (W.hallClasses(id).includes(m.cls) && m.level >= 15 && !m.promo) {

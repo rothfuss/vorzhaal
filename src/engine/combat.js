@@ -405,6 +405,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   }
   const weakened = hasStatus(tgt, 'stun') || hasStatus(tgt, 'slow') || hasStatus(tgt, 'sleep');
   if (weakened) mod += pSum(atk, 'oppToHit');
+  if (s.dark && atk.side === 'party' && dd > 3) mod -= 15; // dark chamber: foes beyond torchlight are hard to hit (Emberbrand lights the room)
   if (atk.side === 'party') mod += 5 + Math.min(24, 8 * (atk.missStreak ?? 0)); // party accuracy edge and the miss-streak bonus
   const wt = atk.side === 'party' ? WEAPON_TRAITS[atk.weapon] : null;
   if (wt?.toHit) mod += wt.toHit;
