@@ -59,7 +59,7 @@ details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.1
 #tnote{font-size:12px}
 #howto{margin:10px 16px;max-width:900px;color:var(--dim)}
 #howto summary{cursor:pointer;color:var(--accent)}
-@media (max-width:900px){
+@media (max-width:900px),(hover:none) and (pointer:coarse){
  html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
  body{overscroll-behavior:none}
  button,select{touch-action:manipulation;min-height:40px}
@@ -110,7 +110,7 @@ details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.1
  body.sheet #camp>summary{font-size:15px;padding-bottom:8px}
  body.sheet #camp>summary::after{content:"  \2715  close";color:var(--accent)}
 }
-@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px),(hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:520px){
  #app{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"top top" "stage party" "stage world" "stage cmd"}
  #app{--cs:min(calc(100dvh - 44px),62vw)}
  #party{flex-wrap:wrap}#party .plist{flex-wrap:wrap}
@@ -151,5 +151,5 @@ details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.1
 <p><b>Battle:</b> click a yellow tile to move, click an enemy to attack, click a skill then a target or tile. Spells show their MP cost. Use <b>Rally</b> (the Leader) once per battle. Allies who fall become Fallen if you flee or do not stabilize them.</p>
 <p><b>Growth:</b> levels give skill points for the skill shop; skills level by use and evolve at 5, 10 and 15; Breakthrough stones unlock 16-20. Promote a class at level 15 in its hall town.</p>
 <p><b>Saving:</b> Rest at an inn, or use Save/Load/Export. The game also autosaves after every fight. Saves live in this browser; use Export to keep a copy.</p></details>
-<script type="module" src="src/ui/main.js"></script>
+<script type="module" src="src/ui/main.js?v=3"></script>
 </body></html>
