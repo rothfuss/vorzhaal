@@ -13,6 +13,7 @@ import * as V from '../engine/inventory.js';
 import * as I from '../engine/items.js';
 import * as R from '../engine/roster.js';
 import * as D from '../engine/dialogue.js';
+import { tile as artTile, avatar, avatarURL, heroKey, drawToken, biomeOf, MONSTERS } from './art.js';
 import { sfx, eventSound, isMuted, setMuted } from './audio.js';
 import { drawWorld } from './worldview.js';
 import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseForm, shopList, buySkill, saveToStorage, loadFromStorage, serialize, deserialize, exportFileName, xpToNext } from '../engine/party.js';
@@ -20,6 +21,11 @@ import { newCharacter, newGame, toUnit, finishBattle, pendingEvolutions, chooseF
 const TILE = 48;
 const COLORS = { '.': '#3d5a2a', T: '#1f3d1a', R: '#6b6b6b', '#': '#222', '~': '#1d3f7a', ',': '#3a6a8a', '^': '#b8431a', '=': '#8a6a3a', I: '#bfe3f0', M: '#9aa', S: '#7a5a34', D: '#6a4a2a', P: '#3d5a2a', E: '#3d5a2a', B: '#3d5a2a' };
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let biome = 'grass';
+const imgs = new Map();
+const avImg = (key, px = 48) => { const k = key + px; if (!imgs.has(k)) imgs.set(k, avatarURL(key, px * 2)); return imgs.get(k); };
+const FALLBACK_FOE = { brute: 'orc_warrior', caster: 'dark_acolyte', archer: 'goblin_archer', skirmisher: 'wolf', swarm: 'giant_rat', boss: 'gravelmaw' };
+export const avatarKeyOf = (u) => u.side === 'party' ? heroKey(u.cls ?? 'warrior', u.name) : (MONSTERS[u.template] ? u.template : FALLBACK_FOE[u.ai] ?? 'orc_warrior');
 let mode = 'battle', enc = null;
 let state, seed = 1, hover = null, pending = null, level = 5, timer = null;
 const $ = (id) => document.getElementById(id);
@@ -62,13 +68,14 @@ async function start() {
 
 async function load() {
   const mapDoc = await (await fetch('src/data/maps/' + $('maps').value)).json();
+  biome = biomeOf($('maps').value);
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: roster(), seed }));
   pending = null; $('log').textContent = '';
   log(`${mapDoc.name}, level ${level}, seed ${seed}`);
   refresh(); scheduleEnemy();
 }
 
-const tileFrom = (e) => { const r = cv.getBoundingClientRect(); return { x: Math.floor((e.clientX - r.left) / TILE), y: Math.floor((e.clientY - r.top) / TILE) }; };
+const tileFrom = (e) => { const r = cv.getBoundingClientRect(), k = r.width / cv.width; return { x: Math.floor((e.clientX - r.left) / (TILE * k)), y: Math.floor((e.clientY - r.top) / (TILE * k)) }; };
 const nameOf = (id) => state.units[id]?.name ?? id;
 
 function describe(ev) {
@@ -193,7 +200,7 @@ function skillBar(u) {
   { // The always-available basic attack: one foe in range attacks at once; otherwise click the target.
     const foes = Object.values(state.units).filter((x) => x.side === 'enemy' && !x.down && Math.abs(x.x - u.x) + Math.abs(x.y - u.y) <= effectiveRange(u));
     const b = document.createElement('button');
-    b.textContent = `Attack (${u.weapon}, range ${effectiveRange(u)}${I.WEAPON_TRAITS[u.weapon] ? '; ' + I.WEAPON_TRAITS[u.weapon].text : ''})`; b.disabled = !!(state.acted && !state.bonusAction) || !foes.length;
+    b.className = 'pri'; b.innerHTML = `<b>Attack</b><small>${u.weapon} \u00b7 range ${effectiveRange(u)}${I.WEAPON_TRAITS[u.weapon] ? ' \u00b7 ' + I.WEAPON_TRAITS[u.weapon].text.split(':')[0] : ''} \u00b7 always ready</small>`; b.disabled = !!(state.acted && !state.bonusAction) || !foes.length;
     b.title = (foes.length ? 'Always available: strike a foe in range. ' : 'No foe in range: move closer first. ') + (I.WEAPON_TRAITS[u.weapon]?.text ?? '');
     b.onclick = () => { if (foes.length === 1) return run({ type: 'attack', unit: u.id, target: foes[0].id }); pending = { attack: true }; log('Click the enemy to attack.'); refresh(); };
     bar.appendChild(b);
@@ -203,7 +210,7 @@ function skillBar(u) {
     if (k.type === 'passive' || k.type === 'reaction') continue;
     const b = document.createElement('button');
     const cd = u.cooldowns[id] > 0 ? ` (cd ${u.cooldowns[id]})` : k.once && u.onceUsed.includes(id) ? ' (used)' : '';
-    b.textContent = k.name + cd + (k.stub ? ' (stub)' : '');
+    b.innerHTML = `<b>${k.name}</b><small>${cd ? cd.trim().replace(/[()]/g, '') : k.once ? 'once per battle' : k.cd ? 'cooldown ' + k.cd : k.type === 'active' ? 'ready' : ''}${k.stub ? ' (stub)' : ''}</small>`;
     // Pre-check with a plausible target to grey out buttons that can never work right now
     const dead = u.cooldowns[id] > 0 || (k.once && u.onceUsed.includes(id)) || k.stub || (!k.freeAction && state.acted);
     b.disabled = !!dead;
@@ -225,7 +232,7 @@ function spellBar(u) {
   for (const id of u.spells ?? []) {
     const k = SPELLS[id];
     const b = document.createElement('button');
-    b.textContent = `${k.name} ${k.mp}`;
+    b.innerHTML = `<b>${k.name}</b><small>${k.mp} MP \u00b7 ${k.shape ?? ''} \u00b7 range ${k.range}</small>`;
     b.title = `${k.shape}${k.radius ? ' ' + k.radius : ''}, range ${k.range}`;
     b.disabled = u.mp < k.mp || (state.acted && !state.bonusAction) || u.statuses.some((x) => x.id === 'silence');
     b.onclick = () => {
@@ -237,9 +244,18 @@ function spellBar(u) {
   }
 }
 
+const pct = (a, b) => Math.max(0, Math.min(100, b ? (100 * a) / b : 0));
+function unitCard(x, big) {
+  const wt = I.WEAPON_TRAITS[x.weapon];
+  const st = x.statuses.map((q) => `<span class="stat">${q.id}${q.rounds ? ' ' + q.rounds : ''}</span>`).join('');
+  return `<div class="card ${big ? 'act' : 'sm'}${x.id === state.active && !big ? ' act' : ''}${x.down ? ' dn' : ''}"><div class="row"><img class="av" alt="" src="${avImg(avatarKeyOf(x), big ? 44 : 36)}"><div style="flex:1;min-width:0"><div class="nm">${x.name} <span class="sub">${x.cls ? x.cls[0].toUpperCase() + x.cls.slice(1) : x.ai ?? ''} L${x.level}</span></div>${big ? `<div class="sub">${x.weapon}${wt ? ' \u00b7 ' + wt.text : ''}${x.side === 'party' ? ` \u00b7 Steps ${state.active === x.id ? state.stepsLeft : x.steps}/${x.steps}` : ''}</div>` : ''}</div></div>` +
+    `<div class="bar hp"><i style="width:${pct(x.hp, x.maxHp)}%"></i></div>${x.maxMp ? `<div class="bar mp"><i style="width:${pct(x.mp, x.maxMp)}%"></i></div>` : ''}<div class="lab"><span>HP ${x.hp}/${x.maxHp}${x.maxMp ? ` \u00b7 MP ${x.mp}/${x.maxMp}` : ''}</span><span>${x.down ? 'Down' : ''}</span></div>${st ? `<div>${st}</div>` : ''}</div>`;
+}
 function partyPanel() {
-  $('party').innerHTML = Object.values(state.units).filter((x) => x.side === 'party').map((x) =>
-    `<div class="${x.id === state.active ? 'cur' : ''}${x.down ? ' dn' : ''}">${x.name} L${x.level}  HP ${x.hp}/${x.maxHp}${x.maxMp ? `  MP ${x.mp}/${x.maxMp}` : ''}${x.statuses.length ? '  [' + x.statuses.map((s) => s.id).join(',') + ']' : ''}</div>`).join('');
+  const all = Object.values(state.units), act = state.units[state.active];
+  $('active').innerHTML = unitCard(act, true);
+  $('party').innerHTML = `<div style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'party').map((x) => unitCard(x, false)).join('')}</div>` +
+    (all.some((x) => x.side === 'enemy' && !x.down) ? `<h4>Foes</h4><div style="display:flex;flex-direction:column;gap:6px">${all.filter((x) => x.side === 'enemy' && !x.down).map((x) => unitCard(x, false)).join('')}</div>` : '');
 }
 
 function refresh() {
@@ -249,7 +265,7 @@ function refresh() {
   const bar = $('bar'); bar.innerHTML = '';
   upcoming(state, 10).forEach((id, i) => {
     const x = state.units[id], d = document.createElement('div');
-    d.className = `chip ${x.side}${i === 0 ? ' active' : ''}`; d.textContent = x.glyph + (x.casting ? '*' : ''); d.title = x.name; bar.appendChild(d);
+    d.className = `chip ${x.side}${i === 0 ? ' active' : ''}`; d.title = x.name + (x.casting ? ' (casting)' : ''); d.innerHTML = `<img alt="" src="${avImg(avatarKeyOf(x), 36)}">`; bar.appendChild(d);
   });
   skillBar(u); spellBar(u); partyPanel();
   draw();
@@ -258,10 +274,7 @@ function refresh() {
 function draw() {
   const g = parseGrid(state.rows);
   g.rows.forEach((row, y) => [...row].forEach((c, x) => {
-    ctx.fillStyle = COLORS[c] ?? '#f0f'; ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.strokeRect(x * TILE, y * TILE, TILE, TILE);
-    if (c === 'T') { ctx.fillStyle = '#2d6a24'; ctx.beginPath(); ctx.arc(x * TILE + 24, y * TILE + 24, 16, 0, 7); ctx.fill(); }
-    if (c === 'R') { ctx.fillStyle = '#999'; ctx.fillRect(x * TILE + 10, y * TILE + 14, 28, 20); }
+    ctx.drawImage(artTile(c, biome, x, y), x * TILE, y * TILE, TILE, TILE);
   }));
   for (const z of state.zones) {
     ctx.fillStyle = 'rgba(120,180,255,.25)';
@@ -299,17 +312,16 @@ function draw() {
     for (const [x, y] of tiles) { ctx.fillRect(x * TILE, y * TILE, TILE, TILE); ctx.strokeRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6); }
     ctx.fillStyle = ctx.strokeStyle; ctx.font = '12px monospace'; ctx.fillText('*', c.x * TILE + 40, c.y * TILE + 12); ctx.lineWidth = 1;
   }
-  Object.values(state.units).filter((x) => x.down && x.side === 'party').forEach((x) => { ctx.fillStyle = '#888'; ctx.font = '28px monospace'; ctx.fillText('x', x.x * TILE + 16, x.y * TILE + 32); });
+  Object.values(state.units).filter((x) => x.down).forEach((x) => { drawToken(ctx, avatarKeyOf(x), x.x * TILE + 24, x.y * TILE + 24, 34, { side: x.side, down: true }); ctx.fillStyle = '#e8e0d0'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2715', x.x * TILE + 24, x.y * TILE + 24); });
   if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(hover.x * TILE + 1, hover.y * TILE + 1, TILE - 2, TILE - 2); ctx.lineWidth = 1; }
   Object.values(state.units).filter((x) => !x.down).forEach((x) => {
-    ctx.fillStyle = x.side === 'party' ? '#3a74c4' : '#c43a3a';
-    ctx.beginPath(); ctx.arc(x.x * TILE + 24, x.y * TILE + 24, 17, 0, 7); ctx.fill();
-    ctx.lineWidth = x.id === state.active ? 4 : 1; ctx.strokeStyle = x.id === state.active ? '#ffd24d' : '#000'; ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(x.glyph, x.x * TILE + 24, x.y * TILE + 25);
-    ctx.fillStyle = '#000'; ctx.fillRect(x.x * TILE + 6, x.y * TILE + 41, 36, 4);
-    ctx.fillStyle = '#4c4'; ctx.fillRect(x.x * TILE + 6, x.y * TILE + 41, 36 * x.hp / x.maxHp, 4);
-    if (x.statuses.length) { ctx.font = '9px monospace'; ctx.fillStyle = '#ffd'; ctx.fillText(x.statuses.map((s) => s.id.slice(0, 3)).join(' '), x.x * TILE + 24, x.y * TILE + 4); }
+    const cx = x.x * TILE + 24, cy = x.y * TILE + 22, act = x.id === state.active;
+    drawToken(ctx, avatarKeyOf(x), cx, cy, act ? 40 : 38, { side: x.side, active: act });
+    const w = 36, f = Math.max(0, x.hp / x.maxHp);
+    ctx.fillStyle = '#1b120a'; ctx.fillRect(cx - w / 2 - 1, cy + 20, w + 2, 6);
+    ctx.fillStyle = f > 0.5 ? '#5bb85b' : f > 0.25 ? '#d9a441' : '#d9483a'; ctx.fillRect(cx - w / 2, cy + 21, w * f, 4);
+    if (x.maxMp && x.side === 'party') { ctx.fillStyle = '#4a78b5'; ctx.fillRect(cx - w / 2, cy + 25, w * (x.mp / x.maxMp), 2); }
+    if (x.statuses.length) { ctx.font = '9px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff3c0'; ctx.strokeStyle = '#1b120a'; ctx.lineWidth = 3; const t = x.statuses.map((q) => q.id.slice(0, 4)).join(' '); ctx.strokeText(t, cx, cy - 20); ctx.fillText(t, cx, cy - 20); ctx.lineWidth = 1; }
   });
 }
 
@@ -432,6 +444,7 @@ function enterWorld() {
 async function startEncounter(e) {
   enc = e; mode = 'battle';
   const mapDoc = await (await fetch('src/data/maps/' + e.map)).json();
+  biome = biomeOf(e.map);
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
   pending = null; $('log').textContent = '';
   log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`); hint('battle'); if (e.sea) hint('sea');
@@ -543,4 +556,4 @@ start().then(campUi);
 }
 document.querySelectorAll('#dpad button').forEach((b) => { b.onclick = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: b.dataset.k })); });
 
-{ const b = document.createElement('button'); b.id = 'mute'; b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; b.onclick = () => { setMuted(!isMuted()); b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx('ui'); }; $('camp').prepend(b); }
+{ const b = document.createElement('button'); b.id = 'mute'; b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; b.onclick = () => { setMuted(!isMuted()); b.textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx('ui'); }; $('topbar').append(b); }

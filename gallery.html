@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vorzhaal art gallery</title>
+<style>body{background:#2b2118;color:#f1e4c8;font:12px Georgia,serif;margin:12px}h3{margin:14px 0 6px;color:#d9a441}.g{display:flex;flex-wrap:wrap;gap:8px}.c{width:96px;text-align:center}canvas{display:block}.t canvas{border:1px solid #0006}</style></head><body>
+<div id="o"></div><script type="module">
+import { avatar, MONSTERS, CLASS_LOOK, heroKey, tile, worldTile, BIOMES, landmark } from './src/ui/art.js';
+const o = document.getElementById('o'), p = new URLSearchParams(location.search).get('s') ?? 'all';
+const sec = (title) => { const h = document.createElement('h3'); h.textContent = title; const g = document.createElement('div'); g.className = 'g'; o.append(h, g); return g; };
+const add = (g, key, label, size = 96) => { const d = document.createElement('div'); d.className = 'c'; const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(avatar(key, size * 2), 0, 0, size, size); d.append(c, label); g.append(d); };
+if (p === 'all' || p === 'heroes') { const g = sec('Heroes'); for (const c of Object.keys(CLASS_LOOK)) for (const n of ['Aldric', 'Mira']) add(g, heroKey(c, n), c + ' ' + n); }
+const ids = Object.keys(MONSTERS), half = Math.ceil(ids.length / 2);
+if (p === 'all' || p === 'm1') { const g = sec('Monsters 1'); ids.slice(0, half).forEach((k) => add(g, k, k)); }
+if (p === 'all' || p === 'm2') { const g = sec('Monsters 2'); ids.slice(half).forEach((k) => add(g, k, k)); }
+if (p === 'all' || p === 'tiles') {
+  for (const b of Object.keys(BIOMES)) { const g = sec('Biome ' + b); g.className = 'g t'; for (const ch of '.T R#~,^=ISMD'.replace(' ', '')) for (let i = 0; i < (ch === '.' ? 3 : 1); i++) { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(tile(ch, b, i, 0), 0, 0); g.append(c); } }
+  const g = sec('World'); g.className = 'g t'; for (const ch of '.fhmwrG') { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(worldTile(ch, 1, 1), 0, 0); g.append(c); }
+  for (const k of 'TD') { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(worldTile('.', 1, 1), 0, 0); landmark(x, k, 0, 0, 64); g.append(c); }
+}
+</script></body></html>

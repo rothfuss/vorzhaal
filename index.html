@@ -1,50 +1,93 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Vorzhaal</title>
 <style>
- body{background:#14110f;color:#e8dcc4;font:14px/1.4 monospace;margin:0;padding:12px}
- #wrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
- canvas{image-rendering:pixelated;border:2px solid #5a4a30;cursor:pointer}
- #side{min-width:240px}
- button,select{background:#2a2118;color:#e8dcc4;border:1px solid #5a4a30;padding:6px 10px;margin:2px;font:inherit}
- button:hover{background:#3a2e20}
- #bar{display:flex;gap:4px;margin:8px 0}
- .chip{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #444;font-weight:bold}
- .chip.party{background:#26456b}.chip.enemy{background:#6b2626}.chip.active{border-color:#ffd24d}
- #log{white-space:pre-wrap;height:200px;overflow:auto;background:#0d0b09;padding:6px;border:1px solid #3a2e20}
-#party{font:12px monospace;margin:6px 0}#party .cur{color:#ffd24a}#party .dn{color:#c44;text-decoration:line-through}#spells button{background:#2a3d6a}
-#title{position:fixed;inset:0;background:#0d0b09ee;display:flex;align-items:center;justify-content:center;z-index:10}
-#tbox{text-align:center;max-width:420px;padding:24px}#tbox h1{letter-spacing:.3em;color:#ffd24d;margin:0 0 8px}#tbox button{display:block;width:100%;margin:8px 0;padding:12px;font-size:16px}
-#dpad{display:none;text-align:center;margin:6px 0}#dpad button{min-width:54px;min-height:44px}
-#tnote{color:#9a8a6a;font-size:12px}
-@media (max-width:760px){#dpad{display:block}body{padding:6px}#wrap{flex-direction:column;gap:8px}canvas{width:100%;height:auto;max-width:528px;touch-action:manipulation}#side{min-width:0;width:100%}#log{height:140px}button,select{padding:10px 12px}}
+:root{--bg:#2b2118;--panel:#3a2c1e;--card:#4a3825;--ink:#f1e4c8;--dim:#b9a47c;--accent:#d9a441;--line:#7a5c33;--ink2:#2b1b08;--p:#3e6a8a;--e:#8a3e32;--hp:#b5473a;--mp:#4a78b5;--head:Georgia,"Palatino Linotype",serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Georgia,"Palatino Linotype",serif;overflow:auto}
+#app{height:100vh;min-height:620px;display:grid;grid-template-rows:56px minmax(0,1fr) auto}
+#topbar{display:flex;align-items:center;gap:18px;padding:0 18px;background:var(--panel);border-bottom:2px solid var(--line)}
+.logo{font:22px var(--head);letter-spacing:.18em;color:var(--accent)}
+#status{font-size:13px;opacity:.9;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{display:flex;gap:6px;margin-left:auto}
+.chip{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);overflow:hidden;flex:none;position:relative;background:#222}
+.chip img{width:100%;height:100%;display:block}
+.chip.party{border-color:#6aa0c8}.chip.enemy{border-color:#b04a3c}.chip.active{border-color:var(--accent);box-shadow:0 0 0 3px #d9a44155;transform:translateY(-3px)}
+#main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;background:radial-gradient(#4a3825,#2b2118);padding:14px}
+canvas#c{max-width:100%;max-height:100%;aspect-ratio:1;width:auto;height:auto;border:6px double var(--accent);box-shadow:0 8px 30px #0008;cursor:pointer;image-rendering:auto;background:#000;object-fit:contain}
+#side{background:var(--panel);border-left:2px solid var(--line);padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+h4{margin:6px 0 0;font:600 11px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:inset 0 0 0 2px #2b2118}
+.card.act{border-color:var(--accent);box-shadow:inset 0 0 0 2px #2b2118,0 0 14px #d9a44144}
+.card.dn{opacity:.5}.card.dn .nm{text-decoration:line-through}
+.row{display:flex;gap:10px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;flex:none;border:2px solid var(--accent);background:#222;object-fit:cover}
+.card.sm .av{width:34px;height:34px}
+.nm{font:15px var(--head)}.card.sm .nm{font-size:13px}.sub{font-size:11px;color:var(--dim)}
+.bar{height:9px;border-radius:3px;background:#22180f;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;transition:width .35s}.bar.hp>i{background:linear-gradient(#d4584a,#a23c30)}.bar.mp{height:6px}.bar.mp>i{background:linear-gradient(#5b8fd0,#3a64a0)}
+.lab{font-size:10.5px;color:var(--dim);display:flex;justify-content:space-between;margin-top:3px}
+.stat{display:inline-block;font-size:10px;background:#22180f;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin:2px 3px 0 0;color:var(--accent)}
+#cmd{background:var(--panel);border-top:2px solid var(--line);padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+#cmdl{display:flex;flex-direction:column;gap:8px;min-width:0}
+#skills,#spells{display:flex;flex-wrap:wrap;gap:8px}
+#spells:empty{display:none}
+#skills button,#spells button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:104px;min-height:50px;max-width:230px;padding:6px 12px;border-radius:8px;text-align:left;line-height:1.2}
+button,select{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:inset 0 0 0 2px #2b2118;padding:6px 10px;font:inherit;border-radius:6px;cursor:pointer}
+button:hover:not(:disabled){background:#5a452d;border-color:var(--accent)}
+button:disabled{opacity:.42;cursor:default}
+button b{font:600 14px var(--head)}button small{font-size:10.5px;color:var(--dim);font-weight:400}
+#skills button.pri{background:var(--accent);color:var(--ink2);border-color:var(--accent)}#skills button.pri small{color:#4a3510}
+#spells button{background:#2f3f5a;border-color:#5a78a8}#spells button small{color:#b8c8e8}
+#ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ctl label{font-size:12px;color:var(--dim)}
+#log{white-space:pre-wrap;height:118px;overflow:auto;background:#241a11;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.45}
+#wmenu{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,calc(100% - 40px));max-height:calc(100% - 44px);overflow:auto;background:#3a2c1ef2;border:3px double var(--accent);border-radius:10px;padding:10px;box-shadow:0 12px 40px #000c;display:flex;flex-direction:column;gap:6px;z-index:5}
+#wmenu:empty{display:none}
+#wmenu button{width:100%;text-align:left;padding:9px 12px}
+#world{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dpad{display:none;width:100%;text-align:center}#dpad button{min-width:54px;min-height:44px}
+details.panel{background:#33261a;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+details.panel summary{cursor:pointer;font:600 12px var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#cinfo{font-size:12px;margin:6px 0;color:var(--dim)}
+#title{position:fixed;inset:0;background:radial-gradient(#4a3825ee,#14100bf5);display:flex;align-items:center;justify-content:center;z-index:20}
+#tbox{text-align:center;max-width:430px;padding:26px 30px;border:6px double var(--accent);background:var(--panel);box-shadow:0 20px 60px #000c;border-radius:6px}
+#tbox h1{letter-spacing:.34em;color:var(--accent);margin:0 0 10px;font:36px var(--head)}#tbox p{color:var(--dim)}
+#tbox button{display:block;width:100%;margin:10px 0;padding:13px;font-size:16px}
+#tnote{font-size:12px}
+#howto{margin:10px 16px;max-width:900px;color:var(--dim)}
+#howto summary{cursor:pointer;color:var(--accent)}
+@media (max-width:900px){#app{height:auto;display:block}#topbar{flex-wrap:wrap;padding:8px 12px;height:auto;gap:8px}#bar{margin-left:0;flex-wrap:wrap}#main{display:block}#stage{padding:8px}canvas#c{width:100%;max-height:none}#side{border-left:0;border-top:2px solid var(--line)}#cmd{display:block;padding:10px}#log{margin-top:8px}#dpad{display:block}#wmenu{position:fixed;bottom:10px;max-height:60vh}}
 </style></head>
 <body>
 <div id="title"><div id="tbox"><h1>VORZHAAL</h1><p>A party RPG of the old school.<br>Six heroes. One sealed deep. Five wardens' relics.</p>
  <button id="tnew">New Game</button><button id="tcont">Continue</button><button id="tbox2">Battle Sandbox</button><p id="tnote"></p></div></div>
-<h3>Vorzhaal</h3>
-<div id="wrap">
- <canvas id="c" width="528" height="528"></canvas>
- <div id="side">
-  <div>Map: <select id="maps"></select> <select id="lvl"></select> <select id="enc"></select></div>
-  <div id="status"></div>
-  <div>Turn order:</div><div id="bar"></div>
-  <div id="skills"></div>
-  <div>Spells (MP cost):</div><div id="spells"></div>
-  <div id="party"></div>
-  <div>Imbue element: <select id="element"><option>fire</option><option>cold</option><option>shock</option><option>holy</option><option>shadow</option><option>poison</option></select></div>
-  <div><button id="undo">Undo move</button><button id="end">End turn</button></div>
-  <div><button id="reseed">New seed</button></div>
- <div id="camp"><b>Campaign</b> <button id="cnew">New</button> <button id="csave">Save</button> <button id="cload">Load</button> <button id="cexp">Export</button> <button id="cimp">Import</button>
-  <input type="file" id="cfile" accept="application/json" style="display:none"><div id="cinfo"></div><details><summary>Roster (reserve and companions)</summary><div id="roster"></div></details>
-  <details><summary>Party gear and inventory</summary><div id="gear"></div></details>
-  <details><summary>Skill shop and evolutions</summary><div id="shop"></div></details></div>
-  <div id="world"><b>Overworld</b> <button id="cworld">Explore</button> <span id="wgold"></span><div id="wmenu"></div>
-  <div id="dpad"><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button><br><button data-k="c">Camp</button><button data-k="j">Journal</button><button data-k="h">Horn</button></div></div>
-  <div id="log"></div>
-  <p>Overworld: arrow keys / WASD. Click a yellow tile to move; click a red-outlined enemy to attack; click a skill button, then a target or tile. Enemies act automatically. Press End turn when done.</p>
+<div id="app">
+ <header id="topbar"><div class="logo">VORZHAAL</div><div id="status"></div><div id="bar"></div></header>
+ <div id="main">
+  <section id="stage"><canvas id="c" width="528" height="528"></canvas><div id="wmenu"></div></section>
+  <aside id="side">
+   <h4>Active hero</h4><div id="active"></div>
+   <h4>Party</h4><div id="party"></div>
+   <div id="world"><button id="cworld">Explore overworld</button><span id="wgold"></span>
+    <div id="dpad"><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button><br><button data-k="c">Camp</button><button data-k="j">Journal</button><button data-k="h">Horn</button></div></div>
+   <details class="panel" id="camp"><summary>Campaign &amp; party management</summary>
+    <div style="margin-top:8px"><button id="cnew">New</button> <button id="csave">Save</button> <button id="cload">Load</button> <button id="cexp">Export</button> <button id="cimp">Import</button></div>
+    <input type="file" id="cfile" accept="application/json" style="display:none"><div id="cinfo"></div>
+    <details><summary>Roster (reserve and companions)</summary><div id="roster"></div></details>
+    <details><summary>Party gear and inventory</summary><div id="gear"></div></details>
+    <details><summary>Skill shop and evolutions</summary><div id="shop"></div></details></details>
+   <details class="panel"><summary>Battle sandbox</summary><div style="margin-top:8px"><select id="maps"></select> <select id="lvl"></select> <select id="enc"></select> <button id="reseed">New seed</button></div></details>
+  </aside>
  </div>
+ <footer id="cmd">
+  <div id="cmdl"><div id="skills"></div><div id="spells"></div>
+   <div id="ctl"><button id="undo">Undo move</button><button id="end">End turn</button><label>Imbue <select id="element"><option>fire</option><option>cold</option><option>shock</option><option>holy</option><option>shadow</option><option>poison</option></select></label></div></div>
+  <div id="log"></div>
+ </footer>
 </div>
-<details style="margin-top:12px;max-width:900px"><summary><b>How to play</b></summary>
+<details id="howto"><summary><b>How to play</b></summary>
 <p><b>Goal:</b> gather allies, clear the dungeons of each region, defeat the five Wyrm Generals to win their Warden relics, then descend the well at Hearthmoor and conquer Vorzhaal.</p>
 <p><b>Overworld:</b> arrows or WASD to walk; <b>C</b> camp (rest anywhere outside towns, may be ambushed); <b>J</b> open the journal (next step, side quests, relics); <b>H</b> use the Stormcaller's Horn to fast-travel once you hold it. Walk onto a town or a dungeon marker to enter it. Towns have an inn (rest and save), shops, temple (raise the Fallen), trainers and companions.</p>
 <p><b>Battle:</b> click a yellow tile to move, click an enemy to attack, click a skill then a target or tile. Spells show their MP cost. Use <b>Rally</b> (the Leader) once per battle. Allies who fall become Fallen if you flee or do not stabilize them.</p>
