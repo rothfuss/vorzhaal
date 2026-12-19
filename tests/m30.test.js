@@ -138,3 +138,13 @@ test('dark rooms: dark sites flag early fights, Emberbrand lights them, darkness
   g.world.siteStep = 0; g.world.flags['ignarax.dead'] = true;
   assert.equal(W.siteEncounter(g.world, 'magma_caverns').lit, true);
 });
+
+test('promotion trial twists: casters fight in the dark, melee classes face an extra foe', () => {
+  const g = newGame(['rogue', 'warrior'].map((c, i) => newCharacter({ id: 'p' + i, name: c, cls: c, seed: i })));
+  g.world = W.newWorld(1);
+  g.party = g.party.map((m) => ({ ...m, level: 15 }));
+  g.world.gold = 99999;
+  const a = W.startPromotionTrial(g, 'p0', 'briarwick'), b = W.startPromotionTrial(g, 'p1', 'hearthmoor');
+  assert.equal(a.encounter.dark, true); assert.equal(a.encounter.foes.length, 2);
+  assert.equal(b.encounter.dark, false); assert.equal(b.encounter.foes.length, 3);
+});

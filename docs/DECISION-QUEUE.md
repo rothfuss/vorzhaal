@@ -28,3 +28,11 @@ Problems hit while working autonomously. Each has the default I applied (so work
 | D8 | Decided | The Lich Queen stays a wall that needs a retry. Boss arenas are chosen per boss when a map causes a 0% win rate. |
 
 Post-#70 checks: 430 tests pass; boss-probe and world-sim unchanged from before ZOC (Greenmarch 6/6, Cinderholds 4/6).
+
+## Resolutions (pass after #87)
+
+| # | Status | Resolution |
+|---|---|---|
+| D1 | Resolved | **Primal Form** is now a real shapechange: when a Shapeshifter drops below 50% HP (once per battle) they enter Primal Form for 4 rounds: +30% damage and +20% damage reduction. The remaining signatures stay as working passives; all of them are live in the engine. |
+| D2 | Resolved | Promotion trials have twists: rogue, cleric, ranger and bard fight in darkness (Trial of Shadows); warrior, paladin, monk and druid face one extra challenger; mage and spellblade stay plain (necromancer-heavy). Mage trial retuned (wraith, gargoyle, vampire). Skill quests stay cut. `tools/trial-probe.js`: nearly all 100%, spellblade about 70%. |
+| D3 | Resolved | Dark rooms now exist (doc 87), so Emberbrand has a real perk. Recall and secret doors stay out: the Horn remains the one fast-travel route. |

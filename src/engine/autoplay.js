@@ -54,6 +54,7 @@ export function fight(game, enc, seed = 1) {
   recover(game);
   const units = W.battleUnits(game, enc);
   let { state: s } = createCombat({ tiles: mapTiles(enc.map), units, seed });
+  if (enc.dark && !enc.lit) s.dark = true;
   for (let g = 0; g < 6000 && !s.over && s.round < 120; g++) for (const c of planTurn(s)) { if (s.over) break; s = applyCommand(s, c).state; }
   return s;
 }

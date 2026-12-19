@@ -238,10 +238,15 @@ export function promotionStatus(game, memberId, town) {
   if (m.level < PROMO.level) return { ok: false, reason: `${m.name} must reach level ${PROMO.level}.` };
   return { ok: true, trialDone: !!w.flags['promoTrial.' + memberId], fee: promotionFee(m) };
 }
+const TRIAL_DARK = new Set(['rogue', 'cleric', 'ranger', 'bard']), TRIAL_PLAIN = new Set(['mage', 'spellblade']); // caster-heavy trials are already brutal (D5)
 export function startPromotionTrial(game, memberId, town) {
   const st = promotionStatus(game, memberId, town); if (!st.ok) return st;
   const m = game.party.find((q) => q.id === memberId), L = Math.max(avgLevel(game), m.level) + 1;
-  return { ok: true, encounter: makeEncounter('trial', PROMO.trialFoes[m.cls].map((f) => [f, L]), MAP.maps['.'], { promoTrial: memberId, canFlee: false }) };
+  // Trial twists (D2): casters and ranged classes fight in the dark; melee classes face one extra challenger.
+  const foes = PROMO.trialFoes[m.cls].map((f) => [f, L]), dark = TRIAL_DARK.has(m.cls);
+  const plain = TRIAL_PLAIN.has(m.cls);
+  if (!dark && !plain) foes.push([PROMO.trialFoes[m.cls][PROMO.trialFoes[m.cls].length - 1], Math.max(1, L - 2)]);
+  return { ok: true, encounter: makeEncounter('trial', foes, MAP.maps['.'], { promoTrial: memberId, canFlee: false, dark, lit: false, twist: dark ? 'Trial of Shadows: the hall is dark. You see only a few tiles, and distant foes are hard to hit.' : plain ? null : 'Trial of Challengers: one more opponent joins the ring.' }) };
 }
 export function promote(game, memberId, pathId, town) {
   const st = promotionStatus(game, memberId, town), w = ensureWorld(game);

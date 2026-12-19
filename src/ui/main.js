@@ -110,6 +110,7 @@ function describe(ev) {
     case 'killingSpree': return `${n(ev.unit)}: Killing Spree resets cooldowns`;
     case 'pushed': return `${n(ev.unit)} is pushed`;
     case 'turnStart': return `-- ${n(ev.unit)}'s turn`;
+    case 'primalForm': return `*** ${n(ev.unit)} erupts into Primal Form! (+30% damage, +20% damage reduction, 4 rounds) ***`;
     case 'roundStart': return `=== Round ${ev.round}`;
     case 'combatEnd': return ev.result === 'victory' ? 'VICTORY' : 'Your party has been lost.';
     default: return null;
@@ -550,7 +551,8 @@ async function startEncounter(e) {
   ({ state } = createCombat({ tiles: mapDoc.tiles, units: W.battleUnits(game, e), seed: game.world.steps * 7 + 1 }));
   if (e.dark && !e.lit) state.dark = true;
   pending = null; $('log').textContent = '';
-  if (e.dark) log(e.lit ? 'Emberbrand blazes at your side and lights the whole chamber.' : 'The chamber is pitch dark. You see only a few tiles; foes beyond are hidden and hard to hit.');
+  if (e.twist) log(e.twist);
+  else if (e.dark) log(e.lit ? 'Emberbrand blazes at your side and lights the whole chamber.' : 'The chamber is pitch dark. You see only a few tiles; foes beyond are hidden and hard to hit.');
   log(`${e.kind === 'boss' ? 'BOSS: ' : 'Encounter: '}${e.foes.map((f) => f.id).join(', ')} (${mapDoc.name})`); hint('battle'); if (e.sea) hint('sea');
   menu(e.canFlee ? [['Flee', () => { const r = W.flee(game, enc, state); log(r.ok ? 'You slip away.' + (Object.values(state.units).some((u) => u.side === 'party' && u.down) ? ' Downed allies are left behind and become Fallen.' : '') : r.reason); if (r.ok) { clearTimeout(timer); enc = null; campUi(); enterWorld(); } }]] : []);
   refresh(); scheduleEnemy();

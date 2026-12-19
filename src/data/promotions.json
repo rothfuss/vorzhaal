@@ -33,9 +33,9 @@
    "vampire"
   ],
   "mage": [
-   "necromancer",
    "wraith",
-   "lich"
+   "gargoyle_sentinel",
+   "vampire"
   ],
   "cleric": [
    "wraith",

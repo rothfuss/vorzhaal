@@ -209,6 +209,7 @@ export function hurt(s, u, amount, kind, events) {
 // After any damage: Last Stand, Immortal Discipline, Undying Oath, then Downed handling.
 export function damageEnd(s, rng, src, t, events) {
   if (src && src.side !== t.side) t.lastHitBy = src.id;
+  if (t.hp > 0 && !t.down && pAny(t, 'primalForm') && !t.onceUsed.includes('primalForm') && t.hp / t.maxHp < 0.5) { t.onceUsed.push('primalForm'); addStatus(t, { id: 'primalForm', rounds: 4, src: t.id }); events.push({ type: 'primalForm', unit: t.id }); } // Primal Form: shapechange at half HP
   if (t.hp > 0 || t.down) return false;
   if (hasStatus(t, 'laststand')) { t.hp = 1; return false; }
   if (hasSkill(t, 'immortal_discipline') && !t.onceUsed.includes('immortal_discipline')) { t.onceUsed.push('immortal_discipline'); t.hp = 1; events.push({ type: 'survived', unit: t.id, skill: 'immortal_discipline' }); return false; }
@@ -457,6 +458,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (powerCtx.unit === atk.id) dmgMult *= powerCtx.mult;
   if (hasStatus(atk, 'disarmed')) dmgMult *= statusOf(atk, 'disarmed').dmgMult ?? 0.75;
   if (s.round === 1) dmgMult *= 1 + pSum(atk, 'round1Dmg');
+  if (hasStatus(atk, 'primalForm')) dmgMult *= 1.3;
   if (pAny(atk, 'rage')) dmgMult *= 1 + Math.min(0.5, 0.5 * (1 - atk.hp / atk.maxHp)); // Rage: +5% per 10% HP lost
   const mark = statusOf(tgt, 'deathMark');
   if (mark && mark.src === atk.id) dmgMult *= 1.35;
@@ -480,6 +482,7 @@ function resolveHit(s, rng, atk, tgt, events, o = {}) {
   if (victim.stonewall && !Object.values(s.units).some((a) => a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 1)) dr += typeof victim.stonewall === 'number' ? victim.stonewall : 0.2; // Brannoch's Stonewall
   dr += pSum(victim, 'racialDr') / 100;
   for (const a of Object.values(s.units)) if (a.side === victim.side && a.id !== victim.id && !a.down && dist(a, victim) <= 2) dr += pSum(a, 'auraDr'); // Bastion
+  if (hasStatus(victim, 'primalForm')) dr += 0.2;
   dr = Math.min(dr, 0.6); // D23 cap
 
   const enr = atk.enrage ?? 1;
