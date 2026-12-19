@@ -119,6 +119,7 @@ function run(cmd) {
   const r = applyCommand(state, cmd);
   state = r.state; pending = null;
   r.events.forEach((ev) => { const t = describe(ev); if (t) log(t); });
+  fxEvents(r.events);
   { const snd = r.events.map(eventSound).filter(Boolean); if (snd.length) sfx(snd.includes('crit') ? 'crit' : snd.includes('down') ? 'down' : snd[0]); }
   if (game && r.events.some((e) => e.type === 'combatEnd')) battleOver();
   refresh(); scheduleEnemy();
@@ -261,7 +262,7 @@ function partyPanel() {
 function refresh() {
   const u = state.units[state.active];
   $('status').textContent = (state.over === 'victory' ? 'VICTORY. ' : state.over === 'defeat' ? 'YOUR PARTY HAS BEEN LOST. ' : '') +
-    `Round ${state.round} | ${u.name} (${u.side}) | Steps ${state.stepsLeft}/${u.steps} | HP ${u.hp}/${u.maxHp}${state.acted ? ' | acted' : ''}${u.maxMp ? ` | MP ${u.mp}/${u.maxMp}` : ''}${state.bonusAction ? ' | bonus action' : ''}${pending ? ' | targeting ' + (pending.spell ? SPELLS[pending.spell].name : SKILLS[pending.skill].name) : ''}`;
+    `Round ${state.round} | ${u.name} (${u.side}) | Steps ${state.stepsLeft}/${u.steps} | HP ${u.hp}/${u.maxHp}${state.acted ? ' | acted' : ''}${u.maxMp ? ` | MP ${u.mp}/${u.maxMp}` : ''}${state.bonusAction ? ' | bonus action' : ''}${pending ? ' | targeting ' + (pending.attack ? 'Attack' : pending.spell ? SPELLS[pending.spell].name : SKILLS[pending.skill].name) : ''}`;
   const bar = $('bar'); bar.innerHTML = '';
   upcoming(state, 10).forEach((id, i) => {
     const x = state.units[id], d = document.createElement('div');
@@ -271,7 +272,34 @@ function refresh() {
   draw();
 }
 
+// ---- Battle FX: floating numbers, hit flashes, smooth movement ----
+const fxList = [], flash = {}, disp = {};
+let fxRaf = 0;
+const fxNow = () => performance.now();
+function fxNum(id, text, color, big) { const u = state.units[id]; if (u) fxList.push({ id, x: u.x, y: u.y, text, color, big, t0: fxNow() + fxList.filter((f) => f.id === id && fxNow() - f.t0 < 300).length * 220 }); fxKick(); }
+function fxEvents(evs) {
+  for (const e of evs) {
+    if (e.type === 'attackHit' || e.type === 'spellHit') { if (e.damage > 0) { fxNum(e.target, `${e.damage}${e.crit ? '!' : ''}`, e.crit ? '#ffd24a' : e.friendly ? '#ff9ad0' : '#ff6a5a', e.crit); } else if (e.damage === 0) fxNum(e.target, '0', '#ccc'); flash[e.target] = fxNow(); }
+    else if (e.type === 'attackMiss') fxNum(e.target, 'Miss', '#d8d0b8');
+    else if (e.type === 'evaded') fxNum(e.unit, 'Dodge', '#d8d0b8');
+    else if (e.type === 'negated') fxNum(e.unit, 'Negated', '#9ad0ff');
+    else if (e.type === 'heal' && e.amount > 0) { fxNum(e.target, `+${e.amount}`, '#6fe08a'); flash[e.target] = -fxNow(); }
+    else if (e.type === 'dot') { fxNum(e.unit, `${e.damage}`, e.kind === 'poison' ? '#9adf5a' : '#ff9a3a'); flash[e.unit] = fxNow(); }
+    else if (e.type === 'unitDowned') flash[e.unit] = fxNow();
+  }
+}
+function fxKick() { if (!fxRaf) fxRaf = requestAnimationFrame(fxTick); }
+function fxTick() { fxRaf = 0; const t = fxNow(); for (let i = fxList.length - 1; i >= 0; i--) if (t - fxList[i].t0 > 1100) fxList.splice(i, 1); for (const k in flash) if (t - Math.abs(flash[k]) > 380) delete flash[k]; draw(); if (fxList.length || Object.keys(flash).length || fxMoving) fxKick(); }
+let fxMoving = false;
+function dpos(x) {
+  const d = disp[x.id] ?? (disp[x.id] = { x: x.x, y: x.y });
+  const dx = x.x - d.x, dy = x.y - d.y;
+  if (Math.abs(dx) + Math.abs(dy) > 0.02) { d.x += dx * 0.3; d.y += dy * 0.3; fxMoving = true; } else { d.x = x.x; d.y = x.y; }
+  return d;
+}
+
 function draw() {
+  fxMoving = false;
   const g = parseGrid(state.rows);
   g.rows.forEach((row, y) => [...row].forEach((c, x) => {
     ctx.drawImage(artTile(c, biome, x, y), x * TILE, y * TILE, TILE, TILE);
@@ -312,17 +340,29 @@ function draw() {
     for (const [x, y] of tiles) { ctx.fillRect(x * TILE, y * TILE, TILE, TILE); ctx.strokeRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6); }
     ctx.fillStyle = ctx.strokeStyle; ctx.font = '12px monospace'; ctx.fillText('*', c.x * TILE + 40, c.y * TILE + 12); ctx.lineWidth = 1;
   }
-  Object.values(state.units).filter((x) => x.down).forEach((x) => { drawToken(ctx, avatarKeyOf(x), x.x * TILE + 24, x.y * TILE + 24, 34, { side: x.side, down: true }); ctx.fillStyle = '#e8e0d0'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2715', x.x * TILE + 24, x.y * TILE + 24); });
+  Object.values(state.units).filter((x) => x.down).forEach((x) => { const d = dpos(x); drawToken(ctx, avatarKeyOf(x), d.x * TILE + 24, d.y * TILE + 24, 34, { side: x.side, down: true }); ctx.fillStyle = '#e8e0d0'; ctx.font = 'bold 26px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2715', d.x * TILE + 24, d.y * TILE + 24); });
   if (hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(hover.x * TILE + 1, hover.y * TILE + 1, TILE - 2, TILE - 2); ctx.lineWidth = 1; }
   Object.values(state.units).filter((x) => !x.down).forEach((x) => {
-    const cx = x.x * TILE + 24, cy = x.y * TILE + 22, act = x.id === state.active;
+    const d = dpos(x), fl = flash[x.id], age = fl ? fxNow() - Math.abs(fl) : 999;
+    const sh = fl > 0 && age < 280 ? Math.sin(age * 0.09) * 4 * (1 - age / 280) : 0;
+    const cx = d.x * TILE + 24 + sh, cy = d.y * TILE + 22, act = x.id === state.active;
     drawToken(ctx, avatarKeyOf(x), cx, cy, act ? 40 : 38, { side: x.side, active: act });
+    if (fl && age < 320) { ctx.save(); ctx.globalAlpha = 0.65 * (1 - age / 320); ctx.fillStyle = fl > 0 ? '#ffffff' : '#7dff9a'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill(); ctx.restore(); }
     const w = 36, f = Math.max(0, x.hp / x.maxHp);
     ctx.fillStyle = '#1b120a'; ctx.fillRect(cx - w / 2 - 1, cy + 20, w + 2, 6);
     ctx.fillStyle = f > 0.5 ? '#5bb85b' : f > 0.25 ? '#d9a441' : '#d9483a'; ctx.fillRect(cx - w / 2, cy + 21, w * f, 4);
     if (x.maxMp && x.side === 'party') { ctx.fillStyle = '#4a78b5'; ctx.fillRect(cx - w / 2, cy + 25, w * (x.mp / x.maxMp), 2); }
     if (x.statuses.length) { ctx.font = '9px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff3c0'; ctx.strokeStyle = '#1b120a'; ctx.lineWidth = 3; const t = x.statuses.map((q) => q.id.slice(0, 4)).join(' '); ctx.strokeText(t, cx, cy - 20); ctx.fillText(t, cx, cy - 20); ctx.lineWidth = 1; }
   });
+  const tn = fxNow();
+  for (const f of fxList) {
+    const a = tn - f.t0; if (a < 0 || a > 1100) continue;
+    const k = a / 1100, cx = f.x * TILE + 24, cy = f.y * TILE + 4 - 30 * Math.min(1, k * 1.6);
+    ctx.save(); ctx.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `bold ${f.big ? 24 : 17}px Georgia`; ctx.lineWidth = 4; ctx.strokeStyle = '#1b120a'; ctx.fillStyle = f.color;
+    const sc = a < 120 ? 1 + (1 - a / 120) * 0.5 : 1; ctx.translate(cx, cy); ctx.scale(sc, sc);
+    ctx.strokeText(f.text, 0, 0); ctx.fillText(f.text, 0, 0); ctx.restore();
+  }
 }
 
 // ---- Campaign: XP, skill shop, save/load/export (M7) -----------------------------------------------------
@@ -433,10 +473,13 @@ function talk(cid, node) {
     campUi(); rosterUi(); worldDraw();
     if (r.end) { $('wmenu').innerHTML = ''; return; }
     talk(cid, r.node);
-  }]));
+  }]), { title: R.COMPANIONS[cid]?.name ?? cid, text: v.text, key: heroKey(R.COMPANIONS[cid]?.cls ?? R.COMPANIONS[cid]?.class ?? 'warrior', R.COMPANIONS[cid]?.name ?? cid) });
 }
 function worldDraw() { if (game?.world) { campUi(); gearUi(); rosterUi(); drawWorld(ctx, game); $('wgold').textContent = `Gold ${game.world.gold} | (${game.world.x},${game.world.y})`; } }
-function menu(items) { const m = $('wmenu'); m.innerHTML = ''; for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
+function menu(items, head) {
+  const m = $('wmenu'); m.innerHTML = '';
+  if (head) { const h = document.createElement('div'); h.className = 'mhead'; if (head.key) { const im = document.createElement('img'); im.alt = ''; im.width = im.height = 56; im.src = avImg(head.key, 56); h.append(im); } const t = document.createElement('div'); t.innerHTML = `<b>${head.title}</b>${head.text ? `<p>${head.text}</p>` : ''}`; h.append(t); m.append(h); }
+  for (const [label, fn] of items) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; m.append(b); } }
 function enterWorld() {
   if (!game) { campStart().then(enterWorld); return; }
   W.ensureWorld(game); mode = 'world'; enc = null; $('wmenu').innerHTML = ''; $('status').textContent = 'Overworld. Walk with the arrow keys.'; worldDraw();
@@ -495,7 +538,7 @@ function townMenu(id) {
     else if ((m.wounds ?? []).length) items.push([`Temple: restore ${m.name} (${50 * m.level}g)`, () => { const r = W.templeRestore(game, id, m.id); log(r.ok ? `${m.name} is restored.` : r.reason); campUi(); worldDraw(); townMenu(id); }]);
   }
   items.push(['Leave', () => { $('wmenu').innerHTML = ''; }]);
-  menu(items);
+  menu(items, { title: s.name, text: s.text ? s.text.slice(0, 150) : '', key: heroKey('bard', s.name) });
 }
 function trainingMenu(id) {
   const lvl = W.siteInfo(id).shopLevel ?? 1;

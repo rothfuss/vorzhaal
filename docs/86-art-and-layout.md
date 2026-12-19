@@ -5,3 +5,9 @@
 - `src/ui/worldview.js`: textured overworld with avatar tokens, roamers and outlined labels.
 - `index.html`: Codex layout: top bar, stage, side panel (active hero, party, world/camp), command footer; stacked layout under 900px.
 - Not done: damage numbers, hit flashes, walk animation, portraits in dialogs, nicer dragon snouts.
+
+## Polish pass
+- Battle FX in `main.js`: floating damage/heal/miss numbers (crits larger and gold), hit flash and shake, green flash on heals, smooth unit movement (eased display positions).
+- Town and companion dialogs show a portrait and flavour text; the menu is wider and scrolls.
+- Dragon heads redrawn with a body-coloured muzzle and teeth.
+- Fixed a crash in the status line when the Attack button was pressed.
